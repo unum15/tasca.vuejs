@@ -64,7 +64,7 @@
                     <b-dropdown-item href="/asset">New Asset</b-dropdown-item>
                     <b-dropdown-item href="/assets">View Assets</b-dropdown-item>
                 </b-nav-item-dropdown>
-                <b-nav-item-dropdown v-if="backflows == 'true'">
+                <b-nav-item-dropdown>
                     <template slot="button-content">
                       <em>Backflows</em>
                     </template>

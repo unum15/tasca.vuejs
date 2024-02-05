@@ -505,6 +505,12 @@ export default {
         this.passed = backflows.passed // shared code between here and CreateBackflowTestReport;
         this.repair_contact_id = this.user_id;
         this.getContacts();
+        console.log('Initially ' + (window.navigator.onLine ? 'on' : 'off') + 'line');
+
+window.addEventListener('online', () => console.log('Became online'));
+window.addEventListener('offline', () => console.log('Became offline'));
+
+
     },
     methods: {
         getRequestedReport() {
