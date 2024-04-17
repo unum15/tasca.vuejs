@@ -152,6 +152,7 @@ export default {
         };
     },
     created () {
+        window.addEventListener('online', this.saveAll);
         this.my_backflow_assemblies=this.backflow_assemblies;
         this.passed = backflows.passed // shared code between here and EditBackflowTestReport;
         if(this.property_data){
@@ -160,6 +161,9 @@ export default {
     },
     methods: {
         save (index) {
+            if(!window.navigator.onLine){
+                return;
+            }
             let item = this.my_backflow_assemblies[index]
             if(!item.backflow_test_report_id){
                 this.$http.post('/backflow_test_report',{backflow_assembly_id: item.id, backflow_installed_to_code: true, 'report_date': this.today})
@@ -192,6 +196,11 @@ export default {
             }
             else{
                 this.$http.patch('/backflow_test/' + item.test_id, test);
+            }
+        },
+        saveAll(){
+            for(var index = 0;index<this.my_backflow_assemblies.length;index++){
+                this.save(index);
             }
         },
         edit(id){
