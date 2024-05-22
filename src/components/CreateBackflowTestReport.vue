@@ -152,7 +152,7 @@ export default {
         };
     },
     created () {
-        window.addEventListener('online', this.saveAll);
+        window.addEventListener('online', this.saveFromDBI);
         this.my_backflow_assemblies=this.backflow_assemblies;
         this.passed = backflows.passed // shared code between here and EditBackflowTestReport;
         if(this.property_data){
@@ -161,9 +161,14 @@ export default {
     },
     methods: {
         save (index) {
-            if(!window.navigator.onLine){
-                return;
+/*            if(window.navigator.onLine){
+                this.saveAPI(index)
             }
+            else{*/
+                this.saveDBI(index)
+            //}
+        },
+        saveAPI (index) {
             let item = this.my_backflow_assemblies[index]
             if(!item.backflow_test_report_id){
                 this.$http.post('/backflow_test_report',{backflow_assembly_id: item.id, backflow_installed_to_code: true, 'report_date': this.today})
@@ -198,10 +203,42 @@ export default {
                 this.$http.patch('/backflow_test/' + item.test_id, test);
             }
         },
-        saveAll(){
-            for(var index = 0;index<this.my_backflow_assemblies.length;index++){
-                this.save(index);
+        saveDBI (index) {
+            let item = this.my_backflow_assemblies[index]
+            if(!item.backflow_test_report_id){
+                this.$store.dispatch('saveCall',{method: 'post', url: '/backflow_test_report', payload: {backflow_assembly_id: item.id, backflow_installed_to_code: true, 'report_date': this.today}})
             }
+            let passed = this.passed(item);
+            let test = {
+                backflow_test_report_id: item.backflow_test_report_id,
+                contact_id: this.contact_id,
+                reading_1: item.reading_1,
+                reading_2: item.reading_2,
+                notes: item.reading_notes,
+                tested_on: this.today,
+                passed: passed
+            };
+            if(!item.test_id){
+                this.$store.dispatch('saveCall',{method: 'post', url: '/backflow_test', payload: test})
+            }
+            else{
+                this.$store.dispatch('saveCall',{method: 'patch', url: '/backflow_test/' + item.test_id, payload: test})
+            }
+        },
+        async saveFromDBI (){
+            console.log('saving')
+            const calls = await this.$store.dispatch('getCalls');
+            console.log(calls)
+            calls.forEach( call => {
+                switch (call.method){
+                    case 'patch' :
+                        this.$http.patch(call.url, call.payload)
+                        break;
+                    case 'post' :
+                        this.$http.post(call.url, call.payload)
+                        break
+                }
+            })
         },
         edit(id){
             let edit_route = this.$router.resolve({name: 'EditBackflowTestReport', query: {backflow_test_report_id: id}});
@@ -215,7 +252,6 @@ export default {
         },
         editNotes (item){
             let notes = prompt('Edit Notes',item.notes);
-            console.log(notes);
             if(notes!=null){
                 this.$http.patch('/backflow_assembly/' + item.id, {notes});
             }
