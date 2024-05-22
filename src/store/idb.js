@@ -1,5 +1,5 @@
 const DB_NAME = 'tascadb';
-const DB_VERSION = 6;
+const DB_VERSION = 8;
 let DB;
 
 export default {
@@ -9,7 +9,7 @@ export default {
 
 		if(DB) { return resolve(DB); }
             let request = window.indexedDB.open(DB_NAME, DB_VERSION);
-			
+
 			request.onerror = () => {
 				reject('Error');
 			};
@@ -29,6 +29,7 @@ export default {
 				}
 				db.createObjectStore("user");
 				db.createObjectStore("filters");
+				db.createObjectStore("calls", { keyPath: "id", autoIncrement:true });
 			};
 		});
 	},
@@ -193,6 +194,38 @@ export default {
 					store.delete(cursor.key);
 				}
 			};
+		});	
+	},
+	async saveCall(call) {
+		let db = await this.getDb();
+		return new Promise(resolve => {
+
+			let trans = db.transaction(['calls'],'readwrite');
+			trans.oncomplete = () => {
+				resolve();
+			};
+
+			let store = trans.objectStore('calls');
+			store.add(call);
+
+		});
+	
+	},
+	async getCalls() {
+		let db = await this.getDb();
+
+		return new Promise(resolve => {
+
+			let trans = db.transaction(['calls'],'readonly');
+			trans.oncomplete = () => {
+				resolve(calls);
+			};
+			let calls = [];
+			let store = trans.objectStore('calls');
+			let request = store.getAll();
+            request.onsuccess = e => {
+                calls = e.target.result;
+            }
 		});	
 	},
 

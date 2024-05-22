@@ -22,10 +22,10 @@ const store = new Vuex.Store({
       context.state.user = user;
       await idb.saveUser(user);
     },
-    async saveFilters(context, {filters, name}) {
+    async saveFilters(_context, {filters, name}) {
       await idb.saveFilters(filters, name);
     },
-    async getFilters(context, {name}) {
+    async getFilters(_context, {name}) {
       return await idb.getFilters(name);
     },
     async restoreData(context) {
@@ -40,6 +40,12 @@ const store = new Vuex.Store({
       await idb.deleteSettings();
       await idb.deleteUser();
       await idb.deleteFilters();
+    },
+    async saveCall(_context, payload) {
+      await idb.saveCall(payload);
+    },
+    async getCalls(_context) {
+      return await idb.getCalls();
     },
   }
 });

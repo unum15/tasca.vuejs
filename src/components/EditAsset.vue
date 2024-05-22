@@ -969,7 +969,6 @@ export default {
             }
         },
         focusedAccessory(event){
-            console.log(event);
             this.focused_accessory = event.target;
         }
     },
@@ -1002,12 +1001,9 @@ export default {
             }
             all_numbers.map(x => {
                 if(!this.asset.asset_sub_id || !this.assets.filter(a => (a.item_number == x && a.asset_sub_id == this.asset.asset_sub_id && a.id != this.asset.id )).length){
-                    console.log('sub_id:' + this.asset.asset_sub_id);
-                    console.log('x' + x);
                     free_numbers.push(x+'');
                 }
             });
-            console.log(free_numbers);
             return free_numbers;
         }
     }
