@@ -163,12 +163,12 @@ export default {
     },
     methods: {
         save (index) {
-/*            if(window.navigator.onLine){
+            if(window.navigator.onLine){
                 this.saveAPI(index)
             }
-            else{*/
+            else{
                 this.saveDBI(index)
-            //}
+            }
         },
         saveAPI (index) {
             let item = this.my_backflow_assemblies[index]
@@ -212,7 +212,7 @@ export default {
             }
             let passed = this.passed(item);
             let test = {
-                backflow_test_report_id: item.backflow_test_report_id ?? item.backflow_test_report_id_local,
+                backflow_test_report_id: item.backflow_test_report_id,
                 contact_id: this.contact_id,
                 reading_1: item.reading_1,
                 reading_2: item.reading_2,
