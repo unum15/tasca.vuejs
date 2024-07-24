@@ -42,10 +42,16 @@ const store = new Vuex.Store({
       await idb.deleteFilters();
     },
     async saveCall(_context, payload) {
-      await idb.saveCall(payload);
+      return await idb.saveCall(payload);
     },
-    async getCalls(_context) {
+    async updateCall(_context, payload) {
+      return await idb.updateCall(payload);
+    },
+    async getCalls() {
       return await idb.getCalls();
+    },
+    async deleteCall(_context, id) {
+      return await idb.deleteCall(id);
     },
   }
 });

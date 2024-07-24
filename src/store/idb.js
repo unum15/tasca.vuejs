@@ -202,12 +202,30 @@ export default {
 
 			let trans = db.transaction(['calls'],'readwrite');
 			trans.oncomplete = () => {
+				resolve(id);
+			};
+
+			let id = null
+			let store = trans.objectStore('calls');
+			let request = store.add(call);
+			request.onsuccess = e => {
+				id = e.target.result;
+            }
+
+		});
+	
+	},
+	async updateCall(call) {
+		let db = await this.getDb();
+		return new Promise(resolve => {
+
+			let trans = db.transaction(['calls'],'readwrite');
+			trans.oncomplete = () => {
 				resolve();
 			};
 
 			let store = trans.objectStore('calls');
-			store.add(call);
-
+			store.put(call);
 		});
 	
 	},
@@ -228,5 +246,19 @@ export default {
             }
 		});	
 	},
+	async deleteCall(id) {
 
+		let db = await this.getDb();
+
+		return new Promise(resolve => {
+
+			let trans = db.transaction(['calls'],'readwrite');
+			trans.oncomplete = () => {
+				resolve();
+			};
+
+			let store = trans.objectStore('calls');
+			store.delete(id);
+		});	
+	},
 }
