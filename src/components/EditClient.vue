@@ -187,7 +187,6 @@
 </template>
 <script>
 import EditContacts from './EditContacts';
-import EditLinkedProperties from './EditLinkedProperties';
 import EditProperties from './EditProperties';
 import EditProjects from './EditProjects';
 import ViewClientBackflowsTab from './ViewClientBackflowsTab';
@@ -200,7 +199,6 @@ export default {
     'TopMenu': TopMenu,
     'EditContacts': EditContacts,
     'EditProperties': EditProperties,
-    'EditLinkedProperties': EditLinkedProperties,
     'EditProjects': EditProjects,
     'ViewClientBackflowsTab': ViewClientBackflowsTab,
     'ViewClientIrrigationSystemsTab': ViewClientIrrigationSystemsTab

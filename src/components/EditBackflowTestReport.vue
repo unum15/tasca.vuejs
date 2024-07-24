@@ -601,7 +601,6 @@ export default {
                     assemblies.map( a => {
                         a.include=true;
                     });
-                    console.log(assemblies);
                     this.backflow_assemblies = assemblies;
                     if(this.backflow_assemblies.length == 1){
                         this.backflow_assembly_id=this.backflow_assemblies[0].id;
