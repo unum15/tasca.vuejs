@@ -154,7 +154,6 @@ export default {
     },
     created () {
         window.addEventListener('online', this.saveFromDBI, false);
-        console.log('event added')
         this.my_backflow_assemblies=this.backflow_assemblies;
         this.passed = backflows.passed // shared code between here and EditBackflowTestReport;
         if(this.property_data){
@@ -220,15 +219,11 @@ export default {
                 tested_on: this.today,
                 passed: passed
             };
-            console.log(item)
             if(!item.test_id){
                 if(!item.id_local) {
-                    console.log(test)
                     item.id_local = await this.$store.dispatch('saveCall',{method: 'post', url: '/backflow_test', payload: test})
                 }
                 else {
-                    console.log(item.id_local)
-                    console.log(test)
                     await this.$store.dispatch('updateCall',{id: item.id_local, method: 'post', url: '/backflow_test', payload: test})
                 }
             }
@@ -241,9 +236,7 @@ export default {
                 return
             }
             this.saving = true;
-            console.log('saving')
             const calls = await this.$store.dispatch('getCalls');
-            console.log(calls)
             let backflow_test_report_id = null
             let response
             for(let x = 0; x < calls.length; x++){
