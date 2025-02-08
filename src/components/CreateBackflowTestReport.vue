@@ -273,12 +273,14 @@ export default {
                                 break
                             case '/backflow_test':
                                 call.payload.backflow_test_report_id = call.payload.backflow_test_report_id ?? backflow_test_report_id
-                                try {
-                                    response = await this.$http.post(call.url, call.payload)                 
-                                    await this.$store.dispatch('deleteCall', call.id)
+                                if(call.payload.backflow_test_report_id){
+                                    try {
+                                        response = await this.$http.post(call.url, call.payload)                 
+                                        await this.$store.dispatch('deleteCall', call.id)
+                                    }
+                                    catch{}
+                                    console.log(response)
                                 }
-                                catch{}
-                                console.log(response)
                                 break
                         }
                         break
