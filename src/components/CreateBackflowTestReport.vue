@@ -205,8 +205,10 @@ export default {
             }
         },
         async saveDBI (index) {
-            let item = this.my_backflow_assemblies[index]
+            let item = this.my_backflow_assemblies[index];
+            console.log(this.my_backflow_assemblies);
             if(!item.backflow_test_report_id && !item.backflow_test_report_id_local){
+                console.log('no id')
                 item.backflow_test_report_id_local = await this.$store.dispatch('saveCall',{method: 'post', url: '/backflow_test_report', payload: {backflow_assembly_id: item.id, backflow_installed_to_code: true, 'report_date': this.today}})
             }
             let passed = this.passed(item);
@@ -221,13 +223,22 @@ export default {
             };
             if(!item.test_id){
                 if(!item.id_local) {
+                    console.log('no id local')
+                    console.log(test)
+                    console.log(item)
                     item.id_local = await this.$store.dispatch('saveCall',{method: 'post', url: '/backflow_test', payload: test})
                 }
                 else {
+                    console.log('update')
+                    console.log(test)
+                    console.log(item)
                     await this.$store.dispatch('updateCall',{id: item.id_local, method: 'post', url: '/backflow_test', payload: test})
                 }
             }
             else{
+                console.log('patch')
+                console.log(test)
+                console.log(item)
                 await this.$store.dispatch('saveCall',{method: 'patch', url: '/backflow_test/' + item.test_id, payload: test})
             }
         },
@@ -281,9 +292,11 @@ export default {
         },
         newTest (index){
             this.my_backflow_assemblies[index].test_id = null;
+            this.my_backflow_assemblies[index].id_local = null;
             this.my_backflow_assemblies[index].reading_1 = null;
             this.my_backflow_assemblies[index].reading_2 = null;
             this.my_backflow_assemblies[index].reading_notes = null;
+            console.log(this.my_backflow_assemblies);
         },
         editNotes (item){
             let notes = prompt('Edit Notes',item.notes);
