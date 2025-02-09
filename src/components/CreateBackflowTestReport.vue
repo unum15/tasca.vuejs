@@ -248,7 +248,6 @@ export default {
             }
             this.saving = true;
             const calls = await this.$store.dispatch('getCalls');
-            let backflow_test_report_id = null
             let response
             for(let x = 0; x < calls.length; x++){
                 let call = calls[x]
@@ -266,21 +265,19 @@ export default {
                                 try {
                                     response = await this.$http.post(call.url, call.payload)
                                     await this.$store.dispatch('deleteCall', call.id)
-                                    backflow_test_report_id = response.data.data.id
+                                    item.backflow_test_report_id = response.data.data.id
                                 }
                                 catch{}
                                 console.log(response)
                                 break
                             case '/backflow_test':
-                                call.payload.backflow_test_report_id = call.payload.backflow_test_report_id ?? backflow_test_report_id
-                                if(call.payload.backflow_test_report_id){
-                                    try {
-                                        response = await this.$http.post(call.url, call.payload)                 
-                                        await this.$store.dispatch('deleteCall', call.id)
-                                    }
-                                    catch{}
-                                    console.log(response)
+                                call.payload.backflow_test_report_id = call.payload.backflow_test_report_id ?? item.backflow_test_report_id
+                                try {
+                                    response = await this.$http.post(call.url, call.payload)                 
+                                    await this.$store.dispatch('deleteCall', call.id)
                                 }
+                                catch{}
+                                console.log(response)
                                 break
                         }
                         break
