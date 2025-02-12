@@ -206,10 +206,8 @@ export default {
         },
         async saveDBI (index) {
             let item = this.my_backflow_assemblies[index];
-            console.log(this.my_backflow_assemblies);
             if(!item.backflow_test_report_id && !item.backflow_test_report_id_local){
-                console.log('no id')
-                item.backflow_test_report_id_local = await this.$store.dispatch('saveCall',{method: 'post', url: '/backflow_test_report', payload: {backflow_assembly_id: item.id, backflow_installed_to_code: true, 'report_date': this.today}})
+                item.backflow_test_report_id_local = await this.$store.dispatch('saveCall',{method: 'post', url: '/backflow_test_report', payload: {backflow_assembly_id: item.id, backflow_installed_to_code: true, 'report_date': this.today}, index})
             }
             let passed = this.passed(item);
             let test = {
@@ -223,23 +221,14 @@ export default {
             };
             if(!item.test_id){
                 if(!item.id_local) {
-                    console.log('no id local')
-                    console.log(test)
-                    console.log(item)
-                    item.id_local = await this.$store.dispatch('saveCall',{method: 'post', url: '/backflow_test', payload: test})
+                    item.id_local = await this.$store.dispatch('saveCall',{method: 'post', url: '/backflow_test', payload: test, index})
                 }
                 else {
-                    console.log('update')
-                    console.log(test)
-                    console.log(item)
-                    await this.$store.dispatch('updateCall',{id: item.id_local, method: 'post', url: '/backflow_test', payload: test})
+                    await this.$store.dispatch('updateCall',{id: item.id_local, method: 'post', url: '/backflow_test', payload: test, index})
                 }
             }
             else{
-                console.log('patch')
-                console.log(test)
-                console.log(item)
-                await this.$store.dispatch('saveCall',{method: 'patch', url: '/backflow_test/' + item.test_id, payload: test})
+                await this.$store.dispatch('saveCall',{method: 'patch', url: '/backflow_test/' + item.test_id, payload: test, index})
             }
         },
         async saveFromDBI (){
@@ -255,29 +244,37 @@ export default {
                     case 'patch' :
                         try {
                             this.$http.patch(call.url, call.payload)
-                            await this.$store.dispatch('deleteCall', call.id)
                         }
                         catch{}
+                        finally{
+                            await this.$store.dispatch('deleteCall', call.id)                                    
+                        }
                         break;
                     case 'post' :
                         switch (call.url){
                             case '/backflow_test_report':
                                 try {
                                     response = await this.$http.post(call.url, call.payload)
-                                    await this.$store.dispatch('deleteCall', call.id)
-                                    item.backflow_test_report_id = response.data.data.id
+                                    this.my_backflow_assemblies[call.index].backflow_test_report_id = response.data.data.id;
+                                    console.log(`saved report ${call.index}`)
+                                    console.log(this.my_backflow_assemblies[call.index])
                                 }
                                 catch{}
-                                console.log(response)
+                                finally{
+                                    await this.$store.dispatch('deleteCall', call.id)                                    
+                                }
                                 break
                             case '/backflow_test':
-                                call.payload.backflow_test_report_id = call.payload.backflow_test_report_id ?? item.backflow_test_report_id
+                                console.log(`saving test ${call.index}`)
+                                console.log(this.my_backflow_assemblies[call.index].backflow_test_report_id)
+                                call.payload.backflow_test_report_id = call.payload.backflow_test_report_id ?? this.my_backflow_assemblies[call.index]?.backflow_test_report_id
                                 try {
                                     response = await this.$http.post(call.url, call.payload)                 
-                                    await this.$store.dispatch('deleteCall', call.id)
                                 }
                                 catch{}
-                                console.log(response)
+                                finally{
+                                    await this.$store.dispatch('deleteCall', call.id)                                    
+                                }
                                 break
                         }
                         break
@@ -295,7 +292,6 @@ export default {
             this.my_backflow_assemblies[index].reading_1 = null;
             this.my_backflow_assemblies[index].reading_2 = null;
             this.my_backflow_assemblies[index].reading_notes = null;
-            console.log(this.my_backflow_assemblies);
         },
         editNotes (item){
             let notes = prompt('Edit Notes',item.notes);
