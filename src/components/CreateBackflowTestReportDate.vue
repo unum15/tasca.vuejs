@@ -45,8 +45,20 @@ export default {
         };
     },
     created () {
-        this.date=this.today;
-        this.getBackflowAssemblies();
+        if(localStorage.getItem('create_backflow_test-date')) {
+            this.date = localStorage.getItem('create_backflow_test-date')
+        }
+        else {
+            this.date=this.today;
+        }
+        if(window.navigator.onLine){
+            this.getBackflowAssemblies();
+        }
+        else{
+            if(localStorage.getItem('create_backflow_test-backflow_assemblies')) {
+                this.backflow_assemblies = JSON.parse(localStorage.getItem('create_backflow_test-backflow_assemblies'))
+            }
+        }
     },
     methods: {
         getBackflowAssemblies(){
@@ -65,6 +77,8 @@ export default {
                         }
                     });
                     this.backflow_assemblies = bas;
+                    localStorage.setItem('create_backflow_test-date', this.date)
+                    localStorage.setItem('create_backflow_test-backflow_assemblies', JSON.stringify(this.backflow_assemblies))
                  });
             }
             else{
