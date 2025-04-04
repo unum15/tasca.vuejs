@@ -256,8 +256,6 @@ export default {
                                 try {
                                     response = await this.$http.post(call.url, call.payload)
                                     this.my_backflow_assemblies[call.index].backflow_test_report_id = response.data.data.id;
-                                    console.log(`saved report ${call.index}`)
-                                    console.log(this.my_backflow_assemblies[call.index])
                                 }
                                 catch{}
                                 finally{
@@ -265,8 +263,6 @@ export default {
                                 }
                                 break
                             case '/backflow_test':
-                                console.log(`saving test ${call.index}`)
-                                console.log(this.my_backflow_assemblies[call.index].backflow_test_report_id)
                                 call.payload.backflow_test_report_id = call.payload.backflow_test_report_id ?? this.my_backflow_assemblies[call.index]?.backflow_test_report_id
                                 try {
                                     response = await this.$http.post(call.url, call.payload)                 
