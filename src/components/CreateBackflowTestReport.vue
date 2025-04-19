@@ -8,6 +8,7 @@
             :items="my_backflow_assemblies"
             :fields="fields"
             responsive
+            style="text-align:left;"
         >
             <template v-slot:cell(notes)="data">
                 <img :src="require('@/assets/' + ( data.value ? 'details.png' : 'details-gray.png'))" v-b-tooltip.hover.bottomleft :title="data.value" fluid alt="details" style="margin-left:5px;width:25px;" @click="editNotes(data.item)" />
