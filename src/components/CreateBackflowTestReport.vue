@@ -24,7 +24,7 @@
                   min="0"
                   max="11"
                   v-model="data.item.reading_1"
-                  @change="save(data.index)"
+                  @change="save(data.item.id)"
                 >
                 </b-form-input>
             </template>
@@ -35,7 +35,7 @@
                   min="0"
                   max="11"
                   v-model="data.item.reading_2"
-                  @change="save(data.index)"
+                  @change="save(data.item.id)"
                 >
                 </b-form-input>
             </template>
@@ -43,12 +43,12 @@
                 <b-form-input
                   type="text"
                   v-model="data.item.reading_notes"
-                  @change="save(data.index)"
+                  @change="save(data.item.id)"
                 >
                 </b-form-input>
             </template>
             <template v-slot:cell(actions)="data">
-                <img src="@/assets/new.png" v-b-tooltip.hover.bottomleft title="New Test" @click="newTest(data.index)" fluid alt="+" style="width:20px;cursor:pointer;" />
+                <img src="@/assets/new.png" v-b-tooltip.hover.bottomleft title="New Test" @click="newTest(data.item.id)" fluid alt="+" style="width:20px;cursor:pointer;" />
                 <a v-if="data.item.backflow_test_report_id" :href="'/backflow_test_report/'+data.item.backflow_test_report_id" target="edit_report" >
                     <img src="@/assets/edit.png" v-b-tooltip.hover.bottomleft title="Edit Test" fluid alt="edit" style="margin-left:5px;width:25px;" />
                 </a>
@@ -161,7 +161,8 @@ export default {
         }
     },
     methods: {
-        save (index) {
+        save (id) {
+            const index = this.getIndexById(id)
             if(window.navigator.onLine){
                 this.saveAPI(index)
             }
@@ -282,7 +283,8 @@ export default {
             let edit_route = this.$router.resolve({name: 'EditBackflowTestReport', query: {backflow_test_report_id: id}});
             window.open(edit_route.href, '_blank');
         },
-        newTest (index){
+        newTest (id){
+            const index = this.getIndexById(id)
             this.my_backflow_assemblies[index].test_id = null;
             this.my_backflow_assemblies[index].id_local = null;
             this.my_backflow_assemblies[index].reading_1 = null;
@@ -294,6 +296,9 @@ export default {
             if(notes!=null){
                 this.$http.patch('/backflow_assembly/' + item.id, {notes});
             }
+        },
+        getIndexById (id){
+            return this.my_backflow_assemblies.findIndex(b => b.id == id)
         }
     },
     computed:{
