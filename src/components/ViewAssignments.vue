@@ -438,7 +438,6 @@ export default {
             this.modal_overhead.new.labor_assignment_id = null;
             this.modal_overhead.new.labor_activity_id = null;
             this.modal_overhead.current.notes = null;
-            console.log(this.modal_overhead.current.notes);
             this.$refs['modal-clock-in-overhead'].show();
         },
         clockInOverhead(event){

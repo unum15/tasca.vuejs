@@ -60,9 +60,39 @@ export default {
         };
     },
     created () {
-        this.$http.get('/clients?backflow_only=true').then(response => {
-            this.clients = response.data.data;
-        });
+        if(window.navigator.onLine){
+            this.$http.get('/clients?backflow_only=true').then(response => {
+                this.clients = response.data.data;
+                localStorage.setItem('create_backflow_test-clients', JSON.stringify(this.clients))
+            });
+        }
+        else{
+            if(localStorage.getItem('create_backflow_test-clients')){
+                this.clients = JSON.parse(localStorage.getItem('create_backflow_test-clients'))
+            }
+        }
+        if(localStorage.getItem('create_backflow_test-client_id')){
+            this.client_id = parseInt(localStorage.getItem('create_backflow_test-client_id'))
+            if(window.navigator.onLine){
+                this.getProperties()
+            }
+            else {
+                if(localStorage.getItem('create_backflow_test-properties')){
+                    this.properties = JSON.parse(localStorage.getItem('create_backflow_test-properties'))
+                }
+            }
+            if(localStorage.getItem('create_backflow_test-property_id')) {
+                this.property_id = parseInt(localStorage.getItem('create_backflow_test-property_id'))
+                if(window.navigator.onLine){
+                    this.getBackflowAssemblies()
+                }
+                else{
+                    if(localStorage.getItem('create_backflow_test-backflow_assemblies')) {
+                        this.backflow_assemblies = JSON.parse(localStorage.getItem('create_backflow_test-backflow_assemblies'))
+                    }
+                }
+            }
+        }
     },
     methods: {
         getProperties() {
@@ -70,6 +100,8 @@ export default {
           if(this.client_id){
             this.$http.get('/properties?client_id=' + this.client_id).then(response => {
               this.properties = response.data
+              localStorage.setItem('create_backflow_test-properties', JSON.stringify(this.properties))
+              localStorage.setItem('create_backflow_test-client_id', this.client_id)
               if(this.properties.length == 1){
                  this.property_id= this.properties[0].id;
                  this.getBackflowAssemblies();
@@ -84,6 +116,27 @@ export default {
             if(this.property_id){
                 this.$http.get('/backflow_assemblies?includes=backflow_size,backflow_type,backflow_manufacturer,backflow_model,backflow_super_type,backflow_type.backflow_super_type.backflow_valves,backflow_test_reports,backflow_test_reports.backflow_tests&active=1&property_id=' + this.property_id).then(response => {
                     let bas = response.data.data;
+                    bas.sort( (a, b) => {
+                        if ( a.sort_order < b.sort_order ){
+                            return -1;
+                        }
+                        if ( a.sort_order > b.sort_order ){
+                            return 1;
+                        }
+                        if ( a.property?.name < b.property?.name ){
+                            return -1;
+                        }
+                        if ( a.property?.name > b.property?.name ){
+                            return 1;
+                        }
+                        if ( a.placement < b.placement ){
+                            return -1;
+                        }
+                        if ( a.placement > b.placement ){
+                            return 1;
+                        }
+                        return 0;
+                    });
                     bas.map(ba => {
                         if(ba.backflow_test_reports.length){
                             if((ba.backflow_test_reports[0].submitted_date==null)&&(ba.backflow_test_reports[0].backflow_tests.length)){
@@ -92,10 +145,13 @@ export default {
                                 ba.reading_2 = last_test.reading_2;
                                 ba.reading_notes = last_test.notes;
                                 ba.backflow_test_report_id = ba.backflow_test_reports[0].id;
+                                ba.test_id = ba.id
                             }
                         }
                     });
                     this.backflow_assemblies = bas;
+                    localStorage.setItem('create_backflow_test-property_id', this.property_id)
+                    localStorage.setItem('create_backflow_test-backflow_assemblies', JSON.stringify(this.backflow_assemblies))
                  });
             }
             else{

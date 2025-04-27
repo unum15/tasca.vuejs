@@ -45,14 +45,47 @@ export default {
         };
     },
     created () {
-        this.date=this.today;
-        this.getBackflowAssemblies();
+        if(localStorage.getItem('create_backflow_test-date')) {
+            this.date = localStorage.getItem('create_backflow_test-date')
+        }
+        else {
+            this.date=this.today;
+        }
+        if(window.navigator.onLine){
+            this.getBackflowAssemblies();
+        }
+        else{
+            if(localStorage.getItem('create_backflow_test-backflow_assemblies')) {
+                this.backflow_assemblies = JSON.parse(localStorage.getItem('create_backflow_test-backflow_assemblies'))
+            }
+        }
     },
     methods: {
         getBackflowAssemblies(){
             if(this.date){
                 this.$http.get('/backflow_assemblies?includes=backflow_size,backflow_type,backflow_manufacturer,backflow_model,backflow_super_type,backflow_type.backflow_super_type.backflow_valves,backflow_test_reports,backflow_test_reports.backflow_tests,property&active=1&test_date=' + this.date).then(response => {
                     let bas = response.data.data;
+                    bas.sort( (a, b) => {
+                        if ( a.sort_order < b.sort_order ){
+                            return -1;
+                        }
+                        if ( a.sort_order > b.sort_order ){
+                            return 1;
+                        }
+                        if ( a.property?.name < b.property?.name ){
+                            return -1;
+                        }
+                        if ( a.property?.name > b.property?.name ){
+                            return 1;
+                        }
+                        if ( a.placement < b.placement ){
+                            return -1;
+                        }
+                        if ( a.placement > b.placement ){
+                            return 1;
+                        }
+                        return 0;
+                    });
                     bas.map(ba => {
                         if(ba.backflow_test_reports.length){
                             if((ba.backflow_test_reports[0].submitted_date==null)&&(ba.backflow_test_reports[0].backflow_tests.length)){
@@ -65,6 +98,8 @@ export default {
                         }
                     });
                     this.backflow_assemblies = bas;
+                    localStorage.setItem('create_backflow_test-date', this.date)
+                    localStorage.setItem('create_backflow_test-backflow_assemblies', JSON.stringify(this.backflow_assemblies))
                  });
             }
             else{
