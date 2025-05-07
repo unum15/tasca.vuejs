@@ -14,12 +14,23 @@
                             </b-form-input>
                         </b-form-group>
                     </b-col>
-                    <b-col />
+                    <b-col>
+                        <b-form-group label="Tester">
+                            <b-form-select
+                                v-model="contact_id"
+                                :options="contacts"
+                                value-field="id"
+                                text-field="name"
+                            >
+                            </b-form-select>
+                        </b-form-group>
+                    </b-col>
                 </b-row>
             </b-container>
             <CreateBackflowTestReport
                 :backflow_assemblies="backflow_assemblies"
                 :property_data="true"
+                :contact_id="contact_id"
             >
             </CreateBackflowTestReport>
             <b-button @click="$router.push('/backflow_test_reports')">Done</b-button>
@@ -30,6 +41,7 @@
 import TopMenu from './TopMenu';
 import moment from 'moment';
 import CreateBackflowTestReport from './CreateBackflowTestReport';
+import { mapState } from 'vuex';
 export default {
     name: 'CreateBackflowTestReportDate',
     components: {
@@ -41,7 +53,9 @@ export default {
     data () {
         return {
             date: null,
-            backflow_assemblies: []
+            backflow_assemblies: [],
+            contact_id: null,
+            contacts: [],
         };
     },
     created () {
@@ -59,8 +73,17 @@ export default {
                 this.backflow_assemblies = JSON.parse(localStorage.getItem('create_backflow_test-backflow_assemblies'))
             }
         }
+        this.getContacts()
     },
     methods: {
+        getContacts(){
+            if(this.operator_id){
+                this.$http.get('/contacts?client_id=' + this.operator_id).then(response => {
+                    this.contacts = response.data;
+                });
+                this.contact_id = this.user_id
+            }
+        },
         getBackflowAssemblies(){
             if(this.date){
                 this.$http.get('/backflow_assemblies?includes=backflow_size,backflow_type,backflow_manufacturer,backflow_model,backflow_super_type,backflow_type.backflow_super_type.backflow_valves,backflow_test_reports,backflow_test_reports.backflow_tests,property&active=1&test_date=' + this.date).then(response => {
@@ -111,7 +134,19 @@ export default {
         today() {
             return moment().format('YYYY-MM-DD');
         },
+        ...mapState({
+            user_id: state => state.user.id,
+            operator_id: state => state.settings.operating_company_client_id
+        }),
     },
+    watch:{
+        operator_id(){
+            this.getContacts();
+        },
+        user_id(){
+            this.contact_id = this.user_id
+        }
+    }
 };
 </script>
 

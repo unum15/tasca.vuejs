@@ -28,10 +28,22 @@
                             </b-form-select>
                         </b-form-group>
                     </b-col>
+                    <b-col>
+                        <b-form-group label="Tester">
+                            <b-form-select
+                                v-model="contact_id"
+                                :options="contacts"
+                                value-field="id"
+                                text-field="name"
+                            >
+                            </b-form-select>
+                        </b-form-group>
+                    </b-col>
                 </b-row>
             </b-container>
             <CreateBackflowTestReport
                 :backflow_assemblies="backflow_assemblies"
+                :contact_id="contact_id"
             >
             </CreateBackflowTestReport>
             <b-button @click="$router.push('/backflow_test_reports')">Done</b-button>
@@ -41,6 +53,7 @@
 <script>
 import TopMenu from './TopMenu';
 import CreateBackflowTestReport from './CreateBackflowTestReport';
+import { mapState } from 'vuex';
 export default {
     name: 'CreateBackflowTestReportProperty',
     components: {
@@ -55,6 +68,7 @@ export default {
             property_id: null,
             clients: [],
             contact_id: null,
+            contacts: [],
             properties: [],
             backflow_assemblies: []
         };
@@ -93,8 +107,17 @@ export default {
                 }
             }
         }
+        this.getContacts()
     },
     methods: {
+        getContacts(){
+            if(this.operator_id){
+                this.$http.get('/contacts?client_id=' + this.operator_id).then(response => {
+                    this.contacts = response.data;
+                });
+                this.contact_id = this.user_id
+            }
+        },
         getProperties() {
           this.backflow_assemblies = [];
           if(this.client_id){
@@ -158,6 +181,20 @@ export default {
                 this.backflow_assemblies = [];
             }
         },
+    },
+    computed:{
+        ...mapState({
+            user_id: state => state.user.id,
+            operator_id: state => state.settings.operating_company_client_id
+        }),
+    },
+    watch:{
+        operator_id(){
+            this.getContacts();
+        },
+        user_id(){
+            this.contact_id = this.user_id
+        }
     }
 };
 </script>

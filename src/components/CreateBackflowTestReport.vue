@@ -60,12 +60,12 @@
 <script>
 import moment from 'moment';
 import backflows from '../common/Backflows.js';
-import { mapState } from 'vuex';
 export default {
     name: 'CreateBackflowTestReport',
     props: {
         backflow_assemblies: {required: 'true'},
-        property_data: {default: false}
+        property_data: {default: false},
+        contact_id: {required: 'true'}
     },
     data () {
         return {
@@ -306,9 +306,6 @@ export default {
         today() {
             return moment().format('YYYY-MM-DD');
         },
-        ...mapState({
-          contact_id: state => state.user.id
-        })
     },
     watch: {
         backflow_assemblies(){
