@@ -55,6 +55,20 @@
                 </a>
             </template>
         </b-table>
+        <div>
+            <b-form-radio-group v-model="use.single">
+                <b-form-radio :value="true">
+                    <span>All Reports as One PDF</span>
+                </b-form-radio>
+                <b-form-radio :value="false">
+                    <span>All Reports as a Separate PDF</span>
+                </b-form-radio>
+            </b-form-radio-group>
+            <b-form-checkbox v-model="use.client">Client name in filename</b-form-checkbox>
+            <b-form-checkbox v-model="use.property">Property name in filename</b-form-checkbox>
+            <b-button @click="pdf">PDF</b-button>
+            <b-button @click="pdfTag">PDF Tag</b-button>
+        </div>
     </div>
 </template>
 <script>
@@ -151,6 +165,11 @@ export default {
                     },
                 ],
                 saving: false,
+                use: {
+                  client: true,
+                  property: true,
+                  single: true,
+                }
         };
     },
     created () {
@@ -247,7 +266,6 @@ export default {
                         try {
                             this.$http.patch(call.url, call.payload)
                         }
-                        catch{}
                         finally{
                             await this.$store.dispatch('deleteCall', call.id)                                    
                         }
@@ -259,7 +277,6 @@ export default {
                                     response = await this.$http.post(call.url, call.payload)
                                     this.my_backflow_assemblies[call.index].backflow_test_report_id = response.data.data.id;
                                 }
-                                catch{}
                                 finally{
                                     await this.$store.dispatch('deleteCall', call.id)                                    
                                 }
@@ -269,7 +286,6 @@ export default {
                                 try {
                                     response = await this.$http.post(call.url, call.payload)                 
                                 }
-                                catch{}
                                 finally{
                                     await this.$store.dispatch('deleteCall', call.id)                                    
                                 }
@@ -300,7 +316,36 @@ export default {
         },
         getIndexById (id){
             return this.my_backflow_assemblies.findIndex(b => b.id == id)
-        }
+        },
+        pdf(){
+            let url = '/api/backflow_test_reports/pdf?use_client=' + this.use.client + '&use_property=' + this.use.property + '&';
+            if(this.use.single){
+                this.my_backflow_assemblies.map(a => {
+                    if(a.backflow_test_reports.length){
+                        url += 'backflow_test_report_id[]='+a.backflow_test_reports[0].id+'&';
+                    }
+                })
+                window.open(url, 'backflow_pdf');
+            }
+            else {
+                this.my_backflow_assemblies.map(a => {
+                    if(a.backflow_test_reports.length){
+                        console.log(a.id)
+                        window.open(url + 'backflow_test_report_id[]='+a.backflow_test_reports[0].id, `backflow-${a.id}`);
+                    }
+                })
+
+            }
+        },
+        pdfTag(){
+            let url = '/api/backflow_assemblies/tags/pdf?use_client=' + this.use.client + '&use_property=' + this.use.property + '&';
+            this.my_backflow_assemblies.map(a => {
+                if(a.backflow_test_reports.length){
+                    url += 'backflow_assembly_id[]='+a.backflow_test_reports[0].backflow_assembly_id+'&';
+                }
+            })
+            window.open(url, 'backflow_tag_pdf');
+        },
     },
     computed:{
         today() {
