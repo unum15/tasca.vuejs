@@ -126,7 +126,7 @@
                                     <b-container>
                                         <b-row>
                                             <b-col>
-                                                <b-form-group label="Category">
+                                                <b-form-group label="Order Category">
                                                     <el-select v-model="order.order_category_id
                                                         " filterable placeholder="Select Category"
                                                         default-first-option>
@@ -141,7 +141,7 @@
                                         </b-row>
                                         <b-row>
                                             <b-col>
-                                                <b-form-group label="Priority">
+                                                <b-form-group label=" Order Priority">
                                                     <el-select v-model="order.order_priority_id
                                                         " filterable placeholder="Select Priority"
                                                         default-first-option>
@@ -156,7 +156,7 @@
                                         </b-row>
                                         <b-row>
                                             <b-col>
-                                                <b-form-group label="Type">
+                                                <b-form-group label="Order Type">
                                                     <el-select v-model="order.order_type_id
                                                         " filterable placeholder="Select Type" default-first-option>
                                                         <el-option v-for="order_type in order_types" :key="order_type.id"
@@ -178,10 +178,10 @@
                                     </b-form-group>
                                 </b-col>
                                 <b-col>
-                                    <b-container>
+                                    <b-container> 
                                         <b-row>
                                             <b-col>
-                                                <b-form-group label="Assignment">
+                                                <b-form-group label="Labor Assignment">
                                                     <Treeselect :options="current_assignments
                                                         " :normalizer="treeNormalizer
         " v-model="task.labor_assignment_id
@@ -191,7 +191,7 @@
                                         </b-row>
                                         <b-row>
                                             <b-col>
-                                                <b-form-group label="Status">
+                                                <b-form-group label="Task Status">
                                                     <el-select v-model="task.task_status_id
                                                         " filterable placeholder="Select Status" default-first-option>
                                                         <el-option v-for="task_status in current_statuses" :key="task_status.id
@@ -205,7 +205,7 @@
                                         </b-row>
                                         <b-row>
                                             <b-col>
-                                                <b-form-group label="Action">
+                                                <b-form-group label="Task Action">
                                                     <el-select v-model="task.task_action_id
                                                         " filterable placeholder="Select Action" default-first-option>
                                                         <el-option v-for="task_action in current_actions" :key="task_action.id
@@ -267,7 +267,7 @@
                                     </b-form-group>
                                 </b-col>
                                 <b-col>
-                                    <b-form-group label="Status">
+                                    <b-form-group label="Appointment Status">
                                         <b-form-select :options="appointment_statuses" value-field="id" text-field="name"
                                             v-model="appointment.appointment_status_id">
                                         </b-form-select>

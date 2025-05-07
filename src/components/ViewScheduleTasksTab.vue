@@ -226,6 +226,8 @@
             </template>
             <template v-slot:cell(appointment_status)="data">
                 <b-form-select
+                    style="width: 7rem"
+
                     :options="appointment_statuses"
                     @input="save(data.item)"
                     value-field="id"
@@ -246,9 +248,10 @@
             <template v-slot:cell(task_status)="data">
                 <b-form-select
                     :options="my_statuses(data.item)"
+                    style="width: 7rem"
                     @input="save(data.item)"
                     value-field="id"
-                    text-field="name"
+                    text-field="name" 
                     v-model="data.item.task_status_id"
                 >
                 </b-form-select>
@@ -275,6 +278,7 @@
             </template>
             <template v-slot:cell(day)="data">
                 <b-form-input
+                    style="width: 5rem"
                     type="text"
                     @change="save(data.item)"
                     v-model="data.item.day"
@@ -449,12 +453,17 @@ export default {
                     label: 'SW',
                     sortable: true,
                 },
+<<<<<<< HEAD
                 {
                     key: 'order_name',
                     label: 'Work Order Name',
                     sortable: true,
                     filter: null,
                 },
+=======
+
+
+>>>>>>> 031e692 (:wqpaul changes)
                 {
                     key: 'client',
                     label: 'Client',
@@ -466,17 +475,41 @@ export default {
                     sortable: true,
                 },
                 {
+                    key: 'order_name',
+                    label: 'Work Order',
+                    sortable: true,
+                    filter: null,
+                },
+                {
                     key: 'name',
-                    label: 'Name',
+                    label: 'Task',
+                    sortable: true,
+                },
+                // {
+                //     key: 'order_priority',
+                //     label: 'Pri',
+                //     sortable: true,
+                // },
+                // {
+                //     key: 'labor_assignment',
+                //     label: 'Assignment',
+                //     sortable: true,
+                // },
+                {
+                    key: 'task_status',
+                    label: 'Task Status',
                     sortable: true,
                 },
                 {
+<<<<<<< HEAD
                     key: 'task_status',
                     label: 'Task Status',
                     sortable: true,
                 },
 
                 {
+=======
+>>>>>>> 031e692 (:wqpaul changes)
                     key: 'appointment_status',
                     label: 'Appointment',
                     sortable: true,
