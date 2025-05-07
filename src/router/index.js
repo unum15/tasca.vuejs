@@ -48,6 +48,7 @@ import ViewClockIns from '@/components/ViewClockIns';
 import Timecard from '@/components/Timecard';
 import ViewTaskClockIns from '@/components/ViewTaskClockIns';
 import EditLabor from '@/components/EditLabor';
+import EditLaborList from '@/components/EditLaborList';
 import EditSettings from '@/components/EditSettings';
 import EditRoles from '@/components/EditRoles';
 import EditBackflowWaterSystem from '@/components/EditBackflowWaterSystem';
@@ -278,7 +279,7 @@ var router = new Router({
     {
       path: '/task_actions',
       name: 'EditTaskActions',
-      component: EditList
+      component: EditLaborList
     },
     {
       path: '/appointment_statuses',
@@ -293,7 +294,7 @@ var router = new Router({
     {
       path: '/task_statuses',
       name: 'EditTaskStatuses',
-      component: EditList
+      component: EditLaborList
     },
     {
       path: '/labor_types',
