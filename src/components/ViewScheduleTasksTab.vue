@@ -449,11 +449,6 @@ export default {
                     filter: null,
                 },
                 {
-                    key: 'appointment_status',
-                    label: 'C',
-                    sortable: true,
-                },
-                {
                     key: 'client',
                     label: 'Client',
                     sortable: true,
@@ -469,13 +464,14 @@ export default {
                     sortable: true,
                 },
                 {
-                    key: 'order_priority',
-                    label: 'Pri',
+                    key: 'task_status',
+                    label: 'Task Status',
                     sortable: true,
                 },
+
                 {
-                    key: 'labor_assignment',
-                    label: 'Assignment',
+                    key: 'appointment_status',
+                    label: 'Appointment',
                     sortable: true,
                 },
                 {
