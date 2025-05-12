@@ -282,7 +282,7 @@ export default {
       );
     },
     current_statuses() {
-      return this.task_statuses.filter((status) => {
+      const statuses = this.task_statuses.filter((status) => {
         for (var i = 0; i < status.labor_types.length; i++) {
           if (status.labor_types[i].id == this.my_task.labor_type_id) {
             return true;
@@ -290,9 +290,19 @@ export default {
         }
         return false;
       });
+
+      return statuses.sort((a, b) => {
+                if(a.sort_order == null || a.sort_order == ""){
+                return true
+                }
+                if(b.sort_order == null || b.sort_order == ""){
+                return false
+                }
+                return a.sort_order > b.sort_order
+            })
     },
     current_actions() {
-      return this.task_actions.filter((action) => {
+      const actions = this.task_actions.filter((action) => {
         for (var i = 0; i < action.labor_types.length; i++) {
           if (action.labor_types[i].id == this.my_task.labor_type_id) {
             return true;
@@ -300,6 +310,15 @@ export default {
         }
         return false;
       });
+      return actions.sort((a, b) => {
+                if(a.sort_order == null || a.sort_order == ""){
+                return true
+                }
+                if(b.sort_order == null || b.sort_order == ""){
+                return false
+                }
+                return a.sort_order > b.sort_order
+            })
     },
     ...mapState({
       settings: (state) => state.settings.backflows,

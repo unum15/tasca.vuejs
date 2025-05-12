@@ -204,7 +204,15 @@ export default {
             items[i].sort_order = null;
           }
       }
-      this.items = items.sort((a, b) => (a.sort_order > b.sort_order))
+      this.items = items.sort((a, b) => {
+        if(a.sort_order == null || a.sort_order == ""){
+          return true
+        }
+        if(b.sort_order == null || b.sort_order == ""){
+          return false
+        }
+        return a.sort_order > b.sort_order
+      })
     }
   },
   computed: {
