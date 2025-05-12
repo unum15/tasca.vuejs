@@ -4,18 +4,30 @@
     <header>
       {{ title }}
     </header>
+    <b-container>
+      <b-row>
+        <b-col md="4">
+          <b-form-group label="Labor Type">
+            <b-form-select
+              :options="labor_types"
+              value-field="id"
+              text-field="name"
+              v-model="labor_type_id"
+              @input="changeLaborType"
+            />
+          </b-form-group>
+        </b-col>
+       </b-row>
+    </b-container>
     <main>
       <b-table :items="items" :fields="fields"   footer>
-        <template v-slot:cell(labor_type_id)="data">
-          <b-form-select
-            multiple
-            :options="labor_types"
-            value-field="id"
-            text-field="name"
+        <template v-slot:cell(current_labor_type)="data">
+          <b-form-checkbox
             @input="save(data.item)"
-            v-model="data.item.labor_types"
-          >
-          </b-form-select>
+            v-model="data.item.current_labor_type"
+            :value="true"
+            :unchecked-value="false"
+          />
         </template>
         <template v-slot:cell(sort_order)="data">
           <b-form-input
@@ -71,9 +83,11 @@ export default {
       settings: {},
       items: [],
       labor_types: [],
+      labor_type_id: 1,
+      default_key: '',
       fields: [
         {
-          key: 'labor_type_id',
+          key: 'current_labor_type',
           label: 'Labor Type'
         },
         {
@@ -118,33 +132,49 @@ export default {
         else{
           this.items = response.data.data
         }
-        for(var i = 0; i < this.items.length; i++){
-          var types = [];
-          for(var s = 0; s < this.items[i].labor_types.length; s++){
-            types.push(this.items[i].labor_types[s].id);
-          }
-          this.items[i].labor_types = types;
-        }
+        this.changeLaborType()
       })
-      this.default_item = this.settings['default_' + this.singular + '_id'];
+      
     },
     save (item) {
       if(item.name == null){
         return;
       }
-      if(item.id == null){
-        this.$http.post('/'+this.singular, item).then( response => {
+      const dbItem = JSON.parse(JSON.stringify(item))
+      dbItem.labor_types = {}
+      for(var i = 0; i < item.labor_types.length; i++){
+        dbItem.labor_types[item.labor_types[i].id] = {
+          sort_order: item.labor_types[i].sort_order
+        }
+      }
+      if(dbItem.current_labor_type){
+        dbItem.labor_types[this.labor_type_id] = {
+          sort_order: dbItem.sort_order
+        }
+      }
+      else{
+        delete(dbItem.labor_types[this.current_labor_type])
+      }
+      if(dbItem.id == null){
+        this.$http.post('/'+this.singular, dbItem).then( response => {
           item.id = response.data.id;
         })
       }
       else{
-        this.$http.patch('/'+this.singular + '/' + item.id, item);
+        this.$http.patch('/'+this.singular + '/' + dbItem.id, dbItem);
       }
     },
-    saveDefault() {
-      var settings = {};
-      settings['default_' + this.singular + '_id'] = this.default_item
-      this.$http.patch('/settings', settings)
+    async saveDefault() {
+      const settings = {};
+      if(this.settings[this.default_key]){
+        settings[this.default_key] = this.default_item
+        this.$http.patch('/settings', settings)
+      }
+      else {
+        await this.$http.post('/settings', {name: this.default_key, value: this.default_item.toString()})
+      }
+      
+      
     },
     addItem(){
       var item = {
@@ -157,6 +187,24 @@ export default {
     deleteItem(item){
       this.$http.delete('/'+this.singular + '/' + item.id);
       this.items = this.items.filter(i => i.id !== item.id);
+    },
+    changeLaborType(){
+      this.default_key = 'default_' + this.singular + '_id-labor_type_id-' + this.labor_type_id
+      this.default_item = this.settings[this.default_key];
+      const items = []
+      for(var i = 0; i < this.items.length; i++){
+        items.push(this.items[i])
+        const current_labor_type = items[i].labor_types.find(t => (t.id == this.labor_type_id));
+          if(current_labor_type){
+            items[i].current_labor_type = true;
+            items[i].sort_order = current_labor_type.pivot.sort_order;
+          }
+          else{
+            items[i].current_labor_type = false;
+            items[i].sort_order = null;
+          }
+      }
+      this.items = items.sort((a, b) => (a.sort_order > b.sort_order))
     }
   },
   computed: {
