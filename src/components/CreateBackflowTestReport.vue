@@ -54,6 +54,9 @@
                     <img src="@/assets/edit.png" v-b-tooltip.hover.bottomleft title="Edit Test" fluid alt="edit" style="margin-left:5px;width:25px;" />
                 </a>
             </template>
+            <template v-slot:cell(pdf)="data">
+                <b-form-checkbox v-model="data.item.include_pdf" />
+            </template>
         </b-table>
         <div>
             <b-form-radio-group v-model="use.single">
@@ -149,6 +152,11 @@ export default {
                     {
                         key: 'actions',
                         label: 'Actions',
+                        sortable: false
+                    },
+                    {
+                        key: 'pdf',
+                        label: 'PDF',
                         sortable: false
                     }
                 ],
@@ -321,17 +329,17 @@ export default {
             let url = '/api/backflow_test_reports/pdf?use_client=' + this.use.client + '&use_property=' + this.use.property + '&';
             if(this.use.single){
                 this.my_backflow_assemblies.map(a => {
-                    if(a.backflow_test_reports.length){
-                        url += 'backflow_test_report_id[]='+a.backflow_test_reports[0].id+'&';
+                    console.log(a)
+                    if(a.include_pdf && a.backflow_test_report_id){
+                        url += 'backflow_test_report_id[]='+a.backflow_test_report_id+'&';
                     }
                 })
                 window.open(url, 'backflow_pdf');
             }
             else {
                 this.my_backflow_assemblies.map(a => {
-                    if(a.backflow_test_reports.length){
-                        console.log(a.id)
-                        window.open(url + 'backflow_test_report_id[]='+a.backflow_test_reports[0].id, `backflow-${a.id}`);
+                    if(a.include_pdf && a.backflow_test_report_id){
+                        window.open(url + 'backflow_test_report_id[]='+a.backflow_test_report_id, `backflow-${a.id}`);
                     }
                 })
 
@@ -340,8 +348,8 @@ export default {
         pdfTag(){
             let url = '/api/backflow_assemblies/tags/pdf?use_client=' + this.use.client + '&use_property=' + this.use.property + '&';
             this.my_backflow_assemblies.map(a => {
-                if(a.backflow_test_reports.length){
-                    url += 'backflow_assembly_id[]='+a.backflow_test_reports[0].backflow_assembly_id+'&';
+                if(a.include_pdf){
+                    url += 'backflow_assembly_id[]='+a.id+'&';
                 }
             })
             window.open(url, 'backflow_tag_pdf');
