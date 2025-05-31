@@ -20,7 +20,7 @@
        </b-row>
     </b-container>
     <main>
-      <b-table :items="items" :fields="fields"   footer>
+      <b-table :items="items" :fields="fields" footer>
         <template v-slot:cell(current_labor_type)="data">
           <b-form-checkbox
             @input="save(data.item)"
@@ -148,7 +148,6 @@ export default {
         }
       }
       if(dbItem.current_labor_type){
-        console.log('too soon')
         dbItem.labor_types[this.labor_type_id] = {
           sort_order: dbItem.sort_order
         }
@@ -206,13 +205,16 @@ export default {
           }
       }
       this.items = items.sort((a, b) => {
-        if(a.sort_order == null || a.sort_order == ""){
-          return true
+        if(a.sort_order == b.sort_order){
+          return a.name > b.name
         }
-        if(b.sort_order == null || b.sort_order == ""){
-          return false
+        if(!a.sort_order){
+          return 1
         }
-        return a.sort_order > b.sort_order
+        if(!b.sort_order){
+          return -1
+        }
+        return a.sort_order > b.sort_order ? 1 : -1
       })
     }
   },
