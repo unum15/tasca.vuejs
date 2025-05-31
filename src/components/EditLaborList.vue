@@ -148,12 +148,13 @@ export default {
         }
       }
       if(dbItem.current_labor_type){
+        console.log('too soon')
         dbItem.labor_types[this.labor_type_id] = {
           sort_order: dbItem.sort_order
         }
       }
       else{
-        delete(dbItem.labor_types[this.current_labor_type])
+        delete(dbItem.labor_types[this.labor_type_id])
       }
       if(dbItem.id == null){
         this.$http.post('/'+this.singular, dbItem).then( response => {
