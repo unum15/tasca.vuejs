@@ -300,7 +300,35 @@ export default {
         },
         getIndexById (id){
             return this.my_backflow_assemblies.findIndex(b => b.id == id)
-        }
+        },
+        pdf(){
+            let url = '/api/backflow_test_reports/pdf?use_client=' + this.use.client + '&use_property=' + this.use.property + '&';
+            if(this.use.single){
+                this.my_backflow_assemblies.map(a => {
+                    if(a.include_pdf && a.backflow_test_report_id){
+                        url += 'backflow_test_report_id[]='+a.backflow_test_report_id+'&';
+                    }
+                })
+                window.open(url, 'backflow_pdf');
+            }
+            else {
+                this.my_backflow_assemblies.map(a => {
+                    if(a.include_pdf && a.backflow_test_report_id){
+                        window.open(url + 'backflow_test_report_id[]='+a.backflow_test_report_id, `backflow-${a.id}`);
+                    }
+                })
+
+            }
+        },
+        pdfTag(){
+            let url = '/api/backflow_assemblies/tags/pdf?use_client=' + this.use.client + '&use_property=' + this.use.property + '&';
+            this.my_backflow_assemblies.map(a => {
+                if(a.include_pdf){
+                    url += 'backflow_assembly_id[]='+a.id+'&';
+                }
+            })
+            window.open(url, 'backflow_tag_pdf');
+        },
     },
     computed:{
         today() {
@@ -310,6 +338,9 @@ export default {
     watch: {
         backflow_assemblies(){
             this.my_backflow_assemblies=this.backflow_assemblies;
+        },
+        contact_id(){
+            this.my_backflow_assemblies.forEach(a => (this.save(a.id)))
         }
     }
 };
