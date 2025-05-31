@@ -329,7 +329,6 @@ export default {
             let url = '/api/backflow_test_reports/pdf?use_client=' + this.use.client + '&use_property=' + this.use.property + '&';
             if(this.use.single){
                 this.my_backflow_assemblies.map(a => {
-                    console.log(a)
                     if(a.include_pdf && a.backflow_test_report_id){
                         url += 'backflow_test_report_id[]='+a.backflow_test_report_id+'&';
                     }
@@ -363,6 +362,9 @@ export default {
     watch: {
         backflow_assemblies(){
             this.my_backflow_assemblies=this.backflow_assemblies;
+        },
+        contact_id(){
+            this.my_backflow_assemblies.forEach(a => (this.save(a.id)))
         }
     }
 };
