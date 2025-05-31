@@ -154,9 +154,27 @@ export default {
         dbItem.labor_types[this.labor_type_id] = {
           sort_order: dbItem.sort_order
         }
+        const mapping = {
+          id: this.labor_type_id,
+          pivot: {
+            labor_type_id: this.labor_type_id,
+            sort_order: item.sort_order
+          }
+        }
+        const index = item.labor_types.findIndex(t => (t.id == this.labor_type_id))
+        console.log(index)
+        if(index > -1){
+          item.labor_types[index] = mapping
+        }
+        else{
+          item.labor_types.push(mapping)
+        }
+        console.log(item.labor_types)
       }
       else{
         delete(dbItem.labor_types[this.labor_type_id])
+        const index = item.labor_types.findIndex(t => (t.pivot.labor_type_id == this.labor_type_id))
+        item.labor_types.splice(index, 1)
       }
       if(dbItem.id == null){
         this.$http.post('/'+this.singular, dbItem).then( response => {
@@ -164,7 +182,7 @@ export default {
         })
       }
       else{
-        this.$http.patch('/'+this.singular + '/' + dbItem.id, dbItem);
+        this.$http.patch('/'+this.singular + '/' + dbItem.id, dbItem)
       }
     },
     async saveDefault() {
@@ -245,13 +263,6 @@ export default {
         .join(' ');
       return title
     },
-    sort_options() {
-			var options = [];
-			for(var x=1;x<=this.items.length;x++){
-				options.push(x);
-			}
-			return options;
-		}
   },
   watch:{
     $route (){
