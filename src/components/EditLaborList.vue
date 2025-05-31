@@ -118,6 +118,9 @@ export default {
       this.settings = response.data
       this.load();
     })
+    if(localStorage.getItem('edit_labor_list-labor_type_id')){
+      this.labor_type_id = JSON.parse(localStorage.getItem('edit_labor_list-labor_type_id'))
+    }
   },
   methods: {
     load (){
@@ -189,6 +192,7 @@ export default {
       this.items = this.items.filter(i => i.id !== item.id);
     },
     changeLaborType(){
+      localStorage.setItem('edit_labor_list-labor_type_id', this.labor_type_id)
       this.default_key = 'default_' + this.singular + '_id-labor_type_id-' + this.labor_type_id
       this.default_item = this.settings[this.default_key];
       const items = []
