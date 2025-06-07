@@ -238,7 +238,7 @@
             </template>
             <template v-slot:cell(task_status)="data">
                 <b-form-select
-                    :options="task_statuses"
+                    :options="my_statuses(data.item)"
                     @input="save(data.item)"
                     value-field="id"
                     text-field="name"
@@ -675,6 +675,26 @@ export default {
         },
         copyDateTmp(item) {
             item.date = item.date_tmp
+        },
+        my_statuses(item) {
+            const statuses = []
+            this.task_statuses.forEach(status => {
+                for (var i = 0; i < status.labor_types.length; i++) {
+                    if (status.labor_types[i].id == item.labor_type_id) {
+                        status.sort_order = status.labor_types[i].pivot.sort_order
+                        statuses.push(status)
+                    }
+                }
+            })
+            return statuses.sort((a, b) => {
+                if(a.sort_order == null || a.sort_order == ""){
+                return 1
+                }
+                if(b.sort_order == null || b.sort_order == ""){
+                return -1
+                }
+                return a.sort_order > b.sort_order ? 1 : -1
+            })
         },
         async save(item) {
             if (this.creating_appointment_task) {
