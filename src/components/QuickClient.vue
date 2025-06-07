@@ -1314,6 +1314,9 @@ export default {
         },
     },
     watch: {
+        settings() {
+            this.resetForm()
+        },
         user() {
             this.resetForm()
         },
