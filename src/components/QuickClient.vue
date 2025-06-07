@@ -816,9 +816,13 @@ export default {
             sms_messages: [],
             sms_task: {},
             message_types: [],
+            settings: {},
         }
     },
     created() {
+        this.$http.get('/settings').then(response => {
+            this.settings = response.data
+        })
         this.$http.get('/client_types').then(response => {
             this.client_types = response.data
             this.client_types_loading = false
@@ -1261,7 +1265,6 @@ export default {
             return moment().format('YYYY-MM-DD')
         },
         ...mapState({
-            settings: state => state.settings,
             user: state => state.user,
         }),
         current_assignments() {
@@ -1281,12 +1284,12 @@ export default {
             })
             return statuses.sort((a, b) => {
                 if(a.sort_order == null || a.sort_order == ""){
-                return true
+                return 1
                 }
                 if(b.sort_order == null || b.sort_order == ""){
-                return false
+                return -1
                 }
-                return a.sort_order > b.sort_order
+                return a.sort_order > b.sort_order ? 1 : -1
             })
         },
         current_actions() {
@@ -1301,19 +1304,16 @@ export default {
             })
             return actions.sort((a, b) => {
                 if(a.sort_order == null || a.sort_order == ""){
-                return true
+                return 1
                 }
                 if(b.sort_order == null || b.sort_order == ""){
-                return false
+                return -1
                 }
-                return a.sort_order > b.sort_order
+                return a.sort_order > b.sort_order ? 1 : -1
             })
         },
     },
     watch: {
-        settings() {
-            this.resetForm()
-        },
         user() {
             this.resetForm()
         },

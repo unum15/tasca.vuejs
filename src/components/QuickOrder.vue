@@ -417,9 +417,13 @@ export default {
             property_units: [],
             property_address: '',
             property_unit_address: '',
+            settings: {},
         }
     },
     created() {
+        this.$http.get('/settings').then(response => {
+            this.settings = response.data
+        })
         this.$http.get('/clients').then(response => {
             this.clients = response.data.data
         })
@@ -823,7 +827,6 @@ export default {
             return moment().format('YYYY-MM-DD')
         },
         ...mapState({
-            settings: state => state.settings,
             user: state => state.user,
         }),
         current_assignments() {
@@ -843,12 +846,12 @@ export default {
             })
             return statuses.sort((a, b) => {
                 if(a.sort_order == null || a.sort_order == ""){
-                return true
+                return 1
                 }
                 if(b.sort_order == null || b.sort_order == ""){
-                return false
+                return -1
                 }
-                return a.sort_order > b.sort_order
+                return a.sort_order > b.sort_order ? 1 : -1
             })
         },
         current_actions() {
@@ -863,12 +866,12 @@ export default {
             })
             return actions.sort((a, b) => {
                 if(a.sort_order == null || a.sort_order == ""){
-                return true
+                    return 1
                 }
                 if(b.sort_order == null || b.sort_order == ""){
-                return false
+                    return -1
                 }
-                return a.sort_order > b.sort_order
+                return a.sort_order > b.sort_order ? 1 : -1
             })
         },
         contact_numbers() {
