@@ -126,7 +126,7 @@ export default {
     load (){
       this.$http.get('/labor_types').then(response => {
         this.labor_types = response.data.data
-      });
+      })
       this.resource = this.$route.path;
       this.$http.get(this.resource).then(response => {
         if(!response.data.data){
@@ -147,7 +147,7 @@ export default {
       dbItem.labor_types = {}
       for(var i = 0; i < item.labor_types.length; i++){
         dbItem.labor_types[item.labor_types[i].id] = {
-          sort_order: item.labor_types[i].sort_order
+          sort_order: item.labor_types[i].pivot.sort_order
         }
       }
       if(dbItem.current_labor_type){
