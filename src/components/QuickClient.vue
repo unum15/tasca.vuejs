@@ -1225,17 +1225,38 @@ export default {
         },
         laborTypeChanged() {
             this.task.labor_assignment_id = this.settings[
-                'default_labor_assignment_id-labor_type_id-' +
-                    this.task.labor_type_id
+                'default_task_action_id-labor_type_id-' +
+                this.task.labor_type_id
             ]
+                ? parseInt(
+                    this.settings[
+                    'default_labor_assignment_id-labor_type_id-' +
+                    this.task.labor_type_id
+                    ]
+                )
+                : null
             this.task.task_status_id = this.settings[
-                'default_task_status_id-labor_type_id-' +
-                    this.task.labor_type_id
+                'default_task_action_id-labor_type_id-' +
+                this.task.labor_type_id
             ]
+                ? parseInt(
+                    this.settings[
+                    'default_task_status_id-labor_type_id-' +
+                    this.task.labor_type_id
+                    ]
+                )
+                : null
             this.task.task_action_id = this.settings[
                 'default_task_action_id-labor_type_id-' +
-                    this.task.labor_type_id
+                this.task.labor_type_id
             ]
+                ? parseInt(
+                    this.settings[
+                    'default_task_action_id-labor_type_id-' +
+                    this.task.labor_type_id
+                    ]
+                )
+                : null
         },
         async showTextModal() {
             this.sms_task = {
