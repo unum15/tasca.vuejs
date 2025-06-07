@@ -20,7 +20,7 @@
        </b-row>
     </b-container>
     <main>
-      <b-table :items="items" :fields="fields" footer>
+      <b-table :items="current_items" :fields="fields" footer>
         <template v-slot:cell(current_labor_type)="data">
           <b-form-checkbox
             @input="save(data.item)"
@@ -82,6 +82,7 @@ export default {
       default_item: null,
       settings: {},
       items: [],
+      current_items: [],
       labor_types: [],
       labor_type_id: 1,
       default_key: '',
@@ -213,7 +214,7 @@ export default {
       this.default_item = this.settings[this.default_key];
       const items = []
       for(var i = 0; i < this.items.length; i++){
-        items.push(this.items[i])
+        items.push(JSON.parse(JSON.stringify(this.items[i])))
         const current_labor_type = items[i].labor_types.find(t => (t.id == this.labor_type_id));
           if(current_labor_type){
             items[i].current_labor_type = true;
@@ -224,7 +225,7 @@ export default {
             items[i].sort_order = null;
           }
       }
-      this.items = items.sort((a, b) => {
+      this.current_items = items.sort((a, b) => {
         if(a.sort_order == b.sort_order){
           return a.name > b.name
         }
