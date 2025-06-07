@@ -178,10 +178,13 @@ export default {
       if(dbItem.id == null){
         this.$http.post('/'+this.singular, dbItem).then( response => {
           item.id = response.data.id;
+          this.load()
         })
       }
       else{
-        this.$http.patch('/'+this.singular + '/' + dbItem.id, dbItem)
+        this.$http.patch('/'+this.singular + '/' + dbItem.id, dbItem).then( () => {
+          this.load()
+        })
       }
     },
     async saveDefault() {
