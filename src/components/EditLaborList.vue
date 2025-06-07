@@ -162,14 +162,12 @@ export default {
           }
         }
         const index = item.labor_types.findIndex(t => (t.id == this.labor_type_id))
-        console.log(index)
         if(index > -1){
           item.labor_types[index] = mapping
         }
         else{
           item.labor_types.push(mapping)
         }
-        console.log(item.labor_types)
       }
       else{
         delete(dbItem.labor_types[this.labor_type_id])

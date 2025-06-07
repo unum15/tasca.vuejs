@@ -832,13 +832,14 @@ export default {
             )
         },
         current_statuses() {
-            const statuses = this.task_statuses.filter(status => {
+            const statuses = []
+            this.task_statuses.forEach(status => {
                 for (var i = 0; i < status.labor_types.length; i++) {
                     if (status.labor_types[i].id == this.task.labor_type_id) {
-                        return true
+                        status.sort_order = status.labor_types[i].pivot.sort_order
+                        statuses.push(status)
                     }
                 }
-                return false
             })
             return statuses.sort((a, b) => {
                 if(a.sort_order == null || a.sort_order == ""){
@@ -851,13 +852,14 @@ export default {
             })
         },
         current_actions() {
-            const actions =  this.task_actions.filter(action => {
+            const actions =  []            
+            this.task_actions.forEach(action => {
                 for (var i = 0; i < action.labor_types.length; i++) {
                     if (action.labor_types[i].id == this.task.labor_type_id) {
-                        return true
+                        action.sort_order = action.labor_types[i].pivot.sort_order
+                        actions.push(action)
                     }
                 }
-                return false
             })
             return actions.sort((a, b) => {
                 if(a.sort_order == null || a.sort_order == ""){
