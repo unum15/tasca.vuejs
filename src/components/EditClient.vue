@@ -180,8 +180,10 @@
               ></ViewClientIrrigationSystemsTab>
           </b-tab>
         </b-tabs>
-        <b-button v-if="(phreebooks == 'true') && !client.phreebooks_id" @click="createPhreeBooks">Add To Phree Books</b-button>
-        <b-button v-if="(phreebooks == 'true') && client.phreebooks_id" @click="updatePhreeBooks">Update Phree Books</b-button>
+        <div v-if="tab_index==0">
+          <b-button v-if="(phreebooks == 'true') && !client.phreebooks_id" @click="createPhreeBooks">Add To Phree Books</b-button>
+          <b-button v-if="(phreebooks == 'true') && client.phreebooks_id" @click="updatePhreeBooks">Update Phree Books</b-button>
+        </div>
     </main>
   </div>
 </template>

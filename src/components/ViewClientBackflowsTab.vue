@@ -11,14 +11,16 @@
             {{ property.name }}
           </div>
         </template>
-        <ViewPropertyBackflowsTab v-if="property.id != null" :client_id="client_id" :property_id="property.id" @include-backflow="includeBackflowAssembly">
+        <ViewPropertyBackflowsTab v-if="property.id != null" :client_id="client_id" :property_id="property.id" @include-backflow="includeBackflowAssembly" @change-tab="changeTab">
         </ViewPropertyBackflowsTab>
       </b-tab>
     </b-tabs>
-    <b-form-checkbox v-model="use.client">Client name in filename</b-form-checkbox>
-    <b-form-checkbox v-model="use.property">Property name in filename</b-form-checkbox>
-    <b-button @click="pdfTag" v-if="included_backflow_assemblies.length">PDF Tag</b-button>
-    <b-button @click="pdfReport" v-if="included_backflow_assemblies.length">PDF Report</b-button>
+    <div v-if="included_backflow_assemblies.length && tab==0">
+      <b-form-checkbox v-model="use.client">Client name in filename</b-form-checkbox>
+      <b-form-checkbox v-model="use.property">Property name in filename</b-form-checkbox>
+      <b-button @click="pdfTag">PDF Tag</b-button>
+      <b-button @click="pdfReport">PDF Report</b-button>
+    </div>
   </div>
 </template>
 <script>
@@ -42,7 +44,8 @@ export default {
         use: {
           client: true,
           property: true
-        }
+        },
+        tab: 0,
     }
   },
   created() {
@@ -77,6 +80,9 @@ export default {
       else{
         this.included_backflow_assemblies = others;
       }
+    },
+    changeTab(newTab){
+      this.tab = newTab
     }
   }
 }

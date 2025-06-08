@@ -1,6 +1,6 @@
 <template>
     <div>
-        <b-tabs>
+        <b-tabs @activate-tab="tabChanged">
             <b-tab title="Backflow Assemblies">
                 <b-table
                     small
@@ -136,6 +136,19 @@
                         <b-container>
                             <b-row>
                                 <b-col>
+                                    Water System
+                                </b-col>                            
+                                <b-col style="text-align: left;">
+                                    <el-select v-model="account.backflow_water_system_id" filterable default-first-option
+                                        placeholder="Select Water System" @change="save" clearable>
+                                        <el-option v-for="system in systems" :key="system.id" :label="system.name"
+                                            :value="system.id">
+                                        </el-option>
+                                    </el-select>
+                                </b-col>
+                            </b-row>
+                            <b-row>
+                                <b-col>
                                     Number
                                 </b-col>
                                 <b-col>
@@ -251,6 +264,7 @@ export default {
         return {
             backflow_assemblies: [],
             accounts: [],
+            systems: [],
             current_tab: 0,
             change_tab: false,
             account_change_tab: false,
@@ -312,7 +326,7 @@ export default {
                 },
                 {
                     key: 'include',
-                    label: 'Include',
+                    label: 'To Print',
                     sortable: false,
                 },
             ],
@@ -351,6 +365,9 @@ export default {
         }
     },
     created() {
+        this.$http.get('/backflow_water_systems').then(response => {
+            this.systems = response.data.data;
+        });
         this.getBackflows()
         this.$http
             .get('/property_accounts?property_id=' + this.property_id)
@@ -431,6 +448,9 @@ export default {
         editBackflow(id) {
             window.open(`/backflow_assembly/${id}`, '_blank', 'popup=yes')
         },
-    },
+        tabChanged(newTab){
+           this.$emit('change-tab', newTab)
+        }
+    },    
 }
 </script>
