@@ -120,6 +120,13 @@
                     </th>
                 </tr>
             </template>
+            <template #table-colgroup="scope">
+                <col
+                v-for="field in scope.fields"
+                :key="field.key"
+                :style="{ width: getWidth(field.key) }"
+                />
+            </template>
             <template v-slot:cell(export)="data">
                 <b-form-checkbox v-model="data.item.export" />
             </template>
@@ -333,15 +340,6 @@
                 />
                 <br />
                 <img
-                    src="../assets/clear.png"
-                    v-b-tooltip.hover
-                    title="Clear Scheduling Data"
-                    @click.stop="clearScheduleData(row.item)"
-                    fluid
-                    alt="CS"
-                    style="width:20px;"
-                />
-                <img
                     src="../assets/sms.png"
                     v-b-tooltip.hover
                     title="Send Text Message"
@@ -350,7 +348,16 @@
                     alt="CS"
                     style="width:20px;"
                 />
-            </template>
+                <img
+                    src="../assets/clear.png"
+                    v-b-tooltip.hover
+                    title="Clear Scheduling Data"
+                    @click.stop="clearScheduleData(row.item)"
+                    fluid
+                    alt="CS"
+                    style="width:20px;"
+                />
+        </template>
             <template slot="row-details" slot-scope="row">
                 <b-card>
                     <ul>
@@ -819,6 +826,22 @@ export default {
                 task.export = this.check_all
             }
         },
+        getWidth(key){
+            switch (key) {
+                case 'export':
+                    return '3em'
+                case 'start_date':
+                    return '6em'
+                case 'sort_order':
+                    return '5em'
+                case 'crew_hours':
+                    return '6em'
+                case 'time':
+                    return '6em'
+                default:
+                    return ''
+            }
+        }
     },
 }
 </script>
