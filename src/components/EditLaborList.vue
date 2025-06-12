@@ -147,6 +147,7 @@ export default {
       const dbItem = JSON.parse(JSON.stringify(item))
       dbItem.labor_types = {}
       for(var i = 0; i < item.labor_types.length; i++){
+        console.log(item.labor_types)
         dbItem.labor_types[item.labor_types[i].id] = {
           sort_order: item.labor_types[i].pivot.sort_order
         }
@@ -203,13 +204,17 @@ export default {
       var item = {
         id: null,
         sort_order: null,
-        name: null
+        name: null,
+        current_labor_type: true,
+        labor_types: [],
       }
-      this.items.push(item);
+      console.log(item.labor_types)
+      this.current_items.push(item);
     },
     deleteItem(item){
       this.$http.delete('/'+this.singular + '/' + item.id);
       this.items = this.items.filter(i => i.id !== item.id);
+      this.current_items = this.current_items.filter(i => i.id !== item.id);
     },
     changeLaborType(){
       localStorage.setItem('edit_labor_list-labor_type_id', this.labor_type_id)
