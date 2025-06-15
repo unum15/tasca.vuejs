@@ -247,7 +247,6 @@ export default {
                         try {
                             this.$http.patch(call.url, call.payload)
                         }
-                        catch{}
                         finally{
                             await this.$store.dispatch('deleteCall', call.id)                                    
                         }
@@ -259,7 +258,6 @@ export default {
                                     response = await this.$http.post(call.url, call.payload)
                                     this.my_backflow_assemblies[call.index].backflow_test_report_id = response.data.data.id;
                                 }
-                                catch{}
                                 finally{
                                     await this.$store.dispatch('deleteCall', call.id)                                    
                                 }
@@ -269,7 +267,6 @@ export default {
                                 try {
                                     response = await this.$http.post(call.url, call.payload)                 
                                 }
-                                catch{}
                                 finally{
                                     await this.$store.dispatch('deleteCall', call.id)                                    
                                 }
