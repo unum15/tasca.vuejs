@@ -243,37 +243,37 @@
         <b-modal ref="review-serial-number" title="Review Serial Number" @ok="save">
             <b-container>
                 <b-row>
-                    <b-col>
+                    <b-col class="label">
                         Account
                     </b-col>
                     <b-col>
-                        {{ matching_serial_number.property_account.number }}
+                        {{ matching_serial_number.property?.client?.name }}
                     </b-col>
-                    <b-col>
+                    <b-col class="label">
                         Property
                     </b-col>
                     <b-col>
-                        {{ matching_serial_number.property.name }}
+                        {{ matching_serial_number.property?.name }}
                     </b-col>
                 </b-row>
                 <b-row>
-                    <b-col>
+                    <b-col class="label">
                         Manufacture
                     </b-col>
                     <b-col>
-                        {{ matching_serial_number.backflow_manufacturer.name }}
+                        {{ matching_serial_number.backflow_manufacturer?.name }}
                     </b-col>
-                    <b-col>
+                    <b-col class="label">
                         Model
                     </b-col>
                     <b-col>
-                        {{ matching_serial_number.backflow_model.name }}
+                        {{ matching_serial_number.backflow_model?.name }}
                     </b-col>
-                    <b-col>
+                    <b-col class="label">
                         Size
                     </b-col>
                     <b-col>
-                        {{ matching_serial_number.backflow_size.name }}
+                        {{ matching_serial_number.backflow_size?.name }}
                     </b-col>
                 </b-row>
             </b-container>
@@ -314,7 +314,7 @@ export default {
             accounts: [],
             new_size: null,
             backflow_water_system: {},
-            matching_serial_number: { property_account: {}, property: {}, backflow_manufacturer: {}, backflow_model: {}, backflow_size: {}},
+            matching_serial_number: {},
             fields: {
                 'property_id': {
                     name: 'Property',
@@ -630,7 +630,7 @@ export default {
             });
         },
         checkSerial() {
-            this.$http.get('/backflow_assemblies?includes=property_account,property,backflow_size,backflow_manufacturer,backflow_model&serial_number=' + this.backflow_assembly.serial_number).then(response => {
+            this.$http.get('/backflow_assemblies?includes=property.client,property,backflow_size,backflow_manufacturer,backflow_model&serial_number=' + this.backflow_assembly.serial_number).then(response => {
                 console.log(response)
                 if(response.data.data.length == 0){
                     this.save
@@ -701,4 +701,9 @@ export default {
     }
 };
 </script>
-
+<style scoped>
+.label {
+    font-weight: bold;
+    white-space: nowrap;
+}
+</style>
