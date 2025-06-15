@@ -535,7 +535,7 @@ var router = new Router({
         name: 'NewBackflowTestReportProperty',
         component: CreateBackflowTestReportProperty,
         meta: {
-            title: 'New Backflow Test Reports'
+            title: 'Property Testing'
         }
     },
     {
@@ -543,7 +543,7 @@ var router = new Router({
         name: 'NewBackflowTestReportDate',
         component: CreateBackflowTestReportDate,
         meta: {
-            title: 'New Backflow Test Reports'
+            title: 'Date Testing'
         }
     },
     {

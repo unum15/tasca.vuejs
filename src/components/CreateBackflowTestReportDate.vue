@@ -117,6 +117,7 @@ export default {
                                 ba.reading_2 = last_test.reading_2;
                                 ba.reading_notes = last_test.notes;
                                 ba.backflow_test_report_id = ba.backflow_test_reports[0].id;
+                                ba.include_pdf = true
                             }
                         }
                     });

@@ -54,7 +54,24 @@
                     <img src="@/assets/edit.png" v-b-tooltip.hover.bottomleft title="Edit Test" fluid alt="edit" style="margin-left:5px;width:25px;" />
                 </a>
             </template>
+            <template v-slot:cell(pdf)="data">
+                <b-form-checkbox v-model="data.item.include_pdf" />
+            </template>
         </b-table>
+        <div>
+            <b-form-radio-group v-model="use.single">
+                <b-form-radio :value="true">
+                    <span>All Reports as One PDF</span>
+                </b-form-radio>
+                <b-form-radio :value="false">
+                    <span>All Reports as a Separate PDF</span>
+                </b-form-radio>
+            </b-form-radio-group>
+            <b-form-checkbox v-model="use.client">Client name in filename</b-form-checkbox>
+            <b-form-checkbox v-model="use.property">Property name in filename</b-form-checkbox>
+            <b-button @click="pdf">PDF</b-button>
+            <b-button @click="pdfTag">PDF Tag</b-button>
+        </div>
     </div>
 </template>
 <script>
@@ -136,6 +153,11 @@ export default {
                         key: 'actions',
                         label: 'Actions',
                         sortable: false
+                    },
+                    {
+                        key: 'pdf',
+                        label: 'PDF',
+                        sortable: false
                     }
                 ],
                 property_fields : [
@@ -151,6 +173,11 @@ export default {
                     },
                 ],
                 saving: false,
+                use: {
+                  client: true,
+                  property: true,
+                  single: true,
+                }
         };
     },
     created () {
@@ -247,7 +274,6 @@ export default {
                         try {
                             this.$http.patch(call.url, call.payload)
                         }
-                        catch{}
                         finally{
                             await this.$store.dispatch('deleteCall', call.id)                                    
                         }
@@ -259,7 +285,6 @@ export default {
                                     response = await this.$http.post(call.url, call.payload)
                                     this.my_backflow_assemblies[call.index].backflow_test_report_id = response.data.data.id;
                                 }
-                                catch{}
                                 finally{
                                     await this.$store.dispatch('deleteCall', call.id)                                    
                                 }
@@ -269,7 +294,6 @@ export default {
                                 try {
                                     response = await this.$http.post(call.url, call.payload)                 
                                 }
-                                catch{}
                                 finally{
                                     await this.$store.dispatch('deleteCall', call.id)                                    
                                 }
