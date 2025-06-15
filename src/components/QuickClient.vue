@@ -752,6 +752,7 @@ export default {
     },
     data() {
         return {
+            appointment_statuses: [],
             client_types: [],
             contact_methods: [],
             contact_types: [],
@@ -815,9 +816,13 @@ export default {
             sms_messages: [],
             sms_task: {},
             message_types: [],
+            settings: {},
         }
     },
     created() {
+        this.$http.get('/settings').then(response => {
+            this.settings = response.data
+        })
         this.$http.get('/client_types').then(response => {
             this.client_types = response.data
             this.client_types_loading = false
@@ -1220,17 +1225,38 @@ export default {
         },
         laborTypeChanged() {
             this.task.labor_assignment_id = this.settings[
-                'default_labor_assignment_id-labor_type_id-' +
-                    this.task.labor_type_id
+                'default_task_action_id-labor_type_id-' +
+                this.task.labor_type_id
             ]
+                ? parseInt(
+                    this.settings[
+                    'default_labor_assignment_id-labor_type_id-' +
+                    this.task.labor_type_id
+                    ]
+                )
+                : null
             this.task.task_status_id = this.settings[
-                'default_task_status_id-labor_type_id-' +
-                    this.task.labor_type_id
+                'default_task_action_id-labor_type_id-' +
+                this.task.labor_type_id
             ]
+                ? parseInt(
+                    this.settings[
+                    'default_task_status_id-labor_type_id-' +
+                    this.task.labor_type_id
+                    ]
+                )
+                : null
             this.task.task_action_id = this.settings[
                 'default_task_action_id-labor_type_id-' +
-                    this.task.labor_type_id
+                this.task.labor_type_id
             ]
+                ? parseInt(
+                    this.settings[
+                    'default_task_action_id-labor_type_id-' +
+                    this.task.labor_type_id
+                    ]
+                )
+                : null
         },
         async showTextModal() {
             this.sms_task = {
@@ -1260,7 +1286,6 @@ export default {
             return moment().format('YYYY-MM-DD')
         },
         ...mapState({
-            settings: state => state.settings,
             user: state => state.user,
         }),
         current_assignments() {
@@ -1269,23 +1294,43 @@ export default {
             )
         },
         current_statuses() {
-            return this.task_statuses.filter(status => {
+            const statuses = []
+            this.task_statuses.forEach(status => {
                 for (var i = 0; i < status.labor_types.length; i++) {
                     if (status.labor_types[i].id == this.task.labor_type_id) {
-                        return true
+                        status.sort_order = status.labor_types[i].pivot.sort_order
+                        statuses.push(status)
                     }
                 }
-                return false
+            })
+            return statuses.sort((a, b) => {
+                if(a.sort_order == null || a.sort_order == ""){
+                return 1
+                }
+                if(b.sort_order == null || b.sort_order == ""){
+                return -1
+                }
+                return a.sort_order > b.sort_order ? 1 : -1
             })
         },
         current_actions() {
-            return this.task_actions.filter(action => {
+            const actions =  []            
+            this.task_actions.forEach(action => {
                 for (var i = 0; i < action.labor_types.length; i++) {
                     if (action.labor_types[i].id == this.task.labor_type_id) {
-                        return true
+                        action.sort_order = action.labor_types[i].pivot.sort_order
+                        actions.push(action)
                     }
                 }
-                return false
+            })
+            return actions.sort((a, b) => {
+                if(a.sort_order == null || a.sort_order == ""){
+                return 1
+                }
+                if(b.sort_order == null || b.sort_order == ""){
+                return -1
+                }
+                return a.sort_order > b.sort_order ? 1 : -1
             })
         },
     },

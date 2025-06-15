@@ -417,9 +417,13 @@ export default {
             property_units: [],
             property_address: '',
             property_unit_address: '',
+            settings: {},
         }
     },
     created() {
+        this.$http.get('/settings').then(response => {
+            this.settings = response.data
+        })
         this.$http.get('/clients').then(response => {
             this.clients = response.data.data
         })
@@ -798,6 +802,7 @@ export default {
             )
             if (!properties.length) {
                 this.property_address = ''
+                return
             }
             this.property_address = properties[0].address1 + ' - ' + properties[0].city
         },
@@ -811,6 +816,7 @@ export default {
             )
             if (!units.length) {
                 this.property_unit_address = ''
+                return
             }
             this.property_unit_address = units[0].number
         },
@@ -821,7 +827,6 @@ export default {
             return moment().format('YYYY-MM-DD')
         },
         ...mapState({
-            settings: state => state.settings,
             user: state => state.user,
         }),
         current_assignments() {
@@ -830,23 +835,43 @@ export default {
             )
         },
         current_statuses() {
-            return this.task_statuses.filter(status => {
+            const statuses = []
+            this.task_statuses.forEach(status => {
                 for (var i = 0; i < status.labor_types.length; i++) {
                     if (status.labor_types[i].id == this.task.labor_type_id) {
-                        return true
+                        status.sort_order = status.labor_types[i].pivot.sort_order
+                        statuses.push(status)
                     }
                 }
-                return false
+            })
+            return statuses.sort((a, b) => {
+                if(a.sort_order == null || a.sort_order == ""){
+                return 1
+                }
+                if(b.sort_order == null || b.sort_order == ""){
+                return -1
+                }
+                return a.sort_order > b.sort_order ? 1 : -1
             })
         },
         current_actions() {
-            return this.task_actions.filter(action => {
+            const actions =  []            
+            this.task_actions.forEach(action => {
                 for (var i = 0; i < action.labor_types.length; i++) {
                     if (action.labor_types[i].id == this.task.labor_type_id) {
-                        return true
+                        action.sort_order = action.labor_types[i].pivot.sort_order
+                        actions.push(action)
                     }
                 }
-                return false
+            })
+            return actions.sort((a, b) => {
+                if(a.sort_order == null || a.sort_order == ""){
+                    return 1
+                }
+                if(b.sort_order == null || b.sort_order == ""){
+                    return -1
+                }
+                return a.sort_order > b.sort_order ? 1 : -1
             })
         },
         contact_numbers() {
