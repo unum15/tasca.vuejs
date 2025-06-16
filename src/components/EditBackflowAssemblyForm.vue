@@ -169,7 +169,7 @@
                     </b-col>
                     <b-col>
                         <b-form-group label="Serial Number">
-                            <b-form-input v-model="backflow_assembly.serial_number" @change="save" type="text">
+                            <b-form-input v-model="backflow_assembly.serial_number" @blur="checkSerial" type="text">
                             </b-form-input>
                         </b-form-group>
                     </b-col>
@@ -240,6 +240,44 @@
         <b-modal ref="add-water-system-modal" title="Add Water System" @ok="addWaterSystem" ok-only>
             <EditBackflowWaterSystemForm></EditBackflowWaterSystemForm>
         </b-modal>
+        <b-modal ref="review-serial-number" title="Review Serial Number" @ok="save">
+            <b-container>
+                <b-row>
+                    <b-col>
+                        <span class="label">
+                            Account
+                        </span>
+                        {{ matching_serial_number.property?.client?.name }}
+                    </b-col>
+                    <b-col>
+                        <span class="label">
+                            Property
+                        </span>
+                        {{ matching_serial_number.property?.name }}
+                    </b-col>
+                </b-row>
+                <b-row>
+                    <b-col>
+                        <span class="label">
+                            Manufacture
+                        </span>
+                        {{ matching_serial_number.backflow_manufacturer?.name }}
+                    </b-col>
+                    <b-col>
+                        <span class="label">
+                            Model
+                        </span>
+                        {{ matching_serial_number.backflow_model?.name }}
+                    </b-col>
+                    <b-col>
+                        <span class="label">
+                            Size
+                        </span>
+                        {{ matching_serial_number.backflow_size?.name }}
+                    </b-col>
+                </b-row>
+            </b-container>
+        </b-modal>
     </div>
 </template>
 <script>
@@ -276,6 +314,7 @@ export default {
             accounts: [],
             new_size: null,
             backflow_water_system: {},
+            matching_serial_number: {},
             fields: {
                 'property_id': {
                     name: 'Property',
@@ -589,7 +628,18 @@ export default {
                     this.fields[k].clear = clear;
                 }
             });
-        }
+        },
+        checkSerial() {
+            this.$http.get('/backflow_assemblies?includes=property.client,property,backflow_size,backflow_manufacturer,backflow_model&serial_number=' + this.backflow_assembly.serial_number).then(response => {
+                if(response.data.data.length == 0){
+                    this.save
+                }
+                else{
+                    this.matching_serial_number = response.data.data[0]
+                    this.$refs['review-serial-number'].show();
+                }
+            })
+        },
     },
     computed: {
         filtered_models() {
@@ -636,7 +686,7 @@ export default {
                 return sizes;
             }
             return [];
-        }
+        },
     },
     watch: {
         filtered_sizes() {
@@ -650,4 +700,10 @@ export default {
     }
 };
 </script>
-
+<style scoped>
+.label {
+    font-weight: bold;
+    white-space: nowrap;
+    text-align: right;
+}
+</style>
