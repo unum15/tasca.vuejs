@@ -57,8 +57,12 @@ export default {
       this.$http.delete('/email/' + this.my_email.id);
       this.$emit('remove-email', this.my_email);
     },
-    save(){
+    async save(){
       if(!this.verifyEmail){
+        return;
+      }
+      let exists = await this.checkEmail();
+      if(exists){
         return;
       }
       if(!this.my_email.contact_id){
@@ -73,7 +77,17 @@ export default {
       else{
         this.$http.patch('/email/' + this.my_email.id,this.my_email)
       }
-    }
+    },
+    async checkEmail(){
+      let response = await this.$http.get('/emails?includes=contact&email='+this.my_email.email);
+      if((response.data.length)&&(response.data[0].id != this.email.id)){
+        alert('Email ' + this.my_email.email + ' already exists for contact ' + response.data[0].contact.name + '.');
+        return 1;
+      }
+      else{
+        return 0;
+      }
+    },
   },
   computed: {
     verifyEmail () {
