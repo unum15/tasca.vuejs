@@ -9,6 +9,8 @@
                 <b-col class="data">
                     <span class="label">Client</span>
                     {{ truncate(order.project.client.name,30) }}
+                    <img v-if="order.project.client.phreebooks_id" src="@/assets/linked.png" alt="linked" style="width:24px"/>
+                    <img v-else src="@/assets/add_link.png" alt="linked" style="width:24px" @click="createPhreeBooks"/>
                 </b-col>
                 <b-col class="data">
                     <span class="label">Order#</span>
@@ -317,6 +319,12 @@ export default {
         showBackflows(){
             this.$refs['modalPropertyBackflows'].show();
         },
+        createPhreeBooks () {
+          this.$http.post('/phree_books/client/' + this.order.project.client.id).then((response) => {
+            this.order.project.client.phreebooks_id = response.data.phreebooks_id;
+            alert('Created')
+        });
+    },
     },
     computed: {
         task_hours(){
