@@ -64,11 +64,11 @@ export default {
       if(!this.verifyPhoneNumber){
         return;
       }
-      if(!this.my_phone_number.contact_id){
-        return;
-      }
       let exists = await this.checkPhoneNumber();
       if(exists){
+        return;
+      }
+      if(!this.my_phone_number.contact_id){
         return;
       }
       if(this.my_phone_number.id === null){
