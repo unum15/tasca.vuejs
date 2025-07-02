@@ -453,17 +453,6 @@ export default {
                     label: 'SW',
                     sortable: true,
                 },
-<<<<<<< HEAD
-                {
-                    key: 'order_name',
-                    label: 'Work Order Name',
-                    sortable: true,
-                    filter: null,
-                },
-=======
-
-
->>>>>>> 031e692 (:wqpaul changes)
                 {
                     key: 'client',
                     label: 'Client',
@@ -485,31 +474,12 @@ export default {
                     label: 'Task',
                     sortable: true,
                 },
-                // {
-                //     key: 'order_priority',
-                //     label: 'Pri',
-                //     sortable: true,
-                // },
-                // {
-                //     key: 'labor_assignment',
-                //     label: 'Assignment',
-                //     sortable: true,
-                // },
                 {
                     key: 'task_status',
                     label: 'Task Status',
                     sortable: true,
                 },
                 {
-<<<<<<< HEAD
-                    key: 'task_status',
-                    label: 'Task Status',
-                    sortable: true,
-                },
-
-                {
-=======
->>>>>>> 031e692 (:wqpaul changes)
                     key: 'appointment_status',
                     label: 'Appointment',
                     sortable: true,
