@@ -380,7 +380,7 @@ export default {
     padding: 8px 0;
     position: absolute;
     z-index: 1;
-    left: 50%;
-     margin-left: -350px;
+    margin-top: -150px;
+    margin-left: -350px;
 }
 </style>

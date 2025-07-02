@@ -453,8 +453,6 @@ export default {
                     label: 'SW',
                     sortable: true,
                 },
-
-
                 {
                     key: 'client',
                     label: 'Client',
