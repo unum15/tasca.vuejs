@@ -632,7 +632,7 @@ export default {
         checkSerial() {
             this.$http.get('/backflow_assemblies?includes=property.client,property,backflow_size,backflow_manufacturer,backflow_model&serial_number=' + this.backflow_assembly.serial_number).then(response => {
                 if(response.data.data.length == 0){
-                    this.save
+                    this.save()
                 }
                 else{
                     this.matching_serial_number = response.data.data[0]
