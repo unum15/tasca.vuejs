@@ -312,30 +312,7 @@
                                 </b-form-group>
                             </b-col>
                         </b-form-row>
-                        
-                        <b-form-row>
-                            <b-col md="6">
-                                <b-form-group label="Location" label-cols="4" label-align="right">
-                                    <el-select
-                                        v-model="asset.location"
-                                        filterable
-                                        allow-create
-                                        default-first-option
-                                        placeholder="Select Location"
-                                        @change="save"
-                                        clearable
-                                    >
-                                        <el-option
-                                          v-for="location in locations"
-                                          :key="location"
-                                          :label="location"
-                                          :value="location"
-                                          >
-                                        </el-option>
-                                    </el-select>
-                                </b-form-group>
-                            </b-col>
-                        </b-form-row>
+
                         <b-form-row>
                             <b-col md="6">
                                 <b-form-group label="Home" label-cols="4" label-align="right">
@@ -357,7 +334,6 @@
                                             >
                                         </el-option>
                                     </el-select>
-                                
                                 </b-form-group>
                             </b-col>
                             <b-col>
@@ -398,6 +374,30 @@
                             </b-col>
                         </b-form-row>
                         
+                        <b-form-row>
+                            <b-col md="6">
+                                <b-form-group label="Location" label-cols="4" label-align="right">
+                                    <el-select
+                                        v-model="asset.location"
+                                        filterable
+                                        allow-create
+                                        default-first-option
+                                        placeholder="Select Location"
+                                        @change="save"
+                                        clearable
+                                    >
+                                        <el-option
+                                          v-for="location in locations"
+                                          :key="location"
+                                          :label="location"
+                                          :value="location"
+                                          >
+                                        </el-option>
+                                    </el-select>
+                                </b-form-group>
+                            </b-col>
+                        </b-form-row>
+
                         <b-form-row>
                             <b-col md="6">
                                 <b-form-group label="Parent Asset" label-cols="4" label-align="right">

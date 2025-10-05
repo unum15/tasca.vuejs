@@ -198,14 +198,14 @@ export default {
                         filter: null,
                     },
                     {
-                        key: 'location',
-                        label: 'Location',
+                        key: 'asset_home.name',
+                        label: 'Home',
                         sortable: true,
                         filter: null
                     },
                     {
-                        key: 'asset_home.name',
-                        label: 'Home',
+                        key: 'location',
+                        label: 'Location',
                         sortable: true,
                         filter: null
                     },
