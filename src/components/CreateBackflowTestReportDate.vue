@@ -86,7 +86,7 @@ export default {
         },
         getBackflowAssemblies(){
             if(this.date){
-                this.$http.get('/backflow_assemblies?includes=backflow_size,backflow_type,backflow_manufacturer,backflow_model,backflow_super_type,backflow_type.backflow_super_type.backflow_valves,backflow_test_reports,backflow_test_reports.backflow_tests,property&active=1&test_date=' + this.date).then(response => {
+                this.$http.get('/backflow_assemblies?includes=backflow_size,backflow_type,backflow_manufacturer,backflow_model,backflow_super_type,backflow_type.backflow_super_type.backflow_valves,backflow_test_reports,backflow_test_reports.backflow_tests,property&active=1&recent_reports=30&test_date=' + this.date).then(response => {
                     let bas = response.data.data;
                     bas.sort( (a, b) => {
                         if ( a.sort_order < b.sort_order ){
