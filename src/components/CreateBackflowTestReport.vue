@@ -363,9 +363,6 @@ export default {
         backflow_assemblies(){
             this.my_backflow_assemblies=this.backflow_assemblies;
         },
-        contact_id(){
-            this.my_backflow_assemblies.forEach(a => (this.save(a.id)))
-        }
     }
 };
 </script>
