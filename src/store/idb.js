@@ -21,15 +21,22 @@ export default {
 			
 			request.onupgradeneeded = e => {
 				let db = e.target.result;
-                if (e.oldVersion > 1) {
-                    db.deleteObjectStore("user");
-                }
-				if (e.oldVersion > 5) {
+				const stores = Array.from(db.objectStoreNames);
+				if (e.oldVersion > 1 && stores.includes("user")) {
+					db.deleteObjectStore("user");
+				}
+				if (e.oldVersion > 5 && stores.includes("filters")) {
 					db.deleteObjectStore("filters");
 				}
-				db.createObjectStore("user");
-				db.createObjectStore("filters");
-				db.createObjectStore("calls", { keyPath: "id", autoIncrement:true });
+				if (!stores.includes("user") || e.oldVersion > 1) {
+					db.createObjectStore("user");
+				}
+				if (!stores.includes("filters") || e.oldVersion > 5) {
+					db.createObjectStore("filters");
+				}
+				if (!stores.includes("calls")) {
+					db.createObjectStore("calls", { keyPath: "id", autoIncrement: true });
+				}
 			};
 		});
 	},
