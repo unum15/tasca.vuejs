@@ -8,11 +8,15 @@ describe('LoginForm.vue', () => {
             mocks: {
                 $http: {
                     get: () => {
-                        return Promise.resolve({ data: {login: 'data'} });
+                        return Promise.resolve({
+                            data: { operating_company: { name: 'Tasca' } }
+                        });
                     }
-                }
+                },
+                $store: { dispatch: jest.fn() },
+                $router: { push: jest.fn() },
             }
         });
-    expect(wrapper.text()).toMatch('Please sign in');
+    expect(wrapper.text()).toMatch('Please Sign In');
   });
 });
