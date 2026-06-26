@@ -27,7 +27,12 @@ export default {
                         value = this.sortCompare(a, b, 'sort_order');
                         if(value == 0){
                             if(a.time == b.time){
-                                value = this.sortCompare(a, b, 'hold_date');
+                                if (a.hold_date && b.hold_date) {
+                                    value = this.sortCompare(a, b, 'hold_date');
+                                }
+                                else {
+                                    value = 0
+                                }
                                 if (value == 0) {
                                     return this.sortCompare(a, b, 'start_date');
                                 }
