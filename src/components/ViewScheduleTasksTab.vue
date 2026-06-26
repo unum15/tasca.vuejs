@@ -159,7 +159,7 @@
                 </span>
                 <span
                     v-else
-                    v-b-popover.hover="{html: true, content: 'order date<br/>\n' + data.item.order_date}"
+                    v-b-popover.hover="{html: true, content: 'start date<br/>\n' + data.item.order_date}"
                     :id="'start_date_' + data.item.id"
                 >
                     {{ data.value }}
