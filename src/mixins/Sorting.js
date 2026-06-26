@@ -27,18 +27,7 @@ export default {
                         value = this.sortCompare(a, b, 'sort_order');
                         if(value == 0){
                             if(a.time == b.time){
-                                if (a.hold_date && b.hold_date) {
-                                    value = this.sortCompare(a, b, 'hold_date');
-                                }
-                                else {
-                                    value = 0
-                                }
-                                if (value == 0) {
-                                    return this.sortCompare(a, b, 'start_date');
-                                }
-                                else {
-                                    return value;
-                                }
+                                return this.sortCompare(a, b, 'start_date');
                             }
                             else{
                                 return a.time < b.time;
@@ -50,6 +39,13 @@ export default {
                     }
                     else{
                         return value;
+                    }
+                case 'start_date':
+                    if (a.hold_date) {
+                        valueA = formatter ? formatter(a['hold_date'], 'hold_date', a) : a['hold_date'];
+                    }
+                    if(b.hold_date) {
+                        valueB = formatter ? formatter(b['hold_date'], 'hold_date', b) : b['hold_date'];
                     }
                 default:
                     if (typeof valueA === 'number' && typeof valueB === 'number') {
