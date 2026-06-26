@@ -2,8 +2,8 @@ import moment from 'moment';
 export default {
     methods: {
         sortCompare(a, b, key, sortDesc, formatter) {
-            const valueA = formatter ? formatter(a[key], key, a) : a[key];
-            const valueB = formatter ? formatter(b[key], key, b) : b[key];
+            let valueA = formatter ? formatter(a[key], key, a) : a[key];
+            let valueB = formatter ? formatter(b[key], key, b) : b[key];
             switch(key){
                 case 'time':
                 case 'date':
