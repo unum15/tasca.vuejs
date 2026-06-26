@@ -432,7 +432,7 @@ export default {
             },
             date: moment().format('YYYY-MM-DD'),
             crews: [],
-            sortBy: '',
+            sortBy: 'date',
             view_days: 14,
             fields: [
                 {
