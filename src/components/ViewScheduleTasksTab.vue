@@ -151,7 +151,7 @@
             <template v-slot:cell(start_date)="data">
                 <span
                     v-if="data.value != data.item.start_date"
-                    v-b-popover.hover="{html: true, content: 'order date start date<br />\n' + data.item.order_date + ' ' + data.value}"
+                    v-b-popover.hover="{html: true, content: 'order date start date<br />\n' + data.item.order_date + ' ' + data.start_date}"
                     :id="'start_date_' + data.item.id"
                     style="color:purple"
                 >
@@ -159,7 +159,7 @@
                 </span>
                 <span
                     v-else
-                    v-b-popover.hover="{html: true, content: 'start date<br/>\n' + data.item.order_date}"
+                    v-b-popover.hover="{html: true, content: 'order date<br/>\n' + data.item.order_date}"
                     :id="'start_date_' + data.item.id"
                 >
                     {{ data.value }}
