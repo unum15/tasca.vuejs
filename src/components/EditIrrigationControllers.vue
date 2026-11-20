@@ -5,7 +5,7 @@
         v-for="(controller) in controllers"
         :key="controller.id"
         >
-          <template slot="title" style="text-align:left">
+          <template slot="title">
             <div style="text-align:left">
               {{ controller.name }}
             </div>

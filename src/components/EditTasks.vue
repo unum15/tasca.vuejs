@@ -18,7 +18,7 @@
 					:key="index"
 					:active="isActive(index)"
 				>
-					<template slot="title" style="text-align:left">
+					<template slot="title">
 						<div class="text-left" @contextmenu="showTabContextMenu($event,task.id)">
 							<span v-bind:class="{'text-danger': task.closed_date, 'billed': task.billed_date || task.completion_date}">
 								{{ task.name !== null ? task.name : 'Task ' + (task.id !== null ? task.id : 'New') }}

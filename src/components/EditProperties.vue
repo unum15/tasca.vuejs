@@ -6,7 +6,7 @@
         :key="property.id"
         :active="isActive(index)"
         >
-        <template slot="title" style="text-align:left" :title="property.client ? property.client.name : ''">
+        <template slot="title">
           <div v-b-tooltip.hover style="text-align:left" :id="`property-title-${property.id}`">
             {{ property.name==null?'New Property':property.name }}
             <img v-if="property.client" src="@/assets/linked.png" alt="linked" style="width:24px"/>

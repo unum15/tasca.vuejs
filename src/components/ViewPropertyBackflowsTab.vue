@@ -128,7 +128,7 @@
                         :key="account.id"
                         :active="accountIsActive(index)"
                     >
-                        <template slot="title" style="text-align:left">
+                        <template slot="title">
                             <div style="text-align:left">
                                 {{ account.number }}
                             </div>

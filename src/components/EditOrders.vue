@@ -24,7 +24,7 @@
         :key="index"
         :active="isActive(index)"
       >
-        <template slot="title" style="text-align:left">
+        <template slot="title">
           <div style="text-align:left">
             {{ order.name !== null ? order.name : "Order New" }}
           </div>

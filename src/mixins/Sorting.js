@@ -47,6 +47,7 @@ export default {
                     if(b.hold_date) {
                         valueB = formatter ? formatter(b['hold_date'], 'hold_date', b) : b['hold_date'];
                     }
+                // falls through
                 default:
                     if (typeof valueA === 'number' && typeof valueB === 'number') {
                       return valueA < valueB ? -1 : valueA > valueB ? 1 : 0;
