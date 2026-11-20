@@ -35,7 +35,7 @@
                                     :options="activity_levels"
                                     value-field="id"
                                     text-field="name"
-                                    @change="getClients"
+                                    @change="refreshClients"
                                 />
                             </b-input-group>
                         </b-form-group>
@@ -55,6 +55,7 @@
                 </b-row>
             </b-container>
             <b-table
+                ref="table"
                 small
                 striped
                 hover
@@ -154,6 +155,12 @@ export default {
             return this.clients
 
         },
+        refreshClients() {
+            // getClients is the table's items provider; let the table call it.
+            if (this.$refs.table) {
+                this.$refs.table.refresh()
+            }
+        },
         onFiltered(filteredItems) {
             this.total_rows = filteredItems.length
             this.current_page = 1
@@ -168,7 +175,7 @@ export default {
     watch: {
         vuex_show_maximium_activity_level_id() {
             this.activity_level_id = this.vuex_show_maximium_activity_level_id
-            this.getClients()
+            this.refreshClients()
         },
     },
 }
