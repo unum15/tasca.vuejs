@@ -119,6 +119,20 @@ Cypress.Commands.add('api', (path) => {
   );
 });
 
+// Authenticated API POST (for setting up test data), returns the response body.
+Cypress.Commands.add('apiPost', (path, body) => {
+  return cy.window().then((win) =>
+    cy
+      .request({
+        method: 'POST',
+        url: `/api${path}`,
+        body,
+        headers: { Authorization: `Bearer ${win.localStorage.getItem('bearer_token')}` },
+      })
+      .its('body')
+  );
+});
+
 // Type a value into a filterable Element UI <el-select> (opens it first; Enter picks
 // the first match, or creates the value when the select has allow-create).
 Cypress.Commands.add('elSelect', (label, text) => {
