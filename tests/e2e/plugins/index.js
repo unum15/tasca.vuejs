@@ -10,6 +10,14 @@
 // const webpack = require('@cypress/webpack-preprocessor')
 
 module.exports = (on, config) => {
+  // Lets specs print to the terminal (used to report browser console errors).
+  on('task', {
+    log(message) {
+      console.log(message)
+      return null
+    }
+  })
+
   // on('file:preprocessor', webpack({
   //  webpackOptions: require('@vue/cli-service/webpack.config'),
   //  watchOptions: {}

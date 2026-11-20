@@ -1,20 +1,55 @@
-// ***********************************************************
-// This example support/index.js is processed and
-// loaded automatically before your test files.
-//
-// This is a great place to put global configuration and
-// behavior that modifies Cypress.
-//
-// You can change the location of this file or turn off
-// automatically serving support files with the
-// 'supportFile' configuration option.
-//
-// You can read more here:
-// https://on.cypress.io/configuration
-// ***********************************************************
+// Loaded before every spec file.
+import './commands';
 
-// Import commands.js using ES2015 syntax:
-import './commands'
+// Problems that should fail any test:
+//  - window.alert(): the app's axios interceptor alerts on every failed API call
+//  - API responses >= 500
+//  - uncaught exceptions (Cypress fails on these by default)
+//  - console.error(): Vue logs render/lifecycle errors there instead of throwing
+//    (checked by cy.assertNoConsoleErrors(); call it at the end of each test)
+let consoleErrors = [];
 
-// Alternatively you can use CommonJS syntax:
-// require('./commands')
+Cypress.on('window:before:load', (win) => {
+  const original = win.console.error;
+  win.console.error = (...args) => {
+    consoleErrors.push(args.map((a) => (a && a.stack) || String(a)).join(' '));
+    original.apply(win.console, args);
+  };
+});
+
+// When a test fails for another reason, include any console errors in the message.
+Cypress.on('fail', (err) => {
+  if (consoleErrors.length) {
+    err.message += `\n\nBrowser console errors:\n  ${consoleErrors.join('\n  ')}`;
+    consoleErrors = [];
+  }
+  throw err;
+});
+
+// Call at the end of a test (a failing afterEach hook would skip the rest of the spec).
+Cypress.Commands.add('assertNoConsoleErrors', () => {
+  cy.wrap(null, { log: false }).then(() => {
+    const errors = consoleErrors;
+    consoleErrors = [];
+    if (errors.length) {
+      return cy.task('log', `console.error in "${Cypress.currentTest.title}":\n  ${errors.join('\n  ')}`).then(() => {
+        throw new Error(`${errors.length} console.error call(s); first: ${errors[0].split('\n')[0]}`);
+      });
+    }
+  });
+});
+
+beforeEach(() => {
+  consoleErrors = [];
+  cy.on('window:alert', (message) => {
+    throw new Error(`Unexpected alert: ${message}`);
+  });
+
+  cy.intercept('/api/**', (req) => {
+    req.continue((res) => {
+      if (res.statusCode >= 500) {
+        throw new Error(`API ${req.method} ${req.url} returned ${res.statusCode}`);
+      }
+    });
+  });
+});
