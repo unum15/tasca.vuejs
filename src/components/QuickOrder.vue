@@ -567,7 +567,9 @@ export default {
             }
             this.order.project_id = this.project.id
             this.order.contact_id = this.project.contact_id
-            this.order.date = this.today
+            if (!this.order.date) {
+                this.order.date = this.today
+            }
             try {
                 if (this.order.id === null) {
                     const results = await this.$http.post('/order', this.order)
