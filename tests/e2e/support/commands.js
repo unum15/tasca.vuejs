@@ -56,6 +56,57 @@ Cypress.Commands.add('field', (label) => {
     .first();
 });
 
+// The displayed <b-form-group> (fieldset) whose legend is exactly `label`. Groups in
+// inactive tab panes (display: none) are skipped. `has` keeps only groups containing
+// that selector (e.g. the phone/email "Type" <select>s vs. the order "Type"
+// <el-select>); `index` picks between the remaining groups.
+// The whole lookup retries until the group appears (tabs load their data lazily).
+Cypress.Commands.add('group', (label, index = 0, has = null) => {
+  const re = new RegExp(`^\\s*${Cypress._.escapeRegExp(label)}\\s*$`);
+  const matches = ($fieldsets) =>
+    $fieldsets.filter((i, el) => {
+      const legend = el.querySelector(':scope > legend');
+      return Boolean(
+        el.getClientRects().length > 0 &&
+          legend &&
+          re.test(legend.textContent) &&
+          (!has || el.querySelector(has))
+      );
+    });
+  return cy
+    .get('fieldset', { log: false })
+    .should(($fieldsets) => {
+      expect(matches($fieldsets).length, `form group "${label}"`).to.be.greaterThan(index);
+    })
+    .then(($fieldsets) => matches($fieldsets).eq(index));
+});
+
+// Pick an existing option (exact text) from the Element UI <el-select> in a group.
+Cypress.Commands.add('elChoose', (label, text, index = 0) => {
+  cy.group(label, index, '.el-select').find('input').first().click();
+  cy.get('.el-select-dropdown:visible .el-select-dropdown__item')
+    .contains(new RegExp(`^\\s*${Cypress._.escapeRegExp(text)}\\s*$`))
+    .click();
+});
+
+// Pick an option (exact label) from the vue-treeselect in a group.
+Cypress.Commands.add('treeChoose', (label, text) => {
+  cy.group(label, 0, '.vue-treeselect').find('.vue-treeselect__control').click();
+  cy.get('.vue-treeselect__menu .vue-treeselect__label')
+    .contains(new RegExp(`^\\s*${Cypress._.escapeRegExp(text)}\\s*$`))
+    .click();
+});
+
+// Replace the text in the input/textarea of a group.
+Cypress.Commands.add('fill', (label, value, index = 0) => {
+  cy.group(label, index, 'input:not([type=checkbox]):not([type=radio]), textarea')
+    .find('input, textarea')
+    .first()
+    .clear()
+    .type(String(value))
+    .blur();
+});
+
 // Authenticated API GET (through the dev server's /api proxy), returns the response body.
 Cypress.Commands.add('api', (path) => {
   return cy.window().then((win) =>
