@@ -621,7 +621,15 @@ export default {
             }
         },
         async editOrder() {
+            if (!this.order.name) {
+                alert('Enter an Order Name before clicking Edit.')
+                return
+            }
             await this.saveProject()
+            if (!this.order.id) {
+                // The save failed (and already alerted); stay on the form.
+                return
+            }
             this.$router.push(
                 '/client/' +
                 this.client_id +
