@@ -69,6 +69,20 @@ function opensDocument(trigger, urlGlob, contentType, opened) {
   });
 }
 
+// Tick an assembly's "To Print" box on the client's Backflows tab (the row's last
+// checkbox; the first is "Active").
+function toPrint(serial) {
+  cy.contains('main table:visible tbody tr', serial).find('input[type=checkbox]').last().check({ force: true });
+}
+
+function visitClientBackflows(opened) {
+  cy.api(`/clients?name=${encodeURIComponent(BACKFLOW_CLIENT)}`).then((body) => {
+    const client = (body.data || body)[0];
+    visitWithFakeWindows(`/client/${client.id}`, opened);
+  });
+  cy.contains('main .nav-link', /^\s*Backflows\s*$/).click();
+}
+
 describe('Backflow documents open with the login token', () => {
   let opened;
   beforeEach(() => {
@@ -110,13 +124,8 @@ describe('Backflow documents open with the login token', () => {
   });
 
   it("Client page Backflows tab: PDF Tag and PDF Report buttons", () => {
-    cy.api(`/clients?name=${encodeURIComponent(BACKFLOW_CLIENT)}`).then((body) => {
-      const client = (body.data || body)[0];
-      visitWithFakeWindows(`/client/${client.id}`, opened);
-    });
-    cy.contains('main .nav-link', /^\s*Backflows\s*$/).click();
-    // The row's last checkbox is "To Print" (the first is "Active")
-    cy.get('main table:visible tbody tr').first().find('input[type=checkbox]').last().check({ force: true });
+    visitClientBackflows(opened);
+    toPrint('E2E-SN-1');
 
     opensDocument(
       () => cy.contains('button', /^PDF Tag$/).click(),
@@ -151,6 +160,33 @@ describe('Backflow documents open with the login token', () => {
       'application/pdf',
       opened
     );
+    cy.assertNoConsoleErrors();
+  });
+
+  it('says there is nothing to print when no assembly has a recent test report', () => {
+    cy.removeAllListeners('window:alert'); // this case is expected to alert
+    const alerted = cy.stub().as('alert');
+    cy.on('window:alert', alerted);
+    cy.intercept('GET', '/api/backflow_test_reports/pdf*').as('reportPdf');
+    cy.intercept('GET', '/api/backflow_assemblies/tags/pdf*').as('tagPdf');
+
+    // E2E-SN-OLD's only report is 90 days old; the page lists the last 30 days.
+    cy.api('/backflow_assemblies').then((body) => {
+      const assembly = (body.data || body).find((a) => a.serial_number === 'E2E-SN-OLD');
+      cy.api(`/backflow_test_reports?backflow_assembly_id=${assembly.id}`).then((reports) => {
+        visitWithFakeWindows(`/backflow_test_report/${(reports.data || reports)[0].id}`, opened);
+      });
+    });
+    cy.contains('main table', 'E2E-SN-OLD');
+
+    cy.contains('button', /^PDF$/).click();
+    cy.get('@alert').should('have.been.calledWithMatch', /^Nothing to print/);
+    cy.contains('button', /^PDF Tag$/).click();
+    cy.get('@alert').should('have.been.calledTwice');
+
+    cy.get('@reportPdf.all').should('have.length', 0);
+    cy.get('@tagPdf.all').should('have.length', 0);
+    cy.wrap(opened).should('have.length', 0);
     cy.assertNoConsoleErrors();
   });
 });
