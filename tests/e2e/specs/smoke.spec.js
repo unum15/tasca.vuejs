@@ -28,6 +28,7 @@ const pages = [
   '/backflow_assemblies',
   '/backflow_assembly',
   '/backflow_test_reports',
+  '/backflow_old',
   '/backflow_water_systems',
   '/labor',
   '/roles',
