@@ -2,7 +2,12 @@ describe('Login', () => {
   it('shows the operating company and signs in', () => {
     cy.visit('/');
     cy.contains('h1', 'E2E Operating Company');
-    cy.login();
+    cy.get('input[placeholder="Login"]').type(Cypress.env('login')).should('have.value', Cypress.env('login'));
+    cy.get('#inputPassword')
+      .type(Cypress.env('password'), { log: false })
+      .should('have.value', Cypress.env('password'));
+    cy.contains('button', 'Sign in').click();
+    cy.location('pathname').should('eq', '/clients');
     cy.contains('.navbar', 'Tasca');
     cy.assertNoConsoleErrors();
   });

@@ -1,11 +1,15 @@
 // Custom Cypress commands.
 
-// Log in through the login form (also loads settings/user into the app's store).
+// Log in without typing into the form (login.spec.js tests the form itself): get a
+// token from the API, then open the login page with it stored. The page's own
+// "already signed in" check (/status) loads settings + user into the app's store
+// and goes to /clients, just like after a form login.
 Cypress.Commands.add('login', () => {
-  cy.visit('/');
-  cy.get('input[placeholder="Login"]').type(Cypress.env('login'));
-  cy.get('#inputPassword').type(Cypress.env('password'), { log: false });
-  cy.contains('button', 'Sign in').click();
+  cy.request('POST', '/api/auth', { login: Cypress.env('login'), password: Cypress.env('password') })
+    .its('body.bearer_token')
+    .then((token) => {
+      cy.visit('/', { onBeforeLoad: (win) => win.localStorage.setItem('bearer_token', token) });
+    });
   cy.location('pathname').should('eq', '/clients');
   // The app saves user + settings to IndexedDB without waiting, and restores them
   // on every page load; wait for the save so the next cy.visit() sees them.
@@ -105,6 +109,19 @@ Cypress.Commands.add('fill', (label, value, index = 0) => {
     .clear()
     .type(String(value))
     .blur();
+});
+
+// Visit a Quick Client / Quick Order form and wait until it has loaded the settings
+// and the logged-in user: each of those resets the whole form when it arrives, which
+// would wipe (and close dropdowns in) anything a test had already filled in.
+Cypress.Commands.add('visitForm', (path) => {
+  cy.intercept('GET', '/api/settings').as('formSettings');
+  cy.visit(path);
+  cy.wait('@formSettings');
+  cy.window().should((win) => {
+    const app = win.document.getElementById('app').__vue__;
+    expect(app.$store.state.user.id, 'logged-in user restored').to.exist;
+  });
 });
 
 // Authenticated API GET (through the dev server's /api proxy), returns the response body.

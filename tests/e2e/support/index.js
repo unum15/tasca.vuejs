@@ -53,3 +53,11 @@ beforeEach(() => {
     });
   });
 });
+
+// Leave the app at the end of each test, while it is still logged in. Cypress
+// clears localStorage (the bearer token) before the next test, and the old page's
+// still-running requests would then get 401s; the app answers a 401 by reloading
+// '/', which can land in the middle of the next test's login.
+afterEach(() => {
+  cy.window({ log: false }).then((win) => win.location.replace('about:blank'));
+});

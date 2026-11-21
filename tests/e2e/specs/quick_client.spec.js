@@ -14,7 +14,7 @@ describe('Quick Client', () => {
     const order = `E2E order ${id}`;
     const task = `E2E task ${id}`;
 
-    cy.visit('/client/quick');
+    cy.visitForm('/client/quick');
 
     cy.field('Contact Name').type(contact).blur();
     cy.field('Client Name').should('have.value', client);

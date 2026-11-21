@@ -128,7 +128,7 @@ describe('Quick Order -> Edit', () => {
     });
 
     // ---- Fill in the Quick Order form ----
-    cy.visit('/quick_order');
+    cy.visitForm('/quick_order');
     cy.then(() => {
       cy.elChoose('Client', data.client);
       cy.group('Property', 0, 'select').find('select').select(data.properties[1]);
@@ -256,6 +256,24 @@ describe('Quick Order -> Edit', () => {
       });
     });
 
+    cy.assertNoConsoleErrors();
+  });
+
+  it('stays on the form when Edit is clicked without an Order Name', () => {
+    // This case is expected to alert, so drop the global "fail on alert" handler.
+    cy.removeAllListeners('window:alert');
+    const alerted = cy.stub().as('alert');
+    cy.on('window:alert', alerted);
+
+    cy.visitForm('/quick_order');
+    cy.group('Order Name', 0, '.el-select'); // form has rendered
+    cy.intercept('POST', '/api/**').as('save');
+
+    cy.contains('button', /^Edit$/).click();
+
+    cy.get('@alert').should('have.been.calledWith', 'Enter an Order Name before clicking Edit.');
+    cy.location('pathname').should('eq', '/quick_order');
+    cy.get('@save.all').should('have.length', 0);
     cy.assertNoConsoleErrors();
   });
 });

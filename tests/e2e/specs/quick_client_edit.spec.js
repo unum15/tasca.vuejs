@@ -56,7 +56,7 @@ describe('Quick Client -> Edit', () => {
       appointmentNotes: `Appointment notes ${id}`,
     };
 
-    cy.visit('/client/quick');
+    cy.visitForm('/client/quick');
 
     // Lookup rows to choose from (the last of each, so never the default).
     const pick = {};
