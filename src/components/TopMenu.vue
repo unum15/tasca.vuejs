@@ -10,7 +10,7 @@
                 <b-nav-item href="/scheduler">Scheduler</b-nav-item>
                 <b-nav-item href="/projects/edit">Projects</b-nav-item>
                 <b-nav-item-dropdown>
-                    <template slot="button-content">
+                    <template v-slot:button-content>
                       <em>Clients</em>
                     </template>
                     <b-dropdown-item href="/clients">Clients</b-dropdown-item>
@@ -18,7 +18,7 @@
                     <b-dropdown-item href="/client">New Client - Full</b-dropdown-item>
                 </b-nav-item-dropdown>
                 <b-nav-item-dropdown>
-                    <template slot="button-content">
+                    <template v-slot:button-content>
                       <em>Lists</em>
                     </template>
                     <b-dropdown-item href="/clients">Clients</b-dropdown-item>
@@ -29,7 +29,7 @@
                     <b-dropdown-item href="/tasks">Tasks</b-dropdown-item>
                 </b-nav-item-dropdown>
                 <b-nav-item-dropdown>
-                    <template slot="button-content">
+                    <template v-slot:button-content>
                       <em>Hours</em>
                     </template>
                     <b-dropdown-item href="/clock_ins">Overview</b-dropdown-item>
@@ -40,7 +40,7 @@
                     <b-dropdown-item href="/clock_ins/tasks">Tasks</b-dropdown-item>
                 </b-nav-item-dropdown>
                 <b-nav-item-dropdown v-if="phreebooks == 'true'">
-                    <template slot="button-content">
+                    <template v-slot:button-content>
                       <em>Phree Books</em>
                     </template>
                     <b-dropdown-item href="/phree_books/clients">Clients</b-dropdown-item>
@@ -48,7 +48,7 @@
                     <b-dropdown-item href="/phree_books/addresses">Addresses</b-dropdown-item>
                 </b-nav-item-dropdown>
                 <b-nav-item-dropdown>
-                    <template slot="button-content">
+                    <template v-slot:button-content>
                       <em>Garage</em>
                     </template>
                     <b-dropdown-item href="/asset_fueling">New Fueling</b-dropdown-item>
@@ -65,7 +65,7 @@
                     <b-dropdown-item href="/assets">View Assets</b-dropdown-item>
                 </b-nav-item-dropdown>
                 <b-nav-item-dropdown>
-                    <template slot="button-content">
+                    <template v-slot:button-content>
                       <em>Backflows</em>
                     </template>
                     <b-dropdown-item href="/backflow_assembly">New Backflow Assembly</b-dropdown-item>
@@ -81,7 +81,7 @@
             </b-navbar-nav>
             <b-navbar-nav class="ml-auto">
                 <b-nav-item-dropdown right>
-                    <template slot="button-content">
+                    <template v-slot:button-content>
                       <em>Settings</em>
                     </template>
                     <b-dropdown-item href="/settings" v-if="false">General</b-dropdown-item>
@@ -129,7 +129,7 @@
                     <b-dropdown-divider></b-dropdown-divider>
                 </b-nav-item-dropdown>
                 <b-nav-item-dropdown right>
-                    <template slot="button-content">
+                    <template v-slot:button-content>
                       <em>User</em>
                     </template>
                     <b-dropdown-item href="/profile">Profile</b-dropdown-item>

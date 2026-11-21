@@ -29,7 +29,7 @@
         :key="project.id"
         :active="isActive(index)"
       >
-      <template slot="title">
+      <template v-slot:title>
         <div style="text-align:left" v-if="client_id">
           {{ project.name === null ? 'New project' : project.name.substr(0,20) }}
         </div>

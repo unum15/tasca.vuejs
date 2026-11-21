@@ -2,7 +2,7 @@
   <div>
     <b-tabs v-model="current_tab">
       <b-tab>
-        <template slot="title">
+        <template v-slot:title>
           <div style="text-align:left">
             General
           </div>
@@ -149,7 +149,7 @@
         <b-button variant="secondary" @click="newOther(my_system)">Add New System Field</b-button>
       </b-tab>
       <b-tab>
-        <template slot="title">
+        <template v-slot:title>
           <div style="text-align:left">
             Controllers
           </div>

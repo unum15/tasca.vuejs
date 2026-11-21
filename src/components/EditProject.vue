@@ -1,8 +1,5 @@
 <template>
 <div>
-<template slot="title">
-     i'm <i>Custom</i> <strong>Title</strong>
-   </template>
 <b-container fluid>
             <b-row>
             <b-col cols="8">

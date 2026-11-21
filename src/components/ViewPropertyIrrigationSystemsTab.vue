@@ -6,7 +6,7 @@
         :key="system.id"
         :active="isActive(index)"
         >
-        <template slot="title">
+        <template v-slot:title>
           <div style="text-align:left">
             {{ system.name }}
           </div>
