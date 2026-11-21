@@ -163,7 +163,7 @@
                         >
                             <template v-slot:cell(id)="data">
                                 <a :href="'/backflow_test_report/' + data.value"> {{ data.value }} </a>
-                                <a :href="'/api/backflow_test_report/' + data.value + '/pdf'"> PDF </a>
+                                <a href="" @click.prevent="openApiDocument('/backflow_test_report/' + data.value + '/pdf', 'backflow_pdf')"> PDF </a>
                             </template>
                             <template v-slot:cell(contact_id)="data">
                                 <b-form-select
@@ -353,8 +353,10 @@ import TopMenu from './TopMenu'
 import moment from 'moment';
 import backflows from '../common/Backflows.js';
 import { mapState } from 'vuex';
+import ApiDocuments from '../mixins/ApiDocuments.js';
 export default {
     name: 'EditBackflowTestReport',
+    mixins: [ApiDocuments],
     components: {
         'TopMenu': TopMenu
     },
@@ -736,22 +738,22 @@ export default {
             });
         },
         pdf(){
-            let url = '/api/backflow_test_reports/pdf?use_client=' + this.use.client + '&use_property=' + this.use.property + '&';
+            let url = '/backflow_test_reports/pdf?use_client=' + this.use.client + '&use_property=' + this.use.property + '&';
             this.includedBackflowAssemblies.map(a => {
                 if(a.backflow_test_reports.length){
                     url += 'backflow_test_report_id[]='+a.backflow_test_reports[0].id+'&';
                 }
             })
-            window.open(url, 'backflow_pdf');
+            this.openApiDocument(url, 'backflow_pdf');
         },
         pdfTag(){
-            let url = '/api/backflow_assemblies/tags/pdf?use_client=' + this.use.client + '&use_property=' + this.use.property + '&';
+            let url = '/backflow_assemblies/tags/pdf?use_client=' + this.use.client + '&use_property=' + this.use.property + '&';
             this.includedBackflowAssemblies.map(a => {
                 if(a.backflow_test_reports.length){
                     url += 'backflow_assembly_id[]='+a.backflow_test_reports[0].backflow_assembly_id+'&';
                 }
             })
-            window.open(url, 'backflow_tag_pdf');
+            this.openApiDocument(url, 'backflow_tag_pdf');
         },
         showPreview(){
             this.preview_backflow_test_report_index = 0;
@@ -777,13 +779,13 @@ export default {
             });
         },
         previewTab(){
-            let url = '/api/backflow_test_reports/html?';
+            let url = '/backflow_test_reports/html?';
             this.includedBackflowAssemblies.map(a => {
                 if(a.backflow_test_reports.length){
                     url += 'backflow_test_report_id[]='+a.backflow_test_reports[0].id+'&';
                 }
             })
-            window.open(url, 'backflow_preview');
+            this.openApiDocument(url, 'backflow_preview');
         },
         submit(){
             this.includedBackflowAssemblies.map(a => {

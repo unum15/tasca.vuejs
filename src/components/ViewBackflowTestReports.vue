@@ -51,8 +51,8 @@
                     <a
                         href=""
                         @click.stop.prevent="
-                            openWindow(
-                                '/api/backflow_test_report/' +
+                            openApiDocument(
+                                '/backflow_test_report/' +
                                     data.value +
                                     '/pdf?use_client=' +
                                     use.client +
@@ -79,8 +79,10 @@
 </template>
 <script>
 import TopMenu from './TopMenu'
+import ApiDocuments from '../mixins/ApiDocuments.js'
 export default {
     name: 'ViewBackflowTestReports',
+    mixins: [ApiDocuments],
     components: {
         TopMenu: TopMenu,
     },
@@ -172,11 +174,6 @@ export default {
                     }
                 })
             })
-    },
-    methods: {
-        openWindow: function(link, tab) {
-            window.open(link, tab)
-        },
     },
 }
 </script>

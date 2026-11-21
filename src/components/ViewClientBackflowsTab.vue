@@ -25,8 +25,10 @@
 </template>
 <script>
 import ViewPropertyBackflowsTab from './ViewPropertyBackflowsTab'
+import ApiDocuments from '../mixins/ApiDocuments.js'
 export default {
   name: 'ViewClientBackflowsTab',
+  mixins: [ApiDocuments],
   components: {
     'ViewPropertyBackflowsTab': ViewPropertyBackflowsTab
   },
@@ -59,18 +61,18 @@ export default {
       return false
     },
     pdfTag(){
-      let url = '/api/backflow_assemblies/tags/pdf?use_client=' + this.use.client + '&use_property=' + this.use.property + '&';
+      let url = '/backflow_assemblies/tags/pdf?use_client=' + this.use.client + '&use_property=' + this.use.property + '&';
       this.included_backflow_assemblies.map(a => {
           url += 'backflow_assembly_id[]='+a.id+'&';
        });
-      window.open(url, 'backflow_tag_pdf');
+      this.openApiDocument(url, 'backflow_tag_pdf');
     },
     pdfReport(){
-        let url = '/api/backflow_test_reports/pdf?use_client=' + this.use.client + '&use_property=' + this.use.property + '&';
+        let url = '/backflow_test_reports/pdf?use_client=' + this.use.client + '&use_property=' + this.use.property + '&';
         this.included_backflow_assemblies.map(a => {
           url += 'backflow_test_report_id[]='+a.backflow_test_reports[0].id+'&';
         });
-        window.open(url, 'backflow_pdf');
+        this.openApiDocument(url, 'backflow_pdf');
     },
     includeBackflowAssembly(backflow){
       let others = this.included_backflow_assemblies.filter(a => a.id != backflow.id);
