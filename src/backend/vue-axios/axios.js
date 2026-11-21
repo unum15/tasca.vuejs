@@ -25,7 +25,13 @@ daxios.interceptors.response.use(
         }
         break;
       case 422 :
-        alert(error.response.request.responseText);
+        if (error.response.data instanceof Blob) {
+          // Documents are requested as blobs (mixins/ApiDocuments.js), where
+          // responseText can't be read; the validation message is in the blob.
+          error.response.data.text().then(text => alert(text));
+        } else {
+          alert(error.response.request.responseText);
+        }
         break;
       default:
         alert(error.response.request.statusText);

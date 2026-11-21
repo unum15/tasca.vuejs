@@ -61,18 +61,15 @@ export default {
       return false
     },
     pdfTag(){
-      let url = '/backflow_assemblies/tags/pdf?use_client=' + this.use.client + '&use_property=' + this.use.property + '&';
-      this.included_backflow_assemblies.map(a => {
-          url += 'backflow_assembly_id[]='+a.id+'&';
-       });
-      this.openApiDocument(url, 'backflow_tag_pdf');
+      const ids = this.included_backflow_assemblies.map(a => a.id);
+      this.openApiDocumentFor('/backflow_assemblies/tags/pdf?use_client=' + this.use.client + '&use_property=' + this.use.property, 'backflow_assembly_id', ids, 'backflow_tag_pdf');
     },
     pdfReport(){
-        let url = '/backflow_test_reports/pdf?use_client=' + this.use.client + '&use_property=' + this.use.property + '&';
-        this.included_backflow_assemblies.map(a => {
-          url += 'backflow_test_report_id[]='+a.backflow_test_reports[0].id+'&';
-        });
-        this.openApiDocument(url, 'backflow_pdf');
+      // Assemblies without a test report have nothing to put in the report.
+      const ids = this.included_backflow_assemblies
+        .filter(a => a.backflow_test_reports && a.backflow_test_reports.length)
+        .map(a => a.backflow_test_reports[0].id);
+      this.openApiDocumentFor('/backflow_test_reports/pdf?use_client=' + this.use.client + '&use_property=' + this.use.property, 'backflow_test_report_id', ids, 'backflow_pdf');
     },
     includeBackflowAssembly(backflow){
       let others = this.included_backflow_assemblies.filter(a => a.id != backflow.id);

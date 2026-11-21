@@ -737,23 +737,17 @@ export default {
                 this.saveRepair(values,valve_id);
             });
         },
+        // Included assemblies that have a (recent) test report.
+        assembliesWithReports(){
+            return this.includedBackflowAssemblies.filter(a => a.backflow_test_reports.length);
+        },
         pdf(){
-            let url = '/backflow_test_reports/pdf?use_client=' + this.use.client + '&use_property=' + this.use.property + '&';
-            this.includedBackflowAssemblies.map(a => {
-                if(a.backflow_test_reports.length){
-                    url += 'backflow_test_report_id[]='+a.backflow_test_reports[0].id+'&';
-                }
-            })
-            this.openApiDocument(url, 'backflow_pdf');
+            const ids = this.assembliesWithReports().map(a => a.backflow_test_reports[0].id);
+            this.openApiDocumentFor('/backflow_test_reports/pdf?use_client=' + this.use.client + '&use_property=' + this.use.property, 'backflow_test_report_id', ids, 'backflow_pdf');
         },
         pdfTag(){
-            let url = '/backflow_assemblies/tags/pdf?use_client=' + this.use.client + '&use_property=' + this.use.property + '&';
-            this.includedBackflowAssemblies.map(a => {
-                if(a.backflow_test_reports.length){
-                    url += 'backflow_assembly_id[]='+a.backflow_test_reports[0].backflow_assembly_id+'&';
-                }
-            })
-            this.openApiDocument(url, 'backflow_tag_pdf');
+            const ids = this.assembliesWithReports().map(a => a.id);
+            this.openApiDocumentFor('/backflow_assemblies/tags/pdf?use_client=' + this.use.client + '&use_property=' + this.use.property, 'backflow_assembly_id', ids, 'backflow_tag_pdf');
         },
         showPreview(){
             this.preview_backflow_test_report_index = 0;
@@ -779,13 +773,8 @@ export default {
             });
         },
         previewTab(){
-            let url = '/backflow_test_reports/html?';
-            this.includedBackflowAssemblies.map(a => {
-                if(a.backflow_test_reports.length){
-                    url += 'backflow_test_report_id[]='+a.backflow_test_reports[0].id+'&';
-                }
-            })
-            this.openApiDocument(url, 'backflow_preview');
+            const ids = this.assembliesWithReports().map(a => a.backflow_test_reports[0].id);
+            this.openApiDocumentFor('/backflow_test_reports/html', 'backflow_test_report_id', ids, 'backflow_preview');
         },
         submit(){
             this.includedBackflowAssemblies.map(a => {

@@ -328,32 +328,22 @@ export default {
             return this.my_backflow_assemblies.findIndex(b => b.id == id)
         },
         pdf(){
-            let url = '/backflow_test_reports/pdf?use_client=' + this.use.client + '&use_property=' + this.use.property + '&';
-            if(this.use.single){
-                this.my_backflow_assemblies.map(a => {
-                    if(a.include_pdf && a.backflow_test_report_id){
-                        url += 'backflow_test_report_id[]='+a.backflow_test_report_id+'&';
-                    }
-                })
-                this.openApiDocument(url, 'backflow_pdf');
+            const path = '/backflow_test_reports/pdf?use_client=' + this.use.client + '&use_property=' + this.use.property;
+            const assemblies = this.my_backflow_assemblies.filter(a => a.include_pdf && a.backflow_test_report_id);
+            if(this.use.single || !assemblies.length){
+                // One PDF with every report (also reports when there is nothing to print)
+                this.openApiDocumentFor(path, 'backflow_test_report_id', assemblies.map(a => a.backflow_test_report_id), 'backflow_pdf');
             }
             else {
-                this.my_backflow_assemblies.map(a => {
-                    if(a.include_pdf && a.backflow_test_report_id){
-                        this.openApiDocument(url + 'backflow_test_report_id[]='+a.backflow_test_report_id, `backflow-${a.id}`);
-                    }
+                // One PDF (and window) per report
+                assemblies.map(a => {
+                    this.openApiDocumentFor(path, 'backflow_test_report_id', [a.backflow_test_report_id], `backflow-${a.id}`);
                 })
-
             }
         },
         pdfTag(){
-            let url = '/backflow_assemblies/tags/pdf?use_client=' + this.use.client + '&use_property=' + this.use.property + '&';
-            this.my_backflow_assemblies.map(a => {
-                if(a.include_pdf){
-                    url += 'backflow_assembly_id[]='+a.id+'&';
-                }
-            })
-            this.openApiDocument(url, 'backflow_tag_pdf');
+            const ids = this.my_backflow_assemblies.filter(a => a.include_pdf).map(a => a.id);
+            this.openApiDocumentFor('/backflow_assemblies/tags/pdf?use_client=' + this.use.client + '&use_property=' + this.use.property, 'backflow_assembly_id', ids, 'backflow_tag_pdf');
         },
     },
     computed:{

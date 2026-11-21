@@ -8,6 +8,17 @@
 // it shows "Loading..." until the document arrives.
 export default {
     methods: {
+        // openApiDocument for a list of ids, sent as `${idName}[]=...`. With no ids (e.g.
+        // none of the selected assemblies has a recent test report) there is nothing
+        // to print, so say so instead of asking the API for an empty document.
+        openApiDocumentFor(path, idName, ids, windowName) {
+            if (!ids.length) {
+                alert('Nothing to print: none of the selected backflow assemblies has a test report.')
+                return Promise.resolve()
+            }
+            const query = ids.map(id => `${idName}[]=${id}`).join('&')
+            return this.openApiDocument(path + (path.includes('?') ? '&' : '?') + query, windowName)
+        },
         openApiDocument(path, windowName) {
             const win = window.open('', windowName)
             if (!win) {
