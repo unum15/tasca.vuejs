@@ -53,7 +53,7 @@
                 <img src="@/assets/checkmark.png" v-b-tooltip.hover title="Mark All Dates" @click="showMarkDates(row.item)"
                     fluid alt="Dates" style="width:20px;" />
             </template>
-            <template slot="row-details" slot-scope="row">
+            <template v-slot:row-details="row">
                 <ViewScheduleOrdersTabTasks :order="row.item" :tasks="row.item.tasks">
                 </ViewScheduleOrdersTabTasks>
             </template>

@@ -105,7 +105,7 @@
                                     <b-form-group label="Order Description">
                                         <b-form-textarea v-model="order.description" placeholder="What needs to be done?"
                                             required ref="order-description" :state="order.description != null"
-                                            @focus.native="
+                                            @focus="
                                                 selectText('order-description')
                                                 ">
                                         </b-form-textarea>
@@ -114,7 +114,7 @@
                                 <b-col>
                                     <b-form-group label="Task Description">
                                         <b-form-textarea v-model="task.description" placeholder="What needs to be done?"
-                                            required ref="task-description" :state="task.description != null" @focus.native="
+                                            required ref="task-description" :state="task.description != null" @focus="
                                                 selectText('task-description')
                                                 ">
                                         </b-form-textarea>

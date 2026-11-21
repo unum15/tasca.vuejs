@@ -276,4 +276,20 @@ describe('Quick Order -> Edit', () => {
     cy.get('@save.all').should('have.length', 0);
     cy.assertNoConsoleErrors();
   });
+
+  // Focusing a description selects its text, so typing replaces it.
+  it('selects the description text when the field is focused', () => {
+    cy.visitForm('/quick_order');
+    ['Order Description', 'Task Description'].forEach((label) => {
+      cy.fill(label, `${label} text`);
+      cy.group(label, 0, 'textarea').find('textarea').focus();
+      cy.group(label, 0, 'textarea')
+        .find('textarea')
+        .should(($el) => {
+          const el = $el[0];
+          expect(el.selectionStart, `${label} selection start`).to.eq(0);
+          expect(el.selectionEnd, `${label} selection end`).to.eq(el.value.length);
+        });
+    });
+  });
 });

@@ -35,7 +35,7 @@
                 :fields="fields"
                 style="text-align:left;"
             >
-                <template slot="thead-top">
+                <template v-slot:thead-top>
                     <tr>
                         <th v-for="field in fields" :key="field.key">
                             <b-form-input type="text" @input="filtersUpdated" v-model="filters[field.key]" v-if="filters[field.key] !== undefined "></b-form-input>

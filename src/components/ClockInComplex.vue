@@ -216,24 +216,6 @@ export default {
       }
     }
   },
-  mounted() {
-    this.$root.$on('bv::modal::hide', (bvEvent, modalId) => {
-      if((modalId == "modalEditClockIn")&&(bvEvent.trigger == "ok")){
-        this.my_clock_in.clock_in = this.clock_in_date + ' ' + this.clock_in_time;
-        this.my_clock_in.clock_out = this.clock_out_date + ' ' + this.clock_out_time;
-        if(this.my_clock_in.id){
-          this.$http.patch('/clock_in/' + this.clock_in.id,this.my_clock_in).then(()=>{this.$emit('saved');});
-          
-        }
-        else{
-          this.$http.post('/clock_in',this.my_clock_in).then(()=>{this.$emit('saved');});
-        }
-      }
-    })
-  },
-  beforeDestroy(){
-    this.$root.$off();
-  },
   created() {
     if(this.clock_in.id){
       this.$http.get('/clock_in/' + this.clock_in.id ).then(response => {
@@ -262,6 +244,17 @@ export default {
     });
   },
   methods: {
+    // Called by the parent's modal when OK is clicked.
+    save() {
+      this.my_clock_in.clock_in = this.clock_in_date + ' ' + this.clock_in_time;
+      this.my_clock_in.clock_out = this.clock_out_date + ' ' + this.clock_out_time;
+      if(this.my_clock_in.id){
+        this.$http.patch('/clock_in/' + this.clock_in.id,this.my_clock_in).then(()=>{this.$emit('saved');});
+      }
+      else{
+        this.$http.post('/clock_in',this.my_clock_in).then(()=>{this.$emit('saved');});
+      }
+    },
    treeFilter,
     treeNormalizer,
     getProjects(){

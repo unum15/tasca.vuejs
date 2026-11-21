@@ -644,7 +644,7 @@ export default {
     },
     data () {
         return {
-            asset: { id: null, asset_category_id: null, item_number: null },
+            asset: this.blankAsset(),
             asset_categories: [],
             asset_brands: [],
             asset_types: [],
@@ -710,8 +710,21 @@ export default {
         }
     },
     methods: {
+        // Declare the asset-number fields up front so assigning them is reactive
+        // (they used to be added later and poked with this.$set).
+        blankAsset() {
+            return {
+                id: null,
+                asset_category_id: null,
+                asset_brand_id: null,
+                asset_type_id: null,
+                asset_group_id: null,
+                asset_sub_id: null,
+                item_number: null,
+            };
+        },
         resetForm(){
-            this.asset = { id: null, asset_category_id: null, item_number: null };
+            this.asset = this.blankAsset();
         },
         reloadNumbers(item){
             this.$http.get('/' + item.list).then(response => {
@@ -908,7 +921,6 @@ export default {
             if(clear){
                 this.asset.item_number = null;
             }
-            this.$set(this.asset, 'asset_sub_id', this.asset.asset_sub_id);
             await this.$http.get('/asset/number/' + this.number_string).then(response => {
                 if(response.data.data){
                     this.asset.item_number = null;

@@ -128,7 +128,7 @@
                         :key="account.id"
                         :active="accountIsActive(index)"
                     >
-                        <template slot="title">
+                        <template v-slot:title>
                             <div style="text-align:left">
                                 {{ account.number }}
                             </div>

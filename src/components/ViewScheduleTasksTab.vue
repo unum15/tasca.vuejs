@@ -108,7 +108,7 @@
             :sort-compare="sortCompare"
             :sort-by.sync="sortBy"
         >
-            <template slot="thead-top">
+            <template v-slot:thead-top>
                 <tr>
                     <th v-for="field in fields" :key="field.key">
                         <b-form-input
@@ -362,7 +362,7 @@
                     style="width:20px;"
                 />
         </template>
-            <template slot="row-details" slot-scope="row">
+            <template v-slot:row-details="row">
                 <b-card>
                     <ul>
                         <li v-for="(value, key) in row.item" :key="key">

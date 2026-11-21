@@ -51,4 +51,13 @@ describe('Smoke: main screens load', () => {
       cy.assertNoConsoleErrors();
     });
   });
+
+  // The labels come from each dropdown's button-content slot. (Phree Books only
+  // shows when the phreebooks setting is on, which the e2e data doesn't set.)
+  it('shows the top menu dropdown labels', () => {
+    cy.visit('/clients');
+    ['Clients', 'Lists', 'Hours', 'Garage', 'Backflows', 'Settings', 'User'].forEach((label) =>
+      cy.contains('nav .dropdown-toggle', new RegExp(`^\\s*${label}\\s*$`)).should('be.visible')
+    );
+  });
 });

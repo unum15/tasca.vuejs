@@ -6,7 +6,7 @@
         :key="contact.id"
         :active="isActive(index)"
       >
-        <template slot="title">
+        <template v-slot:title>
           <div style="text-align:left">
             {{ contact.name===null?'New Contact':contact.name }}
           </div>

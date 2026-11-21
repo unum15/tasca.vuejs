@@ -170,8 +170,9 @@
                 </b-row>
             </b-container>
         </main>
-        <b-modal size="xl" scrollable ref="modalEditClockIn" id="modalEditClockIn" title="Edit Clock In" >
+        <b-modal size="xl" scrollable ref="modalEditClockIn" id="modalEditClockIn" title="Edit Clock In" @ok="$refs.editClockIn.save()">
             <ClockInComplex
+                ref="editClockIn"
                 :clock_in="edit_clock_in"
                 :contacts="contacts"
                 @remove-clock-in="removeClockIn"
