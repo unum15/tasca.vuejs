@@ -7,7 +7,7 @@ f<template>
         :fields="fields"
         :filter="filter"
         :sort-compare="sortCompare"
-        :sort-by.sync="sortBy"
+        v-model:sort-by="sortBy"
         class="task-tab"
     >
         <template v-slot:cell(name)="data">

@@ -19,11 +19,7 @@
                                 <b-col>
                                     <b-form-group label="Client">
                                         <el-select v-model="client_id" filterable default-first-option
-                                            placeholder="Select Client" @change="
-                                            getProperties()
-                                            getContacts()
-                                            getProjects()
-                                                ">
+                                            placeholder="Select Client" @change="getProperties(); getContacts(); getProjects()">
                                             <el-option v-for="client in clients" :key="client.id" :label="client.name"
                                                 :value="client.id">
                                             </el-option>
@@ -353,8 +349,8 @@
 import moment from 'moment'
 import TopMenu from './TopMenu'
 import { mapState } from 'vuex'
-import Treeselect from '@riophae/vue-treeselect'
-import '@riophae/vue-treeselect/dist/vue-treeselect.css'
+import Treeselect from '@zanmato/vue3-treeselect'
+import '@zanmato/vue3-treeselect/dist/vue3-treeselect.min.css'
 import treeNormalizer from '../common/TreeNormalizer.js'
 import TextForm from './TextForm'
 export default {

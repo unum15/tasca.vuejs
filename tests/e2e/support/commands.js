@@ -87,16 +87,20 @@ Cypress.Commands.add('group', (label, index = 0, has = null) => {
 
 // Pick an existing option (exact text) from the Element UI <el-select> in a group.
 Cypress.Commands.add('elChoose', (label, text, index = 0) => {
+  // The previous select's dropdown fades out; wait for it to go, so the options
+  // below come from this select's dropdown only.
+  cy.get('.el-select__popper:visible').should('not.exist');
   cy.group(label, index, '.el-select').find('input').first().click();
-  cy.get('.el-select-dropdown:visible .el-select-dropdown__item')
+  cy.get('.el-select__popper:visible').should('have.length', 1);
+  cy.get('.el-select__popper:visible .el-select-dropdown__item')
     .contains(new RegExp(`^\\s*${Cypress._.escapeRegExp(text)}\\s*$`))
     .click();
 });
 
-// Pick an option (exact label) from the vue-treeselect in a group.
+// Pick an option (exact label) from the treeselect in a group.
 Cypress.Commands.add('treeChoose', (label, text) => {
-  cy.group(label, 0, '.vue-treeselect').find('.vue-treeselect__control').click();
-  cy.get('.vue-treeselect__menu .vue-treeselect__label')
+  cy.group(label, 0, '.vue3-treeselect').find('.vue3-treeselect__control').click();
+  cy.get('.vue3-treeselect__menu .vue3-treeselect__label')
     .contains(new RegExp(`^\\s*${Cypress._.escapeRegExp(text)}\\s*$`))
     .click();
 });
@@ -119,8 +123,10 @@ Cypress.Commands.add('visitForm', (path) => {
   cy.visit(path);
   cy.wait('@formSettings');
   cy.window().should((win) => {
-    const app = win.document.getElementById('app').__vue__;
-    expect(app.$store.state.user.id, 'logged-in user restored').to.exist;
+    // Vue 3 keeps the app on its mount element; Vuex puts the store on globalProperties.
+    const app = win.document.getElementById('app').__vue_app__;
+    expect(app, 'app mounted').to.exist;
+    expect(app.config.globalProperties.$store.state.user.id, 'logged-in user restored').to.exist;
   });
 });
 

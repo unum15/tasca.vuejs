@@ -2,6 +2,10 @@ const DB_NAME = 'tascadb';
 const DB_VERSION = 8;
 let DB;
 
+// IndexedDB can only store plain data; values from components are Vue 3 reactive
+// Proxies ("could not be cloned"). Everything stored here is JSON data.
+const plain = (value) => JSON.parse(JSON.stringify(value));
+
 export default {
 
 	async getDb() {
@@ -68,7 +72,7 @@ export default {
 			};
 
 			let store = trans.objectStore('user');
-			store.put(user,'user');
+			store.put(plain(user),'user');
 
 		});
 	
@@ -86,7 +90,7 @@ export default {
 			};
 
 			let store = trans.objectStore('user');
-			store.put(settings,'settings');
+			store.put(plain(settings),'settings');
 
 		});
 	
@@ -158,7 +162,7 @@ export default {
 			};
 
 			let store = trans.objectStore('filters');
-			store.put(filters,name);
+			store.put(plain(filters),name);
 
 		});
 	
@@ -214,7 +218,7 @@ export default {
 
 			let id = null
 			let store = trans.objectStore('calls');
-			let request = store.add(call);
+			let request = store.add(plain(call));
 			request.onsuccess = e => {
 				id = e.target.result;
             }
@@ -232,7 +236,7 @@ export default {
 			};
 
 			let store = trans.objectStore('calls');
-			store.put(call);
+			store.put(plain(call));
 		});
 	
 	},

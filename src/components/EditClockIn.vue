@@ -87,8 +87,8 @@
 <script>
 import TopMenu from './TopMenu';
 import { mapState } from 'vuex';
-import Treeselect from '@riophae/vue-treeselect';
-import '@riophae/vue-treeselect/dist/vue-treeselect.css';
+import Treeselect from '@zanmato/vue3-treeselect';
+import '@zanmato/vue3-treeselect/dist/vue3-treeselect.min.css';
 import treeNormalizer from '../common/TreeNormalizer.js';
 import treeFilter from '../common/TreeFilter.js';
 export default {

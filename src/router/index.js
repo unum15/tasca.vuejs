@@ -1,5 +1,4 @@
-import Vue from 'vue';
-import Router from 'vue-router';
+import { createRouter, createWebHistory } from 'vue-router';
 import Privacy from '@/components/Privacy';
 import Google from '@/components/Google';
 import EditClient from '@/components/EditClient';
@@ -56,10 +55,8 @@ import ViewBackflowWaterSystems from '@/components/ViewBackflowWaterSystems';
 import ClockInsComplex from '@/components/ClockInsComplex';
 import EditClockInsSettings from '@/components/EditClockInsSettings';
 
-Vue.use(Router);
-
-var router = new Router({
-  mode: 'history',
+var router = createRouter({
+  history: createWebHistory(),
   routes: [
     {
       path: '/',
@@ -695,7 +692,7 @@ var router = new Router({
       }
     },
     {
-      path: '*',
+      path: '/:pathMatch(.*)*',
       redirect: '/'
     }
   ]

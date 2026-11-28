@@ -1,8 +1,4 @@
-import Vue from 'vue'
-import VueAxios from 'vue-axios'
-
+// The app's axios instance; main.js installs it as this.$http (vue-axios).
 import axios from './axios'
 
 export default axios
-
-Vue.use(VueAxios, axios)

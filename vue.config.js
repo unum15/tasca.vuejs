@@ -1,8 +1,41 @@
+// Vue 3 in compatibility mode (@vue/compat, the migration build): Vue 2 code keeps
+// working and logs a warning for each Vue 2 pattern it meets.
+const path = require('path');
+
 module.exports = {
   configureWebpack: {
-    // Cosmetic vue-loader 15 + webpack 5 notice for <style> blocks (CSS is still
-    // extracted). Goes away with Vue 3 / vue-loader 17.
-    ignoreWarnings: [/export 'default' \(imported as 'style0'\) was not found/],
+    resolve: {
+      alias: {
+        vue: '@vue/compat',
+      },
+    },
+    module: {
+      rules: [
+        // Vue 3 libraries run their components in Vue 3 mode (see build/vue3-mode.js).
+        {
+          test: /\.m?js$/,
+          include: /node_modules[\\/](element-plus|@element-plus[\\/]icons-vue)[\\/]/,
+          resolve: { alias: { vue$: path.resolve(__dirname, 'build/vue3-mode.js') } },
+        },
+        {
+          test: /\.m?js$/,
+          include: /node_modules[\\/]@zanmato[\\/]vue3-treeselect[\\/]/,
+          use: path.resolve(__dirname, 'build/treeselect-vue3-mode-loader.js'),
+        },
+      ],
+    },
+  },
+  chainWebpack: (config) => {
+    config.module
+      .rule('vue')
+      .use('vue-loader')
+      .tap((options) => ({
+        ...options,
+        compilerOptions: {
+          ...(options && options.compilerOptions),
+          compatConfig: { MODE: 2 },
+        },
+      }));
   },
   devServer: {
     proxy: {

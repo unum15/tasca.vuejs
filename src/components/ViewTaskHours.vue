@@ -205,7 +205,7 @@ import moment from 'moment'
 import ViewHours from './ViewHours'
 import TextForm from './TextForm'
 import { mapState } from 'vuex'
-import Treeselect from '@riophae/vue-treeselect'
+import Treeselect from '@zanmato/vue3-treeselect'
 import treeFilter from '../common/TreeFilter.js'
 import treeNormalizer from '../common/TreeNormalizer.js'
 export default {

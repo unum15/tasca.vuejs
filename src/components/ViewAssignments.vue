@@ -33,7 +33,7 @@
                             </b-col>
                             <b-col>
                                 <b-form-group label="Assignment">
-                                    <Treeselect :options="assignments" :normalizer="treeNormalizer" v-model="modal_overhead.current.labor_assignment_id" @input="modal_overhead.current.labor_activity_id=null"/>
+                                    <Treeselect :options="assignments" :normalizer="treeNormalizer" v-model="modal_overhead.current.labor_assignment_id" @update:model-value="modal_overhead.current.labor_activity_id=null"/>
                                 </b-form-group>
                             </b-col>
                             <b-col>
@@ -72,7 +72,7 @@
                             </b-col>
                             <b-col v-if="modal_overhead.clock_in">
                                 <b-form-group label="Assignment">
-                                    <Treeselect :options="assignments" :normalizer="treeNormalizer" v-model="modal_overhead.new.labor_assignment_id" @input="modal_overhead.new.labor_activity_id=null"/>
+                                    <Treeselect :options="assignments" :normalizer="treeNormalizer" v-model="modal_overhead.new.labor_assignment_id" @update:model-value="modal_overhead.new.labor_activity_id=null"/>
                                 </b-form-group>
                             </b-col>
                             <b-col v-if="modal_overhead.clock_in">
@@ -173,8 +173,8 @@
     </div>
 </template>
 <script>
-import Treeselect from '@riophae/vue-treeselect'
-import '@riophae/vue-treeselect/dist/vue-treeselect.css'
+import Treeselect from '@zanmato/vue3-treeselect'
+import '@zanmato/vue3-treeselect/dist/vue3-treeselect.min.css'
 import TopMenu from './TopMenu';
 import ViewAppointment from './ViewAppointment';
 import treeNormalizer from '../common/TreeNormalizer.js';

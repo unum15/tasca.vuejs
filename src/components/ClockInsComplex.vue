@@ -106,11 +106,11 @@
                         <b-col>
                             {{ Object.keys(groups).length }}
                         </b-col>
-                        <template v-for="labor_type in labor_types.slice().sort((a,b) => (a.name > b.name))">
-                            <b-col  :key="labor_type.id + '-name'">
+                        <template v-for="labor_type in labor_types.slice().sort((a,b) => (a.name > b.name))" :key="labor_type.id">
+                            <b-col>
                                 {{ labor_type.name }}
                             </b-col>
-                            <b-col :key="labor_type.id + '-total'">
+                            <b-col>
                                 {{ labor_type_time(groups,labor_type.id) }}
                             </b-col>
                         </template>
@@ -153,11 +153,11 @@
                     </b-table>
                 </b-row>
                 <b-row>
-                    <template v-for="labor_type in labor_types">
-                        <b-col :key="labor_type.id + '-name'">
+                    <template v-for="labor_type in labor_types" :key="labor_type.id">
+                        <b-col>
                             {{ labor_type.name }}
                         </b-col>
-                        <b-col :key="labor_type.id + '-total'">
+                        <b-col>
                             {{ group_labor_type_time(groups[key],labor_type.id) }}
                         </b-col>
                     </template>

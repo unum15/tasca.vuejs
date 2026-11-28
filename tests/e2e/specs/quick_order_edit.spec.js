@@ -230,10 +230,10 @@ describe('Quick Order -> Edit', () => {
       openTab('Tasks');
       tabLink(data.task).should('have.class', 'active');
       optionChecked('Labor Type', pick.laborType.name);
-      cy.group('Contacts').find('.el-select__tags').should('contain.text', data.contacts[1]);
+      cy.group('Contacts').find('.el-select__selection').should('contain.text', data.contacts[1]);
       hasValue('Name', data.task);
       hasValue('Description', data.taskDescription);
-      cy.group('Assignment').find('.vue-treeselect__single-value').should('have.text', pick.assignment.name);
+      cy.group('Assignment').find('.vue3-treeselect__single-value').should('have.text', pick.assignment.name);
       hasSelected('Status', pick.taskStatus.name);
       hasSelected('Action', pick.taskAction.name);
       hasNumber('Man Hours', data.manHours);

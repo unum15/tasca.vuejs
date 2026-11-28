@@ -31,10 +31,7 @@
                                         <b-form-input
                                             type="text"
                                             v-model="contact.name"
-                                            @change="
-                                                checkExistingContactName()
-                                                contactNameChanged()
-                                            "
+                                            @change="checkExistingContactName(); contactNameChanged()"
                                             required
                                             :state="contact.name != null"
                                             placeholder="John Smith"
@@ -700,24 +697,15 @@
                                 </b-col> </b-row
                             >\
                             <b-button
-                                @click="
-                                    whatNext = 'text'
-                                    saveClient()
-                                "
+                                @click="whatNext = 'text'; saveClient()"
                                 >Text</b-button
                             >
                             <b-button
-                                @click="
-                                    whatNext = 'new'
-                                    saveClient()
-                                "
+                                @click="whatNext = 'new'; saveClient()"
                                 >New</b-button
                             >
                             <b-button
-                                @click="
-                                    whatNext = 'edit'
-                                    saveClient()
-                                "
+                                @click="whatNext = 'edit'; saveClient()"
                                 >Edit</b-button
                             >
                         </b-container>
@@ -738,8 +726,8 @@ import EditEmails from './EditEmails'
 import EditPhoneNumbers from './EditPhoneNumbers'
 import { mapState } from 'vuex'
 import TextForm from './TextForm'
-import Treeselect from '@riophae/vue-treeselect'
-import '@riophae/vue-treeselect/dist/vue-treeselect.css'
+import Treeselect from '@zanmato/vue3-treeselect'
+import '@zanmato/vue3-treeselect/dist/vue3-treeselect.min.css'
 import treeNormalizer from '../common/TreeNormalizer.js'
 export default {
     name: 'QuickClient',
