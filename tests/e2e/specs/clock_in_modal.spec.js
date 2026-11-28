@@ -20,7 +20,7 @@ describe('Timecard clock-in modal', () => {
     // Employee: the first one offered
     cy.get('#modalEditClockIn select')
       .first()
-      .find('option:not([value=""])')
+      .find('option[value]:not([value=""])') // skips "All" (value null: no attribute in Vue 3)
       .first()
       .then((option) => {
         const contactId = option.val();

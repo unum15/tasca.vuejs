@@ -56,17 +56,17 @@
                     <b-col cols="auto" :key="'name_'+cindex">
                       <b-form-input type="text" v-model="columns[cindex].name" v-b-tooltip.hover title="Row Name" />
                     </b-col>
-                    <template v-for="(field,findex) in column.fields">
-                      <b-col cols="auto" :key="'label_'+findex">
+                    <template v-for="(field,findex) in column.fields" :key="findex">
+                      <b-col cols="auto">
                           <b-form-checkbox v-model="columns[cindex].fields[findex].label" v-b-tooltip.hover title="Include Title" />
                       </b-col>                      
-                      <b-col cols="auto" :key="'select_'+findex">
+                      <b-col cols="auto">
                           <b-form-select v-model="columns[cindex].fields[findex].field" :options="export_fields"  v-b-tooltip.hover title="Field" />
                       </b-col>
-                      <b-col v-if="column.fields.length > 1" cols="auto" :key="'check_'+findex">
+                      <b-col v-if="column.fields.length > 1" cols="auto">
                           <b-form-checkbox v-model="columns[cindex].fields[findex].new_line"  v-b-tooltip.hover title="Include Return" />
                       </b-col>
-                      <b-col v-if="column.fields.length > 1" cols="auto" :key="'delete_'+findex">
+                      <b-col v-if="column.fields.length > 1" cols="auto">
                           <img src="@/assets/delete.png" v-b-tooltip.hover title="Delete Field" fluid alt="Delete Field" style="width:20px;" @click="columns[cindex].fields.splice(findex,1)"/>
                       </b-col>
                     </template>

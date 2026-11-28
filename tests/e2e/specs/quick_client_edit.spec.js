@@ -236,10 +236,10 @@ describe('Quick Client -> Edit', () => {
       openTab('Tasks');
       tabLink(data.task).should('have.class', 'active');
       optionChecked('Labor Type', pick.laborType.name);
-      cy.group('Contacts').find('.el-select__tags').should('contain.text', data.contact);
+      cy.group('Contacts').find('.el-select__selection').should('contain.text', data.contact);
       hasValue('Name', data.task);
       hasValue('Description', data.taskDescription);
-      cy.group('Assignment').find('.vue-treeselect__single-value').should('have.text', pick.assignment.name);
+      cy.group('Assignment').find('.vue3-treeselect__single-value').should('have.text', pick.assignment.name);
       hasSelected('Status', pick.taskStatus.name);
       hasSelected('Action', pick.taskAction.name);
       hasNumber('Man Hours', data.manHours);

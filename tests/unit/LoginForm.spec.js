@@ -5,6 +5,7 @@ jest.mock('vue-axios');
 describe('LoginForm.vue', () => {
   it('renders', () => {
     const wrapper = shallowMount(LoginForm, {
+        global: {
             mocks: {
                 $http: {
                     get: () => {
@@ -16,6 +17,7 @@ describe('LoginForm.vue', () => {
                 $store: { dispatch: jest.fn() },
                 $router: { push: jest.fn() },
             }
+        }
         });
     expect(wrapper.text()).toMatch('Please Sign In');
   });

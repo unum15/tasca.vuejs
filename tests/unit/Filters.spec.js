@@ -13,7 +13,7 @@ const storeMock = { dispatch: jest.fn().mockResolvedValue(undefined) };
 
 function mount(filtersObj) {
   const wrapper = shallowMount(TestComponent, {
-    mocks: { $store: storeMock },
+    global: { mocks: { $store: storeMock } },
   });
   wrapper.vm.filters = filtersObj;
   return wrapper;

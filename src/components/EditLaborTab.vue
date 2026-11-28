@@ -3,7 +3,7 @@
       <b-container style="text-align:left;" fluid>
         <b-row>
           <b-col md="3" offset-md="4">
-            <Treeselect :options="assignments" :normalizer="treeNormalizer" v-model="assignment.id" @input="assignmentSelected"/>
+            <Treeselect :options="assignments" :normalizer="treeNormalizer" v-model="assignment.id" @update:model-value="assignmentSelected"/>
           </b-col>
           <b-col md="3">
             <b-button @click="editAssignment" v-if="assignment.id">Edit</b-button>
@@ -113,8 +113,8 @@
   </div>
 </template>
 <script>
-import Treeselect from '@riophae/vue-treeselect';
-import '@riophae/vue-treeselect/dist/vue-treeselect.css';
+import Treeselect from '@zanmato/vue3-treeselect';
+import '@zanmato/vue3-treeselect/dist/vue3-treeselect.min.css';
 export default {
   name: 'EditLaborTab',
   props: {

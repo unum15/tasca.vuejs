@@ -106,7 +106,7 @@
             primary-key="row"
             class="text-left"
             :sort-compare="sortCompare"
-            :sort-by.sync="sortBy"
+            v-model:sort-by="sortBy"
         >
             <template v-slot:thead-top>
                 <tr>
@@ -242,7 +242,7 @@
                     :options="labor_assignments"
                     :normalizer="treeNormalizer"
                     v-model="data.item.labor_assignment_id"
-                    @input="save(data.item)"
+                    @update:model-value="save(data.item)"
                 />
             </template>
             <template v-slot:cell(task_status)="data">
@@ -289,20 +289,14 @@
                 <b-form-input
                     v-b-popover.hover="data.item.notes"
                     type="date"
-                    @change="
-                        copyDateTmp(data.item)
-                        save(data.item)
-                    "
+                    @change="copyDateTmp(data.item); save(data.item)"
                     v-model="data.item.date_tmp"
                 >
                 </b-form-input>
             </template>
             <template v-slot:cell(sort_order)="data">
                 <b-form-input
-                    @change="
-                        copyOrderTmp(data.item)
-                        save(data.item)
-                    "
+                    @change="copyOrderTmp(data.item); save(data.item)"
                     v-model="data.item.sort_order_tmp"
                 >
                 </b-form-input>
@@ -399,7 +393,7 @@ import ViewAppointment from './ViewAppointment'
 import TextForm from './TextForm'
 import sortingMixin from '../mixins/Sorting.js'
 import filtersMixin from '../mixins/Filters.js'
-import Treeselect from '@riophae/vue-treeselect'
+import Treeselect from '@zanmato/vue3-treeselect'
 import treeFilter from '../common/TreeFilter.js'
 import treeNormalizer from '../common/TreeNormalizer.js'
 export default {

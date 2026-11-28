@@ -4,10 +4,7 @@
       <b-col>
         <b-form-group label="Labor Type">
           <b-form-radio-group
-            @change="
-              save();
-              change_defaults();
-            "
+            @change="save(); change_defaults()"
             :options="labor_types"
             value-field="id"
             text-field="name"
@@ -42,10 +39,7 @@
         <b-form-group label="Name">
           <b-form-input
             type="text"
-            @change="
-              name_changed();
-              save();
-            "
+            @change="name_changed(); save()"
             v-model="my_task.name"
             :state="my_task.name != null"
             required
@@ -75,7 +69,7 @@
             :options="current_assignments"
             :normalizer="treeNormalizer"
             v-model="my_task.labor_assignment_id"
-            @input="save"
+            @update:model-value="save"
           />
         </b-form-group>
       </b-col>
@@ -203,8 +197,8 @@
 </template>
 <script>
 import EditAppointments from "./EditAppointments";
-import Treeselect from "@riophae/vue-treeselect";
-import "@riophae/vue-treeselect/dist/vue-treeselect.css";
+import Treeselect from "@zanmato/vue3-treeselect";
+import "@zanmato/vue3-treeselect/dist/vue3-treeselect.min.css";
 import treeNormalizer from "../common/TreeNormalizer.js";
 import { mapState } from "vuex";
 export default {

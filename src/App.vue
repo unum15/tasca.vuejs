@@ -1,6 +1,10 @@
 <template>
-  <div id="app">
-    <router-view></router-view>
+  <div>
+    <!-- Clearing an el-select sets '' as Element UI did (Element Plus would set
+         undefined, which drops the field from the saved JSON instead of clearing it). -->
+    <el-config-provider :value-on-clear="() => ''">
+      <router-view></router-view>
+    </el-config-provider>
   </div>
 </template>
 <script>
