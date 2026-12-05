@@ -1,6 +1,8 @@
-// `vue` is @vue/compat here (see vue.config.js): Vue 3 running Vue 2 code.
-import Vue, { configureCompat, createApp } from 'vue';
-import BootstrapVue from 'bootstrap-vue';
+// `vue` is @vue/compat here (see vue.config.js): Vue 3 with Vue 2 support for
+// BootstrapVue 2 (src/compat/config.js).
+import './compat';
+import Vue, { createApp } from 'vue';
+import BootstrapVue from './compat/bootstrapVue';
 import ElementPlus from 'element-plus';
 import VueAxios from 'vue-axios';
 import App from './App.vue';
@@ -13,14 +15,9 @@ import 'bootstrap-vue/dist/bootstrap-vue.css';
 import 'element-plus/dist/index.css';
 import './assets/main.css';
 
-configureCompat({ MODE: 2 });
-
 // BootstrapVue 2 installs itself on the global Vue (prototype, mixins), which the
 // compat build copies into every app.
 Vue.use(BootstrapVue);
-
-// Element Plus and the treeselect are Vue 3 libraries; their components run in
-// Vue 3 mode (vue.config.js, build/vue3-mode.js).
 
 const app = createApp(App);
 // Replaces compat's `model` for render functions (see the file). Set directly, as
