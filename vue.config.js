@@ -1,5 +1,6 @@
-// Vue 3 in compatibility mode (@vue/compat, the migration build): Vue 2 code keeps
-// working and logs a warning for each Vue 2 pattern it meets.
+// Vue 3 through @vue/compat (the migration build), so that BootstrapVue 2 keeps
+// working: the app runs in Vue 3 mode, BootstrapVue in Vue 2 mode
+// (src/compat/config.js, build/bootstrap-vue-mode.js).
 const path = require('path');
 
 module.exports = {
@@ -11,16 +12,11 @@ module.exports = {
     },
     module: {
       rules: [
-        // Vue 3 libraries run their components in Vue 3 mode (see build/vue3-mode.js).
+        // BootstrapVue and portal-vue: their components run in Vue 2 mode.
         {
           test: /\.m?js$/,
-          include: /node_modules[\\/](element-plus|@element-plus[\\/]icons-vue)[\\/]/,
-          resolve: { alias: { vue$: path.resolve(__dirname, 'build/vue3-mode.js') } },
-        },
-        {
-          test: /\.m?js$/,
-          include: /node_modules[\\/]@zanmato[\\/]vue3-treeselect[\\/]/,
-          use: path.resolve(__dirname, 'build/treeselect-vue3-mode-loader.js'),
+          include: /node_modules[\\/](bootstrap-vue|portal-vue)[\\/]/,
+          resolve: { alias: { vue$: path.resolve(__dirname, 'build/bootstrap-vue-mode.js') } },
         },
       ],
     },
@@ -33,7 +29,7 @@ module.exports = {
         ...options,
         compilerOptions: {
           ...(options && options.compilerOptions),
-          compatConfig: { MODE: 2 },
+          compatConfig: { MODE: 3 }, // our templates need no Vue 2 compiler behaviour
         },
       }));
   },
