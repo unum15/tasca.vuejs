@@ -169,7 +169,7 @@
                     </b-col>
                     <b-col>
                         <b-form-group label="Serial Number">
-                            <b-form-input v-model="backflow_assembly.serial_number" @blur="checkSerial" type="text">
+                            <b-form-input v-model="backflow_assembly.serial_number" @focus="serial_before = backflow_assembly.serial_number" @change="serialChanged" type="text">
                             </b-form-input>
                         </b-form-group>
                     </b-col>
@@ -240,8 +240,13 @@
         <b-modal ref="add-water-system-modal" title="Add Water System" @ok="addWaterSystem" ok-only>
             <EditBackflowWaterSystemForm></EditBackflowWaterSystemForm>
         </b-modal>
-        <b-modal ref="review-serial-number" title="Review Serial Number" @ok="save">
+        <b-modal ref="review-serial-number" title="Serial Number Already Used" ok-title="Keep" cancel-title="Undo" @cancel="undoSerial">
             <b-container>
+                <b-row>
+                    <b-col>
+                        This serial number is also on this assembly. Keep it, or undo the change?
+                    </b-col>
+                </b-row>
                 <b-row>
                     <b-col>
                         <span class="label">
@@ -315,6 +320,8 @@ export default {
             new_size: null,
             backflow_water_system: {},
             matching_serial_number: {},
+            serial_before: null,
+            creating: null, // { assembly, done } while a new assembly is being created
             fields: {
                 'property_id': {
                     name: 'Property',
@@ -529,18 +536,33 @@ export default {
             }
         },
         save() {
-            if (!this.backflow_assembly.property_id) {
+            const assembly = this.backflow_assembly;
+            if (!assembly.property_id) {
                 return;
             }
-            if (this.backflow_assembly.id === null) {
-                this.$http.post('/backflow_assembly', this.backflow_assembly)
-                    .then((results) => {
-                        this.backflow_assembly.id = results.data.data.id;
-                    });
+            // Send a copy: "Add Additional" and "New" change the form right after.
+            const data = { ...assembly };
+            if (assembly.id !== null) {
+                this.$http.patch('/backflow_assembly/' + assembly.id, data);
+                return;
             }
-            else {
-                this.$http.patch('/backflow_assembly/' + this.backflow_assembly.id, this.backflow_assembly);
+            if (this.creating && this.creating.assembly === assembly) {
+                // Already being created (choosing a property saves, then so does its
+                // default contact): update it once it exists instead of making a second one.
+                this.creating.done.then(id => this.$http.patch('/backflow_assembly/' + id, data), () => {});
+                return;
             }
+            const done = this.$http.post('/backflow_assembly', data)
+                .then((results) => {
+                    assembly.id = results.data.data.id;
+                    return assembly.id;
+                })
+                .finally(() => {
+                    if (this.creating && this.creating.done === done) {
+                        this.creating = null;
+                    }
+                });
+            this.creating = { assembly, done };
         },
         setTypeAndManufacturer() {
             if (!this.backflow_assembly.backflow_model_id) {
@@ -552,6 +574,7 @@ export default {
             this.backflow_assembly.backflow_manufacturer_id = model.backflow_manufacturer_id
         },
         newAssembly() {
+            this.creating = null;
             this.backflow_assembly = { id: null, property_id: null, use: null, placement: null, gps: null, backflow_type_id: null, backflow_manufacturer_id: null, backflow_model_id: null, backflow_size_id: null, serial_number: null, notes: null, active: true, need_access: false };
             this.client_id = null;
             this.properties = [];
@@ -560,6 +583,7 @@ export default {
             this.contacts = [];
         },
         addAssembly() {
+            this.creating = null;
             this.backflow_assembly.id = null;
             Object.keys(this.fields).map(k => {
                 if (this.fields[k].clear) {
@@ -625,20 +649,32 @@ export default {
             Object.keys(this.fields).map(k => {
                 let clear = localStorage.getItem('edit_backflow_assemblies-' + k + '-clear');
                 if (clear !== null) {
-                    this.fields[k].clear = clear;
+                    // Stored as the text "true"/"false"; the text "false" counted as true (#128).
+                    this.fields[k].clear = clear === 'true';
                 }
             });
         },
-        checkSerial() {
-            this.$http.get('/backflow_assemblies?includes=property.client,property,backflow_size,backflow_manufacturer,backflow_model&serial_number=' + this.backflow_assembly.serial_number).then(response => {
-                if(response.data.data.length == 0){
-                    this.save()
-                }
-                else{
-                    this.matching_serial_number = response.data.data[0]
+        // Save the serial number straight away, like every other field, then warn if
+        // another assembly has it. Saving only after the lookup lost the number when
+        // "Add Additional" or "New" was clicked before the lookup came back (#128).
+        serialChanged() {
+            const assembly = this.backflow_assembly;
+            const serial = assembly.serial_number;
+            this.save();
+            if (!serial) {
+                return;
+            }
+            this.$http.get('/backflow_assemblies?includes=property.client,property,backflow_size,backflow_manufacturer,backflow_model&serial_number=' + encodeURIComponent(serial)).then(response => {
+                const others = response.data.data.filter(a => a.id !== assembly.id);
+                if (others.length && this.backflow_assembly === assembly && assembly.serial_number === serial) {
+                    this.matching_serial_number = others[0];
                     this.$refs['review-serial-number'].show();
                 }
-            })
+            });
+        },
+        undoSerial() {
+            this.backflow_assembly.serial_number = this.serial_before;
+            this.save();
         },
     },
     computed: {
