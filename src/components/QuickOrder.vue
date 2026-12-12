@@ -754,7 +754,7 @@ export default {
                 : null
         },
         selectText(ref) {
-            this.$refs[ref].select()
+            this.$refs[ref].$el.select()
         },
         async showTextModal() {
             await this.saveProject()
