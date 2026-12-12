@@ -3,6 +3,7 @@
 import './compat';
 import Vue, { createApp } from 'vue';
 import BootstrapVue from './compat/bootstrapVue';
+import BootstrapVueNext from './bootstrapVueNext';
 import ElementPlus from 'element-plus';
 import VueAxios from 'vue-axios';
 import App from './App.vue';
@@ -10,7 +11,9 @@ import router from './router';
 import axios from './backend/vue-axios';
 import store from './store';
 import legacyModelDirective from './compat/legacyModelDirective';
-import 'bootstrap/dist/css/bootstrap.css';
+// Bootstrap 4's CSS until BootstrapVue 2 is gone (its markup needs it); the
+// package `bootstrap` is 5, for bootstrap-vue-next.
+import 'bootstrap4/dist/css/bootstrap.css';
 import 'bootstrap-vue/dist/bootstrap-vue.css';
 import 'element-plus/dist/index.css';
 import './assets/main.css';
@@ -23,6 +26,7 @@ const app = createApp(App);
 // Replaces compat's `model` for render functions (see the file). Set directly, as
 // compat does: app.directive() refuses built-in names like `model` in dev builds.
 app._context.directives.model = legacyModelDirective;
+app.use(BootstrapVueNext);
 app.use(router);
 app.use(store);
 app.use(VueAxios, axios);
