@@ -97,14 +97,16 @@ export default {
                         label: 'Property',
                         sortable: true,
                         filter: null,
-                        formatter: 'formatProperty'
+                        formatter: 'formatProperty',
+                        sortByFormatted: true // the value is an object; sort by the name shown
                     },
                     {
                         key: 'contact',
                         label: 'Contact',
                         sortable: true,
                         filter: null,
-                        formatter: 'formatContact'
+                        formatter: 'formatContact',
+                        sortByFormatted: true // the value is an object; sort by the name shown
                     },
                     {
                         key: 'backflow_water_system.name',
@@ -226,11 +228,16 @@ export default {
         formatTests(value){
             return value.length > 0 ? value[0].report_date : null;
         },
+        // Names are shown without stray spaces (HTML hides them), so sort on them that
+        // way too: a leading space sorted those names first, as a second group (#125).
         formatProperty(value,field,item){
-            return item.property ? item.property.name : ''
+            return item.property ? this.tidy(item.property.name) : ''
         },
         formatContact(value,field,item){
-            return item.contact ? item.contact.name : ''
+            return item.contact ? this.tidy(item.contact.name) : ''
+        },
+        tidy(name){
+            return (name || '').replace(/\s+/g, ' ').trim()
         }
     },
     computed: {
