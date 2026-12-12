@@ -45,6 +45,8 @@
 			<b-button variant="secondary" @click="newTask(null)">Add New Task</b-button>
 			<b-modal size="xl" scrollable ref="modalCopyTask" title="Copy Task" @ok="modalCopyTask" ok-only>
 				<EditTask
+						ref="copyTaskForm"
+						:autosave="false"
 						:allow_delete="false"
 						:crews="crews"
 						:labor_types="labor_types"
@@ -181,19 +183,25 @@ export default {
 		},
 		copy(id){
 			this.$refs['context-'+id][0].style.visibility = 'hidden';
-			let tasks = this.tasks.filter(t => (id == t.id));
-			tasks[0].id = null;
-			tasks[0].group = null;
-			tasks[0].completion_date = null;
-			tasks[0].invoiced_date = null;
-			tasks[0].billed_date = null;
-			tasks[0].closed_date = null;
-			this.copy_task = tasks[0];
+			// Work on a copy: changing the listed task would turn its own tab into a new task.
+			let task = Object.assign({}, this.tasks.find(t => (id == t.id)));
+			task.id = null;
+			task.group = null;
+			task.completion_date = null;
+			task.invoiced_date = null;
+			task.billed_date = null;
+			task.closed_date = null;
+			this.copy_task = task;
 			this.$refs['modalCopyTask'].show();
 		},
-		modalCopyTask(){
-			this.getTasks();
-			this.copy_task = {};
+		modalCopyTask(event){
+			// The copy is only created on OK; keep the dialog open until it is saved.
+			event.preventDefault();
+			this.$refs['copyTaskForm'].store().then(() => {
+				this.$refs['modalCopyTask'].hide();
+				this.getTasks();
+				this.copy_task = {};
+			}).catch(() => {}); // the error was already shown (backend/vue-axios)
 		},
   },
 	computed: {
