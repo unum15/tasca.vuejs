@@ -18,6 +18,7 @@
                         <b-form-group label="Tester">
                             <b-form-select
                                 v-model="contact_id"
+                                @change="saveTester()"
                                 :options="contacts"
                                 value-field="id"
                                 text-field="name"
@@ -41,6 +42,7 @@
 import TopMenu from './TopMenu';
 import moment from 'moment';
 import CreateBackflowTestReport from './CreateBackflowTestReport';
+import backflows from '../common/Backflows.js';
 import { mapState } from 'vuex';
 export default {
     name: 'CreateBackflowTestReportDate',
@@ -77,12 +79,23 @@ export default {
     },
     methods: {
         getContacts(){
+            this.restoreTester();
             if(this.operator_id){
                 this.$http.get('/contacts?client_id=' + this.operator_id).then(response => {
                     this.contacts = response.data;
+                    this.restoreTester();
                 });
-                this.contact_id = this.user_id
             }
+        },
+        // Use the tester picked last time (ticket #129), else the logged in user.
+        // Until the contact list loads (or while offline) the saved tester is trusted.
+        restoreTester(){
+            const saved = parseInt(localStorage.getItem('create_backflow_test-contact_id'));
+            const known = !this.contacts.length || this.contacts.some(c => c.id === saved);
+            this.contact_id = saved && known ? saved : this.user_id;
+        },
+        saveTester(){
+            localStorage.setItem('create_backflow_test-contact_id', this.contact_id);
         },
         getBackflowAssemblies(){
             if(this.date){
@@ -109,18 +122,11 @@ export default {
                         }
                         return 0;
                     });
-                    bas.map(ba => {
-                        if(ba.backflow_test_reports.length){
-                            if((ba.backflow_test_reports[0].submitted_date==null)&&(ba.backflow_test_reports[0].backflow_tests.length)){
-                                let last_test = ba.backflow_test_reports[0].backflow_tests[ba.backflow_test_reports[0].backflow_tests.length-1];
-                                ba.reading_1 = last_test.reading_1;
-                                ba.reading_2 = last_test.reading_2;
-                                ba.reading_notes = last_test.notes;
-                                ba.backflow_test_report_id = ba.backflow_test_reports[0].id;
-                                ba.include_pdf = true
-                            }
-                        }
-                    });
+                    // An assembly comes back once per appointment at its property that day;
+                    // show it once, so two rows can't post tests for the same assembly.
+                    const seen = new Set();
+                    bas = bas.filter(ba => !seen.has(ba.id) && seen.add(ba.id));
+                    bas.map(ba => backflows.restoreLastTest(ba));
                     this.backflow_assemblies = bas;
                     localStorage.setItem('create_backflow_test-date', this.date)
                     localStorage.setItem('create_backflow_test-backflow_assemblies', JSON.stringify(this.backflow_assemblies))
@@ -145,7 +151,7 @@ export default {
             this.getContacts();
         },
         user_id(){
-            this.contact_id = this.user_id
+            this.restoreTester();
         }
     }
 };

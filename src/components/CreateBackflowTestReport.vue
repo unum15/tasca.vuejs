@@ -184,6 +184,7 @@ export default {
     },
     created () {
         window.addEventListener('online', this.saveFromDBI, false);
+        this.pending_saves = {}; // assembly id => promise of its last save (not reactive)
         this.my_backflow_assemblies=this.backflow_assemblies;
         this.passed = backflows.passed // shared code between here and EditBackflowTestReport;
         if(this.property_data){
@@ -201,17 +202,19 @@ export default {
             }
         },
         saveAPI (index) {
+            // Run each row's saves one after another: a change made before the first
+            // POST returns must update that report and test, not create another (#129).
+            const id = this.my_backflow_assemblies[index].id;
+            const previous = this.pending_saves[id] || Promise.resolve();
+            this.pending_saves[id] = previous.catch(() => {}).then(() => this.saveReportAndTest(index));
+        },
+        async saveReportAndTest (index) {
             let item = this.my_backflow_assemblies[index]
             if(!item.backflow_test_report_id){
-                this.$http.post('/backflow_test_report',{backflow_assembly_id: item.id, backflow_installed_to_code: true, 'report_date': this.today})
-                    .then((results) => {
-                        this.my_backflow_assemblies[index].backflow_test_report_id = results.data.data.id;
-                        this.saveTest(index);
-                    });
+                const results = await this.$http.post('/backflow_test_report',{backflow_assembly_id: item.id, backflow_installed_to_code: true, 'report_date': this.today});
+                this.my_backflow_assemblies[index].backflow_test_report_id = results.data.data.id;
             }
-            else{
-                this.saveTest(index);
-            }
+            await this.saveTest(index);
         },
         saveTest (index){
             let item = this.my_backflow_assemblies[index];
@@ -226,13 +229,13 @@ export default {
                 passed: passed
             };
             if(!item.test_id){
-                this.$http.post('/backflow_test',test)
+                return this.$http.post('/backflow_test',test)
                     .then((results) => {
                         this.my_backflow_assemblies[index].test_id = results.data.data.id;
                     });
             }
             else{
-                this.$http.patch('/backflow_test/' + item.test_id, test);
+                return this.$http.patch('/backflow_test/' + item.test_id, test);
             }
         },
         async saveDBI (index) {
