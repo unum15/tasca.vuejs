@@ -273,8 +273,9 @@ export default {
             ];
         },
         editBackflow(id){
-            // A pop-up, like the client page's serial links (#21).
-            window.open('/backflow_assembly/' + id, '_blank', 'popup=yes');
+            // A pop-up, like the client page's serial links (#21), sized to the edit
+            // form: 1200px fits its fixed-width container (#19).
+            window.open('/backflow_assembly/' + id, '_blank', 'popup=yes,width=1200,height=620');
         }
     },
     computed: {
