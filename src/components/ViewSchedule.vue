@@ -5,9 +5,11 @@
             Scheduler
         </head>
         <main>
-            <b-tabs :key="order_status_types.length" v-model="tab_index">
+            <!-- A tab loads its data when first opened (the order tabs are large), then stays. -->
+            <b-tabs v-model="tab_index">
                 <b-tab v-for="(index,tab) in tabs" :key="tab" :title="tab + ' Tasks'">
                     <ViewScheduleTasksTab
+                        v-if="opened[index]"
                         :tab="tab"
                         :task_actions="task_actions"
                         :labor_assignments="labor_assignments"
@@ -20,6 +22,7 @@
                 </b-tab>
                 <b-tab v-for="(tab_data,tab) in order_tabs" :key="tab" :title="tab_data.title">
                     <ViewScheduleOrdersTab
+                        v-if="opened[tab_data.index]"
                         :tab="tab"
                         :labor_activities="labor_activities"
                     >
@@ -44,20 +47,22 @@ export default {
         return {
             tabs: {'Service': 0, 'On Hold' : 1, 'All' : 2,  'Pending' : 3, 'Current' : 4},
             order_tabs: {'Non-Completed' : {title: 'Partly Completed Orders', index: 5}, 'Billing' : {title: 'Orders to Bill', index: 6}, 'Completed' : {title: 'Completed Orders', index: 7}},
-            order_status_types: [],
             appointment_statuses: [],
             labor_assignments: [],
             labor_activities: [],
             task_statuses: [],
             task_actions: [],
             labor_types: [],
-            tab_index: 4
+            tab_index: 4,
+            opened: {4: true}, // tab index -> opened at least once
         }
     },
+    watch: {
+        tab_index(index) {
+            this.opened[index] = true;
+        },
+    },
     created() {
-        this.$http.get('/order_status_types').then(response => {
-			this.order_status_types = response.data;
-		});
         this.$http.get('/appointment_statuses').then(response => {
 			this.appointment_statuses = response.data;
 		});
