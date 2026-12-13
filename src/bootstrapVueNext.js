@@ -2,11 +2,15 @@
 // Components registered here on the app take precedence over BootstrapVue's global
 // ones (compat's app registries inherit from the global Vue's), so a template's
 // `<b-col>` gets bootstrap-vue-next's once BCol is listed below.
-import { h, nextTick, watch } from 'vue';
+import { Fragment, h, nextTick, ref, watch } from 'vue';
 import {
   BButton,
   BCol,
+  BCollapse,
   BContainer,
+  BDropdownDivider,
+  BDropdownGroup,
+  BDropdownItem,
   BFormCheckbox as BvnFormCheckbox,
   BFormCheckboxGroup as BvnFormCheckboxGroup,
   BFormInput,
@@ -16,7 +20,15 @@ import {
   BFormSelectOption,
   BFormTextarea,
   BInputGroup,
+  BNavItem,
+  BNavItemDropdown as BvnNavItemDropdown,
+  BNavbar as BvnNavbar,
+  BNavbarBrand,
+  BNavbarNav,
+  BNavbarToggle,
   BRow,
+  BTab,
+  BTabs as BvnTabs,
   createBootstrap,
 } from 'bootstrap-vue-next';
 
@@ -128,6 +140,73 @@ const withCheckEvents = (name, component, props = {}) => ({
   },
 });
 
+// Tabs. BootstrapVue's v-model was the tab index (bootstrap-vue-next's is the
+// active tab's id; its index is v-model:index), `input` came from a watcher, and
+// `activate-tab` had (newIndex, prevIndex, bvEvent) (bootstrap-vue-next: one
+// object). On mount, a <b-tab active> won over v-model and updated it (EditClient
+// opens /client/1/contact/2 on Contacts); bootstrap-vue-next ignores active tabs
+// once given an index, so leave it out until it has picked one. Our tab sets with
+// :active remount (:key) when their tabs change, so only the mount matters.
+// Vertical tabs: BootstrapVue's content filled the row; make it grow.
+const vnodeList = (vnodes) => vnodes.flatMap((vnode) => (
+  vnode.type === Fragment && Array.isArray(vnode.children) ? vnodeList(vnode.children) : [vnode]
+));
+
+const BTabs = {
+  name: 'BTabs',
+  props: {
+    contentClass: { default: undefined },
+    modelValue: { type: Number, default: undefined },
+    vertical: { type: Boolean, default: false },
+  },
+  emits: ['activate-tab', 'input', 'update:modelValue'],
+  setup(props, { emit, slots }) {
+    const index = ref(props.modelValue);
+    const childActive = ref(null);
+    watch(() => props.modelValue, (value) => {
+      index.value = value;
+    });
+    watch(index, (value) => emit('input', value));
+    return () => {
+      if (childActive.value === null) {
+        childActive.value = vnodeList(slots.default ? slots.default() : []).some((vnode) => (
+          vnode.props && vnode.props.active != null && vnode.props.active !== false
+        ));
+      }
+      return h(BvnTabs, {
+        contentClass: [props.contentClass, props.vertical && 'flex-grow-1'],
+        vertical: props.vertical,
+        index: childActive.value || index.value === undefined ? -1 : index.value,
+        'onUpdate:index': (value) => {
+          childActive.value = false;
+          index.value = value;
+          emit('update:modelValue', value);
+        },
+        onActivateTab: (event) => emit('activate-tab', event.newTabIndex, event.prevTabIndex, event.event),
+      }, slots);
+    };
+  },
+};
+
+// Bootstrap 4 colours navbar text with .navbar-dark/.navbar-light (BootstrapVue's
+// `type`); bootstrap-vue-next has no `type` (Bootstrap 5.3 uses data-bs-theme).
+const BNavbar = {
+  name: 'BNavbar',
+  props: { type: { type: String, default: 'light' } },
+  setup(props, { slots }) {
+    return () => h(BvnNavbar, { class: `navbar-${props.type}` }, slots);
+  },
+};
+
+// BootstrapVue's `right` (menu aligned to the toggle's right edge).
+const BNavItemDropdown = {
+  name: 'BNavItemDropdown',
+  props: { right: { type: Boolean, default: false } },
+  setup(props, { slots }) {
+    return () => h(BvnNavItemDropdown, props.right ? { placement: 'bottom-end' } : {}, slots);
+  },
+};
+
 // BFormInput and BFormTextarea emit only update:modelValue, so our @input/@change/
 // @blur/@focus listeners land on the native element: they run after v-model has
 // updated, as BootstrapVue's did, but get the DOM event instead of the value (none
@@ -137,7 +216,11 @@ const components = {
   BBtn: BButton,
   BButton,
   BCol,
+  BCollapse,
   BContainer,
+  BDropdownDivider,
+  BDropdownGroup,
+  BDropdownItem,
   // Unticked: BootstrapVue's default `false`; bootstrap-vue-next's `undefined` is
   // dropped from the JSON we save (QuickClient's Billing Property never unset).
   BFormCheckbox: withCheckEvents('BFormCheckbox', BvnFormCheckbox, {
@@ -153,8 +236,16 @@ const components = {
   BFormTextarea,
   BInput: BFormInput,
   BInputGroup,
+  BNavItem,
+  BNavItemDropdown,
+  BNavbar,
+  BNavbarBrand,
+  BNavbarNav,
+  BNavbarToggle,
   BRow,
   BSelect: BFormSelect,
+  BTab,
+  BTabs,
 };
 
 export default {

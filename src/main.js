@@ -14,6 +14,7 @@ import legacyModelDirective from './compat/legacyModelDirective';
 // Bootstrap 4's CSS until BootstrapVue 2 is gone (its markup needs it); the
 // package `bootstrap` is 5, for bootstrap-vue-next.
 import 'bootstrap4/dist/css/bootstrap.css';
+import './assets/bootstrap4-shim.css';
 import 'bootstrap-vue/dist/bootstrap-vue.css';
 import 'element-plus/dist/index.css';
 import './assets/main.css';

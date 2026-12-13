@@ -1,0 +1,23 @@
+/* Bootstrap 5 styles that bootstrap-vue-next's markup relies on, for Bootstrap 4's
+   CSS (see src/bootstrapVueNext.js). Delete this file with the switch to
+   Bootstrap 5. */
+
+/* Vertical tabs: space between the nav and the content. */
+.me-3 {
+  margin-right: 1rem !important;
+}
+
+/* Tab titles are <button class="nav-link"> (Bootstrap 4 expects <a>). The
+   .nav-tabs/.nav-pills rules (borders, active colours) are more specific. */
+button.nav-link {
+  background: none;
+  border: 0;
+  color: #007bff;
+  width: 100%;
+  text-align: inherit;
+}
+
+button.nav-link:hover,
+button.nav-link:focus {
+  color: #0056b3;
+}
