@@ -1,5 +1,3 @@
-// `vue` is @vue/compat here (see vue.config.js), in Vue 3 mode (src/compat).
-import './compat';
 import { createApp } from 'vue';
 import BootstrapVueNext from './bootstrapVueNext';
 import ElementPlus from 'element-plus';

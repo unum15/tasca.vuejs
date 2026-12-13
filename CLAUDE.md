@@ -25,23 +25,19 @@ E2E (`tests/e2e/run.sh`) needs the tasca.lumen docker-compose stack running (`do
 A change is considered verified when lint, unit, and full e2e all pass.
 
 - E2E builds in production mode by default. Add `-- --mode development` for a dev build (Vue warnings, `el.__vueParentComponent` on DOM nodes); it is much slower, and under heavy disk I/O its login/IndexedDB waits can time out, so rerun a lone timeout before treating it as a failure.
-- The unit tests print known, harmless noise: a `CONFIG_WHITESPACE` deprecation (specs with runtime templates) and unresolved `b-*` components (LoginForm spec, which doesn't install BootstrapVue).
+- The unit tests print known, harmless noise: unresolved `b-*` components (LoginForm spec, which doesn't install bootstrap-vue-next).
 
 ## Vue 3 migration state (read before touching components)
 
-The app is mid-migration from Vue 2 to Vue 3; `UPGRADE_PLAN.md` has the full plan and progress. Current setup:
+The app has moved from Vue 2 to Vue 3; `UPGRADE_PLAN.md` has the plan and what is left. Current setup:
 
-- **`vue` is aliased to `@vue/compat`** (in `vue.config.js` and `jest.config.js`). Our components and templates run in **Vue 3 mode** (`compatConfig: { MODE: 3 }`). Write Vue 3 code; lint rules forbid the old Vue 2 patterns (`slot`/`slot-scope`, `.native`, `$on`/`$off`, filters, `$listeners`, `$scopedSlots`).
-- **BootstrapVue 2 still runs in Vue 2 mode**: `vue.config.js` aliases `vue` for `node_modules/bootstrap-vue|portal-vue` to `build/bootstrap-vue-mode.js`. `src/compat/config.js` lists every remaining global Vue 2 exception and why each is there — all exist only for BootstrapVue. `src/compat` must be imported first (main.js, `tests/unit/setup.js`).
-- **bootstrap-vue-next replaces BootstrapVue one component type at a time** via `src/bootstrapVueNext.js`. Components registered there on the app shadow BootstrapVue's global ones, so templates keep using the same `<b-*>` tags. Migrated so far: layout, buttons, inputs, selects, checkboxes/radios, tabs, navbar, dropdowns, modals, form groups, alerts, cards, list groups, badges, pagination, input-group-append, tables, file inputs, popovers and the `v-b-tooltip`/`v-b-popover` directives; many through local wrappers there that keep BootstrapVue's props, events and defaults. No BootstrapVue components are left (`b-calendar` became a date input, `b-form-file` a native file input). BootstrapVue's CSS is still loaded and styles some bootstrap-vue-next markup (e.g. table sort icons).
-- When migrating a component type to bootstrap-vue-next, check every prop/event/ref our templates use against it, not just the tag:
+- Plain **Vue 3** (no `@vue/compat`). Lint rules forbid the old Vue 2 patterns (`slot`/`slot-scope`, `.native`, `$on`/`$off`, filters, `$listeners`, `$scopedSlots`).
+- **bootstrap-vue-next** provides every `<b-*>` component and the `v-b-tooltip`/`v-b-popover` directives, registered in `src/bootstrapVueNext.js` under BootstrapVue 2's tag names (our templates were written for BootstrapVue 2, which is gone). Many go through local wrappers there that keep BootstrapVue's props, events and defaults (e.g. `b-table`, `b-alert`, `b-popover`, `b-form-file` as a native file input). `b-calendar` became a date input.
+- bootstrap-vue-next differs from BootstrapVue in ways the wrappers don't cover:
   - Its form inputs emit only `update:modelValue`. Our `@input`/`@change`/`@blur` listeners fall through to the native element: they still run after `v-model` updates, but get the DOM event instead of the value.
-  - It exposes fewer methods on refs (e.g. no `select()` on inputs; use `$refs.x.$el`). Grep dynamic `$refs[...]` calls too.
-  - Compare the CSS classes it emits with BootstrapVue's for the prop values we use (e.g. bare boolean-style props).
-  - To confirm which library renders a tag, use a dev build: `el.__vueParentComponent.type`; BootstrapVue components carry `compatConfig.MODE === 2`.
-- CSS is **Bootstrap 4** (`bootstrap4` = npm alias of bootstrap@4.6.2) while BootstrapVue is present; the `bootstrap` package (5.x) is only bootstrap-vue-next's peer. bootstrap-vue-next components emitting Bootstrap 5-only classes need shims.
-- `src/compat/legacyModelDirective.js` replaces compat's `model` directive for BootstrapVue's render functions (compat's threw on `b-form-select` changes).
-- Element Plus (only `el-select`/`el-option`) and `@zanmato/vue3-treeselect` are also used. `.npmrc` sets `legacy-peer-deps` because BootstrapVue/portal-vue declare a Vue 2 peer.
+  - It exposes fewer methods on refs (e.g. no `select()` on inputs; use `$refs.x.$el`).
+- CSS is **Bootstrap 4** (`bootstrap4` = npm alias of bootstrap@4.6.2), plus bootstrap-vue-next's own CSS; the `bootstrap` package (5.x) is only bootstrap-vue-next's peer. `src/assets/bootstrap4-shim.css` styles the Bootstrap 5-only classes bootstrap-vue-next emits and keeps BootstrapVue's table sort icons.
+- Element Plus (only `el-select`/`el-option`) and `@zanmato/vue3-treeselect` are also used. `.npmrc` sets `legacy-peer-deps` because bootstrap4 declares jquery/popper.js peers we don't use.
 
 ## Architecture
 
@@ -92,4 +88,4 @@ The app is mid-migration from Vue 2 to Vue 3; `UPGRADE_PLAN.md` has the full pla
 
 ## Known issues (intentionally not fixed)
 
-- `PhreeBooksContacts.vue` / `PhreeBooksAddresses.vue`: the `b-table` slot `name` never renders (BootstrapVue 2 expects `cell(name)`); enabling it would link to the wrong records.
+- `PhreeBooksContacts.vue` / `PhreeBooksAddresses.vue`: the `b-table` slot `name` never renders (`b-table` expects `cell(name)`); enabling it would link to the wrong records.

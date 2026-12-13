@@ -12,7 +12,6 @@
     "test:unit": "vue-cli-service test:unit"
   },
   "dependencies": {
-    "@vue/compat": "^3.5.46",
     "@zanmato/vue3-treeselect": "^0.4.4",
     "axios": "^1.21.1",
     "bootstrap": "^5.3.9",

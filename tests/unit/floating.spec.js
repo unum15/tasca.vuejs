@@ -21,7 +21,6 @@ describe('tooltips and popovers', () => {
   let wrapper;
   beforeAll(async () => {
     wrapper = mount({
-      compatConfig: { MODE: 3 },
       template: `<div>
         <span id="unit" v-b-popover.hover="unit">x</span>
         <span id="notes" v-b-popover.hover.top="'Notes'">x</span>

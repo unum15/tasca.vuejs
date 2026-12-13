@@ -5,7 +5,6 @@ import BootstrapVueNext from '@/bootstrapVueNext';
 // The <b-alert> wrapper keeps BootstrapVue's API: `show` as a Boolean or a countdown
 // in seconds, dismiss-count-down each second, `dismissed` when it closes.
 const host = (show) => ({
-  compatConfig: { MODE: 3 },
   template: `<b-alert :show="show" dismissible @dismissed="dismissed++; show = 0"
     @dismiss-count-down="counts.push($event)">Sent</b-alert>`,
   data: () => ({ show, dismissed: 0, counts: [] }),

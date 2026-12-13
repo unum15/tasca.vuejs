@@ -12,7 +12,6 @@ const flush = async () => {
   }
 };
 const mountTable = (template, data, methods = {}) => mount({
-  compatConfig: { MODE: 3 },
   template,
   data,
   methods,
