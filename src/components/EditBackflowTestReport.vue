@@ -797,7 +797,6 @@ export default {
         checkPassed(item){
             item.backflow_type = this.backflow_assembly.backflow_type;
             item.passed = this.passed(item);
-            this.$root.$emit('bv::refresh::table', 'tests-table')
         },
         deleteTest(id) {
             if(confirm("Delete test?")){

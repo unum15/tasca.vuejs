@@ -2,7 +2,9 @@
 // Components registered here on the app take precedence over BootstrapVue's global
 // ones (compat's app registries inherit from the global Vue's), so a template's
 // `<b-col>` gets bootstrap-vue-next's once BCol is listed below.
-import { Fragment, h, nextTick, onBeforeUnmount, ref, watch } from 'vue';
+import {
+  Fragment, computed, getCurrentInstance, h, nextTick, onBeforeUnmount, ref, watch,
+} from 'vue';
 import {
   BAlert as BvnAlert,
   BBadge as BvnBadge,
@@ -39,6 +41,7 @@ import {
   BPopover as BvnPopover,
   BRow,
   BTab,
+  BTable as BvnTable,
   BTabs as BvnTabs,
   createBootstrap,
   vBModal,
@@ -392,6 +395,174 @@ const floatingDirective = (directive, defaultSide) => {
   };
 };
 
+// Tables, with BootstrapVue's API on bootstrap-vue-next's BTable:
+// - fields: formatter(value, key, item) (bootstrap-vue-next passes one object), or
+//   the name of a method of the component whose template has the <b-table>; path
+//   keys ("order.client.name", "order.properties[0].name") read nested values; a
+//   missing value is null for the formatter and '' in cell slots;
+// - sort-by (a key, v-model'able) + sort-desc; sort-compare(a, b, key, sortDesc,
+//   formatter), falling back to the default order when it returns null/false; a
+//   sorted column toggles between ascending and descending (never unsorted);
+// - :items as a function (an items provider, ctx.currentPage/perPage/filter);
+//   ref.refresh();
+// - a falsy filter means no filtering;
+// - row details: the row-details slot, toggleDetails/detailsShowing in the slot
+//   scopes, items' _showDetails;
+// - row-clicked(item, index, event), row-selected(selected items), filtered(items),
+//   selected-variant (default "active"), ref.selectRow(index).
+const isPath = (key) => /[.[]/.test(key);
+const nestedValue = (item, key) => key.replace(/\[(\w+)\]/g, '.$1').split('.')
+  .reduce((value, part) => (value === null || value === undefined ? undefined : value[part]), item);
+
+const defaultSortCompare = (a, b, key, formatter) => {
+  let x = nestedValue(a, key);
+  let y = nestedValue(b, key);
+  if (formatter) {
+    x = formatter(x, key, a);
+    y = formatter(y, key, b);
+  }
+  if (typeof x === 'number' && typeof y === 'number') return x < y ? -1 : (x > y ? 1 : 0);
+  return String(x ?? '').localeCompare(String(y ?? ''), undefined, { numeric: true });
+};
+
+const withDetailsScope = (slot) => (scope) => slot({
+  ...scope,
+  toggleDetails: scope.toggleExpansion,
+  detailsShowing: scope.expansionShowing,
+});
+
+const BTable = {
+  name: 'BTable',
+  inheritAttrs: false,
+  props: {
+    fields: { type: Array, default: undefined },
+    filter: { type: [String, Object], default: undefined },
+    items: { type: [Array, Function], default: () => [] },
+    selectedVariant: { type: String, default: 'active' },
+    sortBy: { type: String, default: undefined },
+    sortCompare: { type: Function, default: undefined },
+    sortDesc: { type: Boolean, default: false },
+  },
+  emits: ['filtered', 'row-clicked', 'row-selected', 'update:sortBy', 'update:sortDesc'],
+  setup(props, { attrs, emit, expose, slots }) {
+    const instance = getCurrentInstance();
+    // The component whose template renders the table (BootstrapVue used $parent,
+    // which inside a <b-tab> is the tab).
+    const owner = () => (instance.vnode.ctx || instance.parent).proxy;
+    const table = ref(null);
+
+    const formatterOf = (field) => (typeof field.formatter === 'string'
+      ? owner()[field.formatter]
+      : field.formatter);
+    const fieldsByKey = computed(() => new Map((props.fields || [])
+      .filter((field) => typeof field === 'object')
+      .map((field) => [field.key, field])));
+    const fields = computed(() => props.fields && props.fields.map((entry) => {
+      const field = typeof entry === 'string' ? { key: entry } : entry;
+      const adapted = { ...field };
+      const formatter = formatterOf(field);
+      adapted.formatter = ({ value, key, item }) => {
+        const formatted = formatter ? formatter(value ?? null, key, item) : value;
+        return formatted ?? '';
+      };
+      if (isPath(field.key) && !field.accessor) {
+        adapted.accessor = (item) => nestedValue(item, field.key);
+      }
+      return adapted;
+    }));
+
+    const sort = ref([]);
+    watch(() => [props.sortBy, props.sortDesc], ([key, desc]) => {
+      sort.value = key ? [{ key, order: desc ? 'desc' : 'asc' }] : [];
+    }, { immediate: true });
+    const onSort = (value) => {
+      sort.value = value;
+      const current = value.find((entry) => entry.order);
+      emit('update:sortBy', current ? current.key : undefined);
+      emit('update:sortDesc', !!current && current.order === 'desc');
+    };
+    const sortCompare = computed(() => props.sortCompare && ((a, b, key) => {
+      const field = fieldsByKey.value.get(key);
+      const formatter = field && field.sortByFormatted ? formatterOf(field) : undefined;
+      let result = props.sortCompare(a, b, key, false, formatter);
+      if (result === null || result === undefined || result === false) {
+        result = defaultSortCompare(a, b, key, formatter);
+      }
+      return Number(result) || 0;
+    }));
+
+    // bootstrap-vue-next tracks expanded and selected rows as items, or as their
+    // primary key values when the table has a primary-key.
+    const primaryKey = () => attrs.primaryKey || attrs['primary-key'];
+    const trackOf = (item) => (primaryKey() ? nestedValue(item, primaryKey()) : item);
+    const itemsOf = (tracked) => {
+      if (!primaryKey()) return tracked;
+      const all = Array.isArray(props.items) ? props.items : table.value.items;
+      return tracked.map((key) => all.find((item) => trackOf(item) === key)).filter(Boolean);
+    };
+
+    // Row details from items' _showDetails. Items may be plain objects (e.g. built
+    // by a computed), so a toggle also bumps `toggled` to recompute.
+    const toggled = ref(0);
+    const expandedItems = computed(() => {
+      toggled.value; // eslint-disable-line no-unused-expressions
+      return Array.isArray(props.items)
+        ? props.items.filter((item) => item && item._showDetails).map(trackOf)
+        : [];
+    });
+    const onExpanded = (value) => {
+      if (!Array.isArray(props.items)) return;
+      props.items.forEach((item) => {
+        const expanded = value.includes(trackOf(item));
+        if (!!item._showDetails !== expanded) item._showDetails = expanded;
+      });
+      toggled.value += 1;
+    };
+
+    const selected = ref([]);
+    const onSelected = (value) => {
+      selected.value = value;
+      emit('row-selected', itemsOf(value));
+    };
+
+    expose({
+      refresh: () => table.value.refresh(),
+      selectRow: (index) => {
+        const item = table.value.displayItems[index];
+        if (item !== undefined) table.value.selection.add(item);
+      },
+    });
+
+    return () => {
+      const adaptedSlots = {};
+      Object.entries(slots).forEach(([name, slot]) => {
+        if (name === 'row-details') adaptedSlots['row-expansion'] = withDetailsScope(slot);
+        else if (name.startsWith('cell(')) adaptedSlots[name] = withDetailsScope(slot);
+        else adaptedSlots[name] = slot;
+      });
+      const provider = typeof props.items === 'function' ? props.items : undefined;
+      return h(BvnTable, {
+        ...attrs,
+        ref: table,
+        fields: fields.value,
+        ...(provider ? { provider } : { items: props.items }),
+        filter: props.filter || undefined,
+        sortBy: sort.value,
+        'onUpdate:sortBy': onSort,
+        mustSort: true,
+        sortCompare: sortCompare.value,
+        expandedItems: expandedItems.value,
+        'onUpdate:expandedItems': onExpanded,
+        selectedItems: selected.value,
+        'onUpdate:selectedItems': onSelected,
+        selectionVariant: props.selectedVariant,
+        onFiltered: (items) => emit('filtered', items, items.length),
+        onRowClicked: ({ item, index, event }) => emit('row-clicked', item, index, event),
+      }, adaptedSlots);
+    };
+  },
+};
+
 // BFormInput and BFormTextarea emit only update:modelValue, so our @input/@change/
 // @blur/@focus listeners land on the native element: they run after v-model has
 // updated, as BootstrapVue's did, but get the DOM event instead of the value (none
@@ -442,6 +613,7 @@ const components = {
   BRow,
   BSelect: BFormSelect,
   BTab,
+  BTable,
   BTabs,
 };
 
