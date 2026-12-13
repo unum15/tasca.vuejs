@@ -171,6 +171,7 @@
           <b-tab v-if="(backflows == 'true') && client.id && (client.properties.length > 0)" title="Backflows" :active="backflow_id != null">
             <ViewClientBackflowsTab
               :client_id="client_id"
+              :backflow_id="backflow_id"
               :properties="client.properties"
               ></ViewClientBackflowsTab>
           </b-tab>

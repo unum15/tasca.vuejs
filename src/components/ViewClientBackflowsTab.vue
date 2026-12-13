@@ -34,6 +34,7 @@ export default {
   },
   props: {
     client_id: {required: true},
+    backflow_id: {default: null},
     properties: {required: true}
   },
   data() {
@@ -52,6 +53,7 @@ export default {
   },
   created() {
     this.my_properties = this.properties;
+    this.showBackflowProperty();
   },
   methods: {
     isActive (index) {
@@ -79,6 +81,18 @@ export default {
       else{
         this.included_backflow_assemblies = others;
       }
+    },
+    // Opened for one assembly (/client/:id/backflow/:backflow_id): show its property (#21).
+    showBackflowProperty(){
+      if(!this.backflow_id){
+        return;
+      }
+      this.$http.get('/backflow_assembly/' + this.backflow_id).then(response => {
+        const index = this.my_properties.findIndex(p => p.id == response.data.data.property_id);
+        if(index >= 0){
+          this.current_tab = index;
+        }
+      });
     },
     changeTab(newTab){
       this.tab = newTab
