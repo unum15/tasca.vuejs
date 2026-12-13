@@ -101,7 +101,12 @@
     <b-row>
       <b-col>
         <b-form-group label="Hold Date">
-          <b-form-input type="date" @change="save" v-model="my_task.hold_date">
+          <b-form-input
+            type="date"
+            @change="saveDate('hold_date', $event)"
+            @blur="saveDate('hold_date', $event)"
+            v-model="my_task.hold_date"
+          >
           </b-form-input>
         </b-form-group>
       </b-col>
@@ -147,7 +152,8 @@
         <b-form-group label="Completion Date">
           <b-form-input
             type="date"
-            @change="save"
+            @change="saveDate('completion_date', $event)"
+            @blur="saveDate('completion_date', $event)"
             v-model="my_task.completion_date"
           >
           </b-form-input>
@@ -157,7 +163,8 @@
         <b-form-group label="Invoiced Date">
           <b-form-input
             type="date"
-            @change="save"
+            @change="saveDate('invoiced_date', $event)"
+            @blur="saveDate('invoiced_date', $event)"
             v-model="my_task.invoiced_date"
           >
           </b-form-input>
@@ -167,7 +174,8 @@
         <b-form-group label="Billed Date">
           <b-form-input
             type="date"
-            @change="save"
+            @change="saveDate('billed_date', $event)"
+            @blur="saveDate('billed_date', $event)"
             v-model="my_task.billed_date"
           >
           </b-form-input>
@@ -177,7 +185,8 @@
         <b-form-group label="Close Date">
           <b-form-input
             type="date"
-            @change="save"
+            @change="saveDate('closed_date', $event)"
+            @blur="saveDate('closed_date', $event)"
             v-model="my_task.closed_date"
           >
           </b-form-input>
@@ -230,10 +239,16 @@ export default {
     return {
       my_task: {},
       task_contacts: [],
+      saved_dates: {}, // field -> date last saved from that field (see saveDate)
+      patching: Promise.resolve(), // the last PATCH sent or waiting (see store)
+      patch_waiting: false,
     };
   },
   created() {
     this.my_task = this.task;
+    for (const field of ["hold_date", "completion_date", "invoiced_date", "billed_date", "closed_date"]) {
+      this.saved_dates[field] = this.task[field];
+    }
     // Contacts come as objects from the API, but as ids once store() has run on this
     // task object (it sets my_task.contacts, and my_task is the parent's task).
     // A new task from "Add New Task" has no contacts yet.
@@ -254,6 +269,26 @@ export default {
       if (this.autosave) {
         this.store();
       }
+    },
+    // A date input fires change on every keystroke: typing a year gave 0002, 0020,
+    // 0202, 2026, and typing over a date gave '' while it was half-filled (badInput).
+    // Save only a cleared field or a complete, plausible date, and only if it differs
+    // from what was last saved. Also called on blur: clearing a date part by part
+    // fires no change once it is fully empty. (The listeners fall through to the
+    // native input, so this gets the DOM event.)
+    saveDate(field, event) {
+      if (event.target.validity.badInput) {
+        return;
+      }
+      const date = this.my_task[field] || "";
+      if (date !== "" && !/^(19|20)\d\d-\d\d-\d\d$/.test(date)) {
+        return;
+      }
+      if (date === (this.saved_dates[field] || "")) {
+        return;
+      }
+      this.saved_dates[field] = date;
+      this.save();
     },
     // Create or update the task now. Returns a promise.
     store() {
@@ -276,7 +311,18 @@ export default {
         creating.set(key, post);
         return post;
       }
-      return this.$http.patch("/task/" + this.my_task.id, this.my_task);
+      // One PATCH at a time, each sending the task as it is when it goes out, so a
+      // slower earlier save can't land after a later one and undo it. Saves asked for
+      // while one is waiting to go out are covered by it.
+      if (this.patch_waiting) {
+        return this.patching;
+      }
+      this.patch_waiting = true;
+      this.patching = this.patching.catch(() => {}).then(() => {
+        this.patch_waiting = false;
+        return this.$http.patch("/task/" + this.my_task.id, this.my_task);
+      });
+      return this.patching;
     },
     change_defaults() {
       this.my_task.labor_assignment_id = this.$store.state.settings[
