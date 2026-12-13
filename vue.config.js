@@ -1,24 +1,10 @@
-// Vue 3 through @vue/compat (the migration build), so that BootstrapVue 2 keeps
-// working: the app runs in Vue 3 mode, BootstrapVue in Vue 2 mode
-// (src/compat/config.js, build/bootstrap-vue-mode.js).
-const path = require('path');
-
+// Vue 3 through @vue/compat (the migration build), in Vue 3 mode (src/compat).
 module.exports = {
   configureWebpack: {
     resolve: {
       alias: {
         vue: '@vue/compat',
       },
-    },
-    module: {
-      rules: [
-        // BootstrapVue and portal-vue: their components run in Vue 2 mode.
-        {
-          test: /\.m?js$/,
-          include: /node_modules[\\/](bootstrap-vue|portal-vue)[\\/]/,
-          resolve: { alias: { vue$: path.resolve(__dirname, 'build/bootstrap-vue-mode.js') } },
-        },
-      ],
     },
   },
   chainWebpack: (config) => {

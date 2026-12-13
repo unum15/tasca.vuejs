@@ -1,7 +1,6 @@
-// bootstrap-vue-next, replacing BootstrapVue 2 one component type at a time.
-// Components registered here on the app take precedence over BootstrapVue's global
-// ones (compat's app registries inherit from the global Vue's), so a template's
-// `<b-col>` gets bootstrap-vue-next's once BCol is listed below.
+// bootstrap-vue-next's components and directives under BootstrapVue 2's tag names.
+// Our templates were written for BootstrapVue 2, so many go through the wrappers
+// below, which keep its props, events and defaults.
 import {
   Fragment, computed, getCurrentInstance, h, nextTick, onBeforeUnmount, ref, watch,
 } from 'vue';
