@@ -2,9 +2,28 @@
     <div>
         <b-container fluid>
             <b-row>
-                <b-col>
+                <!-- Columns to show (#120), saved per tab in this browser. -->
+                <b-col cols="auto">
+                    <b-form-group label="Columns">
+                        <div class="schedule-columns" ref="columnPicker">
+                            <b-button variant="outline-secondary" @click="columns_open = !columns_open">
+                                {{ hidden_columns.length ? `${shown_fields.length} of ${fields.length}` : 'All' }} &#9662;
+                            </b-button>
+                            <div v-if="columns_open" class="schedule-columns-menu">
+                                <!-- v-model, which both BootstrapVue's and bootstrap-vue-next's checkbox take -->
+                                <b-form-checkbox
+                                    v-for="field in fields"
+                                    :key="field.key"
+                                    v-model="shown_columns[field.key]"
+                                >{{ field.label }}</b-form-checkbox>
+                            </div>
+                        </div>
+                    </b-form-group>
+                </b-col>
+                <b-col cols="auto">
                     <b-form-group label="Crew">
                         <b-form-select
+                            class="schedule-select-fit"
                             @change="filtersUpdated"
                             :options="crews"
                             value-field="id"
@@ -30,6 +49,7 @@
                     </b-form-group>
                 </b-col>
                 <b-col
+                    cols="auto"
                     v-if="
                         ['Current', 'Pending', 'All', 'On Hold'].includes(tab)
                     "
@@ -47,6 +67,7 @@
                             />
                             <b-form-input
                                 type="date"
+                                class="schedule-input-fit"
                                 v-model="date"
                                 @input="getTasks()"
                             />
@@ -62,11 +83,12 @@
                         </b-input-group>
                     </b-form-group>
                 </b-col>
-                <b-col v-if="['Current', 'Pending'].includes(tab)">
+                <b-col cols="auto" v-if="['Current', 'Pending'].includes(tab)">
                     <b-form-group label="View Days" class="mb-0">
                         <b-input-group>
                             <b-form-input
                                 type="number"
+                                class="schedule-input-days"
                                 v-model="view_days"
                                 @input="getTasks()"
                             />
@@ -100,7 +122,7 @@
             foot-clone
             responsive
             :items="filtered_tasks"
-            :fields="fields"
+            :fields="shown_fields"
             :filter="filter"
             :tbody-tr-class="rowClass"
             primary-key="row"
@@ -110,7 +132,7 @@
         >
             <template v-slot:thead-top>
                 <tr>
-                    <th v-for="field in fields" :key="field.key">
+                    <th v-for="field in shown_fields" :key="field.key">
                         <b-form-input
                             type="text"
                             @input="filtersUpdated"
@@ -465,6 +487,16 @@ export default {
                     sortable: true,
                 },
                 {
+                    key: 'city',
+                    label: 'City',
+                    sortable: true,
+                },
+                {
+                    key: 'zip',
+                    label: 'Zip',
+                    sortable: true,
+                },
+                {
                     key: 'order_name',
                     tdClass: 'schedule-col-text', // see the style below
                     label: 'Work Order',
@@ -529,7 +561,37 @@ export default {
             sms_task: {},
             creating_appointment_task: null,
             check_all: false,
+            shown_columns: {},
+            columns_open: false,
         }
+    },
+    computed: {
+        hidden_columns() {
+            return this.fields.map(f => f.key).filter(k => this.shown_columns[k] === false)
+        },
+        shown_fields() {
+            return this.fields.filter(f => this.shown_columns[f.key] !== false)
+        },
+        columns_storage_key() {
+            return 'scheduler-hidden-columns-' + this.tab
+        },
+    },
+    watch: {
+        hidden_columns(hidden, before) {
+            localStorage.setItem(this.columns_storage_key, JSON.stringify(hidden))
+            // A filter on a column just hidden would hide rows with no visible reason.
+            const cleared = hidden.filter(k => !before.includes(k) && this.filters[k])
+            cleared.forEach(k => (this.filters[k] = ''))
+            if (cleared.length) {
+                this.filtersUpdated()
+            }
+        },
+    },
+    mounted() {
+        document.addEventListener('click', this.closeColumnPicker)
+    },
+    beforeUnmount() {
+        document.removeEventListener('click', this.closeColumnPicker)
     },
     created() {
         switch (this.tab) {
@@ -618,6 +680,15 @@ export default {
         filters.pop()
         filters.push('crew_id')
         this.filtersInit('schedule ' + this.tab, filters)
+        let hidden = []
+        try {
+            hidden = JSON.parse(localStorage.getItem(this.columns_storage_key) || '[]')
+        } catch (e) {
+            // Unreadable: show them all.
+        }
+        this.shown_columns = Object.fromEntries(
+            this.fields.map(f => [f.key, !(Array.isArray(hidden) && hidden.includes(f.key))])
+        )
         this.filters.crew_id = '.*'
         this.$http.get('/crews').then(response => {
             this.crews = response.data
@@ -629,6 +700,11 @@ export default {
     methods: {
         treeFilter,
         treeNormalizer,
+        closeColumnPicker(event) {
+            if (this.columns_open && this.$refs.columnPicker && !this.$refs.columnPicker.contains(event.target)) {
+                this.columns_open = false
+            }
+        },
         getTasks() {
             this.$http
                 .get(
@@ -903,6 +979,31 @@ export default {
         /* 8rem up to ~1920px wide, then growing with the screen */
         min-width: max(8rem, calc(10vw - 4rem));
     }
+}
+/* Header fields sized to their content (#120). */
+.custom-select.schedule-select-fit {
+    width: auto;
+}
+.input-group > .form-control.schedule-input-days {
+    flex: 0 0 auto;
+    width: calc(5ch + 2.5rem);
+}
+.schedule-columns {
+    position: relative;
+}
+.schedule-columns-menu {
+    position: absolute;
+    z-index: 1000;
+    top: 100%;
+    left: 0;
+    min-width: 12rem;
+    padding: 0.5rem 1rem;
+    text-align: left;
+    white-space: nowrap;
+    background: white;
+    border: 1px solid rgba(0, 0, 0, 0.15);
+    border-radius: 0.25rem;
+    box-shadow: 0 0.25rem 0.5rem rgba(0, 0, 0, 0.15);
 }
 .custom-select.schedule-select-status {
     width: calc(7rem + 5ch);
