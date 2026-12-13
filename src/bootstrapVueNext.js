@@ -563,11 +563,50 @@ const BTable = {
   },
 };
 
+// <b-form-file v-model multiple>: a native file input (bootstrap-vue-next's needs
+// its own CSS). v-model is a File, or an array of them with `multiple`; emptying it
+// clears the input. `state` gives Bootstrap's is-valid/is-invalid. BootstrapVue's
+// placeholder/drop-placeholder texts have no native equivalent.
+const BFormFile = {
+  name: 'BFormFile',
+  inheritAttrs: false,
+  props: {
+    modelValue: { type: [Object, Array], default: null },
+    multiple: { type: Boolean, default: false },
+    state: { type: Boolean, default: null },
+    // Accepted and ignored (see above).
+    placeholder: { type: String, default: undefined },
+    dropPlaceholder: { type: String, default: undefined },
+  },
+  emits: ['update:modelValue', 'change'],
+  setup(props, { attrs, emit }) {
+    const input = ref(null);
+    watch(() => props.modelValue, (value) => {
+      const empty = !value || (Array.isArray(value) && !value.length);
+      if (empty && input.value) input.value.value = '';
+    });
+    return () => h('input', {
+      ...attrs,
+      ref: input,
+      type: 'file',
+      multiple: props.multiple,
+      class: ['form-control-file', {
+        'is-valid': props.state === true,
+        'is-invalid': props.state === false,
+      }, attrs.class],
+      onChange: (event) => {
+        const files = Array.from(event.target.files || []);
+        emit('update:modelValue', props.multiple ? files : (files[0] || null));
+        emit('change', event);
+      },
+    });
+  },
+};
+
 // BFormInput and BFormTextarea emit only update:modelValue, so our @input/@change/
 // @blur/@focus listeners land on the native element: they run after v-model has
 // updated, as BootstrapVue's did, but get the DOM event instead of the value (none
-// of ours use it). <b-form-file> stays BootstrapVue's for now: bootstrap-vue-next's
-// needs its own CSS, which comes with b-table.
+// of ours use it).
 const components = {
   BAlert,
   BBadge,
@@ -587,6 +626,7 @@ const components = {
     uncheckedValue: { default: false },
   }),
   BFormCheckboxGroup: withCheckEvents('BFormCheckboxGroup', BvnFormCheckboxGroup),
+  BFormFile,
   BFormGroup,
   BFormInput,
   BFormInvalidFeedback,
