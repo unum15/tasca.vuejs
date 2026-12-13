@@ -201,6 +201,12 @@ import Treeselect from "@zanmato/vue3-treeselect";
 import "@zanmato/vue3-treeselect/dist/vue3-treeselect.min.css";
 import treeNormalizer from "../common/TreeNormalizer.js";
 import { mapState } from "vuex";
+import { toRaw } from "vue";
+
+// Task object -> its pending POST. The tabs in EditTasks remount when a task is added,
+// so a second EditTask can open the same new task before the first POST has returned.
+const creating = new WeakMap();
+
 export default {
   name: "EditTask",
   components: {
@@ -230,8 +236,13 @@ export default {
     this.my_task = this.task;
     // Contacts come as objects from the API, but as ids once store() has run on this
     // task object (it sets my_task.contacts, and my_task is the parent's task).
-    this.task_contacts = this.task.contacts.map((c) => (c && typeof c === "object" ? c.id : c));
-    this.save();
+    // A new task from "Add New Task" has no contacts yet.
+    this.task_contacts = (this.task.contacts || []).map((c) => (c && typeof c === "object" ? c.id : c));
+    // Create a new task right away, but don't re-save an existing one just because it
+    // was opened: that overwrote changes made elsewhere since the page loaded.
+    if (this.my_task.id === null && !creating.has(toRaw(this.my_task))) {
+      this.save();
+    }
   },
   methods: {
     treeNormalizer,
@@ -253,10 +264,17 @@ export default {
         return Promise.resolve();
       }
       this.my_task.contacts = this.task_contacts;
+      const key = toRaw(this.my_task);
+      if (creating.has(key)) {
+        // Save again once the task exists, so this change is not lost.
+        return creating.get(key).then(() => this.store());
+      }
       if (this.my_task.id === null) {
-        return this.$http.post("/task", this.my_task).then((response) => {
+        const post = this.$http.post("/task", this.my_task).then((response) => {
           this.my_task.id = response.data.data.id;
-        });
+        }).finally(() => creating.delete(key));
+        creating.set(key, post);
+        return post;
       }
       return this.$http.patch("/task/" + this.my_task.id, this.my_task);
     },
