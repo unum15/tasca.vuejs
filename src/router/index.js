@@ -119,6 +119,11 @@ var router = createRouter({
           component: EditClient
         },
         {
+          // Backflows tab, on this assembly's property (#21)
+          path: 'backflow/:backflow_id',
+          component: EditClient
+        },
+        {
           path: 'project/:project_id',
           component: EditClient
         },

@@ -2,12 +2,15 @@ export default {
     data () {
         return {
                 filters: {},
-                filters_name: null,            
+                filters_name: null,
+            filters_defaults: {},
         };
     },
     methods: {
-        filtersInit(name,filters){
+        // defaults: values a filter starts with when it has no saved value.
+        filtersInit(name,filters,defaults = {}){
             this.filters_name = name;
+            this.filters_defaults = defaults;
             filters.forEach(f => (this.filters[f] = ''));
             this.$store.dispatch('getFilters',{name:this.filters_name}).then((filters) => this.filtersLoad(filters));
         },
@@ -65,7 +68,14 @@ export default {
         },
         filtersLoad(filters){
             if(filters){
-                Object.entries(this.filters).forEach(([k]) => (this.filters[k] = filters[k] ? filters[k] : ''));
+                Object.entries(this.filters).forEach(([k]) => (this.filters[k] = filters[k] ? filters[k] : (this.filters_defaults[k] || '')));
+            }
+            else {
+                Object.entries(this.filters_defaults).forEach(([k, v]) => {
+                    if (k in this.filters) {
+                        this.filters[k] = v;
+                    }
+                });
             }
             this.filtersUpdated();
         },

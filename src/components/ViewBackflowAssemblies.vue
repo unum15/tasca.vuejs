@@ -33,6 +33,8 @@
                 :filter="filter"
                 :items="filtered_backflow_assemblies"
                 :fields="fields"
+                sort-by="id"
+                :sort-desc="true"
                 style="text-align:left;"
             >
                 <template v-slot:thead-top>
@@ -42,11 +44,17 @@
                         </th>  
                     </tr>
                 </template>
-                <template v-slot:cell(id)="data">
-                    <a :href="'/backflow_assembly/' + data.value"> {{ data.value }} </a>
+                <template v-slot:[client_slot]="data">
+                    <a v-if="data.item.property" :href="'/client/' + data.item.property.client_id + '/backflow/' + data.item.id" target="_blank">{{ data.value }}</a>
                 </template>
                 <template v-slot:cell(property)="data">
-                    <span v-b-popover.hover="data.item.property_unit ? data.item.property_unit.name : ''" :id="'property_' + data.item.id">{{ data.value }}</span>
+                    <span v-b-popover.hover="popover(propertyDetails(data.item))">{{ data.value }}</span>
+                </template>
+                <template v-slot:[model_slot]="data">
+                    <span v-b-popover.hover="popover(modelDetails(data.item))">{{ data.value }}</span>
+                </template>
+                <template v-slot:cell(serial_number)="data">
+                    <a :href="'/backflow_assembly/' + data.item.id" @click.prevent="editBackflow(data.item.id)">{{ data.value || 'None' }}</a>
                 </template>
                 <template v-slot:cell(contact)="data">
                     <span v-b-popover.hover="data.item.contact ? (data.item.contact.phone_numbers.length > 0 ? data.item.contact.phone_numbers[0].phone_number + ' ' : '') + (data.item.contact.emails.length > 0 ? data.item.contact.emails[0].email : '') : ''" :id="'property_' + data.item.id">{{ data.value }}</span>
@@ -80,6 +88,9 @@ export default {
             month_match: null,
             month_logic: null,
             submitted: true,
+            // Slot names with dots, which a static v-slot name can't hold
+            client_slot: 'cell(property.client.name)',
+            model_slot: 'cell(backflow_model.name)',
             fields: [
                     {
                         key: 'id',
@@ -206,7 +217,9 @@ export default {
         }
     },
     created() {
-        this.filtersInit('assets', this.fields.map(f => (f.key)));
+        // Its own name: 'assets' was shared with the Assets page, and each page's
+        // saved filters replaced the other's. Active starts at "yes" (#21).
+        this.filtersInit('backflow_assemblies', this.fields.map(f => (f.key)), { active: 'yes' });
         this.getBackflowAssemblies();
     },
     methods: {
@@ -238,6 +251,31 @@ export default {
         },
         tidy(name){
             return (name || '').replace(/\s+/g, ' ').trim()
+        },
+        // Popovers keep their line breaks (popover-lines style below); none when empty.
+        popover(lines){
+            const content = lines.filter(Boolean).join('\n');
+            return content ? { content, customClass: 'popover-lines' } : { content: '', disabled: true };
+        },
+        propertyDetails(item){
+            const p = item.property || {};
+            const street = [p.address1, p.address2].filter(Boolean).join(' ');
+            const town = [p.city, [p.state, p.zip].filter(Boolean).join(' ')].filter(Boolean).join(', ');
+            return [street, town, item.property_unit ? 'Unit: ' + item.property_unit.name : ''];
+        },
+        modelDetails(item){
+            const day = d => (d ? d.substr(0, 10) : '');
+            const r_or_r = item.r_or_r ? item.r_or_r.charAt(0).toUpperCase() + item.r_or_r.slice(1) : 'Removed/Replaced';
+            return [
+                'Created: ' + day(item.created_at),
+                'Updated: ' + day(item.updated_at),
+                item.r_or_r || item.r_or_r_date ? r_or_r + ': ' + day(item.r_or_r_date) : '',
+            ];
+        },
+        editBackflow(id){
+            // A pop-up, like the client page's serial links (#21), sized to the edit
+            // form: 1200px fits its fixed-width container (#19).
+            window.open('/backflow_assembly/' + id, '_blank', 'popup=yes,width=1200,height=620');
         }
     },
     computed: {
@@ -252,4 +290,9 @@ export default {
     }
 }
 </script>
+<style>
+.popover-lines .popover-body {
+    white-space: pre-line;
+}
+</style>
 
