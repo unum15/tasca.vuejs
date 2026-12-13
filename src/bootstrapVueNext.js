@@ -36,11 +36,14 @@ import {
   BNavbarNav,
   BNavbarToggle,
   BPagination,
+  BPopover as BvnPopover,
   BRow,
   BTab,
   BTabs as BvnTabs,
   createBootstrap,
   vBModal,
+  vBPopover,
+  vBTooltip,
 } from 'bootstrap-vue-next';
 
 // bootstrap-vue-next's BFormRow is a plain .row: Bootstrap 5 dropped .form-row,
@@ -337,6 +340,58 @@ const BInputGroupAppend = {
   },
 };
 
+// <b-popover target="id" triggers="hover" content="...">: BootstrapVue's triggers
+// string (default click), `content` and default placement (right); rendered on
+// first show, in <body>, as BootstrapVue's were (a table's overflow can't clip it).
+const BPopover = {
+  name: 'BPopover',
+  inheritAttrs: false,
+  props: {
+    content: { type: String, default: undefined },
+    placement: { type: String, default: 'right' },
+    triggers: { type: [String, Array], default: 'click' },
+  },
+  setup(props, { attrs, slots }) {
+    return () => {
+      const triggers = [].concat(props.triggers).join(' ').split(/\s+/);
+      return h(BvnPopover, {
+        ...attrs,
+        body: props.content,
+        placement: props.placement,
+        click: triggers.includes('click'),
+        hover: triggers.includes('hover'),
+        focus: triggers.includes('focus'),
+        teleportTo: 'body',
+        lazy: true,
+      }, slots);
+    };
+  },
+};
+
+// v-b-tooltip / v-b-popover, adapted to BootstrapVue's behaviour:
+// - shown in <body> (bootstrap-vue-next's `.body`), not in a <span> inserted after
+//   the element, which tables' overflow clips and which breaks input groups;
+// - rendered on first show (`.lazy`), not up front for every row of a table;
+// - a null value means no tooltip (bootstrap-vue-next throws on null);
+// - `.bottomleft` placement (only used without a value: the text is the title);
+// - popovers default to the right (`defaultSide`), as BootstrapVue's did.
+const floatingDirective = (directive, defaultSide) => {
+  const adapt = (binding) => {
+    const { bottomleft, ...modifiers } = binding.modifiers;
+    let value = binding.value === null ? undefined : binding.value;
+    if (bottomleft && value === undefined) value = { placement: 'bottom-start' };
+    const placed = bottomleft || ['top', 'bottom', 'left', 'right'].some((side) => modifiers[side])
+      || (typeof value === 'object' && value.placement);
+    if (defaultSide && !placed) modifiers[defaultSide] = true;
+    return { ...binding, value, modifiers: { ...modifiers, body: true, lazy: true } };
+  };
+  return {
+    mounted: (el, binding, vnode) => directive.mounted(el, adapt(binding), vnode),
+    updated: (el, binding, vnode) => directive.updated(el, adapt(binding), vnode),
+    beforeUnmount: (el, binding) => directive.beforeUnmount(el, adapt(binding)),
+  };
+};
+
 // BFormInput and BFormTextarea emit only update:modelValue, so our @input/@change/
 // @blur/@focus listeners land on the native element: they run after v-model has
 // updated, as BootstrapVue's did, but get the DOM event instead of the value (none
@@ -383,6 +438,7 @@ const components = {
   BNavbarNav,
   BNavbarToggle,
   BPagination,
+  BPopover,
   BRow,
   BSelect: BFormSelect,
   BTab,
@@ -395,5 +451,7 @@ export default {
     Object.entries(components).forEach(([name, component]) => app.component(name, component));
     // v-b-modal: BootstrapVue's opens only its own modals.
     app.directive('b-modal', vBModal);
+    app.directive('b-popover', floatingDirective(vBPopover, 'right'));
+    app.directive('b-tooltip', floatingDirective(vBTooltip));
   },
 };
