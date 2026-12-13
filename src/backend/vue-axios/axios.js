@@ -14,6 +14,11 @@ daxios.interceptors.response.use(
     return response;
   },
   (error) => {
+    // No response: the request was aborted (e.g. by leaving the page) or never
+    // reached the server. Reading error.response.status threw here.
+    if (!error.response) {
+      return Promise.reject(error);
+    }
     switch (error.response.status) {
       case 401 :
         if(error.response.data.error){
