@@ -26,7 +26,7 @@ export const isChecked = (label, on) =>
 
 // A checkbox/radio option (by its label text) inside a group is checked.
 export const optionChecked = (label, text) =>
-  cy.group(label).contains('.custom-control', exact(text)).find('input').should('be.checked');
+  cy.group(label).contains('.form-check', exact(text)).find('input').should('be.checked');
 
 // A tab/pill link on the page (inside <main>, so not the top navbar's "Projects").
 // One cy.contains() query, so Cypress retries it while tabs are still loading.

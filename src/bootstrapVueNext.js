@@ -2,12 +2,16 @@
 // Components registered here on the app take precedence over BootstrapVue's global
 // ones (compat's app registries inherit from the global Vue's), so a template's
 // `<b-col>` gets bootstrap-vue-next's once BCol is listed below.
-import { h, watch } from 'vue';
+import { h, nextTick, watch } from 'vue';
 import {
   BButton,
   BCol,
   BContainer,
+  BFormCheckbox as BvnFormCheckbox,
+  BFormCheckboxGroup as BvnFormCheckboxGroup,
   BFormInput,
+  BFormRadio as BvnFormRadio,
+  BFormRadioGroup as BvnFormRadioGroup,
   BFormSelect as BvnFormSelect,
   BFormSelectOption,
   BFormTextarea,
@@ -78,6 +82,52 @@ const BFormSelect = {
   },
 };
 
+// BootstrapVue's checkboxes and radios (and their groups) emitted `input` from a
+// watcher whenever the value changed (also in code; not for loosely equal values),
+// and `change` with the new value a tick after a user click. bootstrap-vue-next
+// emits only update:modelValue, and a native `input` fires before v-model (which
+// listens to `change`) has updated. EditBackflowTestReport passes the group's
+// `change` value to saveRepair/saveCleaning. Keep BootstrapVue's events.
+// (Bootstrap 4 styles bootstrap-vue-next's .form-check markup as native
+// checkboxes, not BootstrapVue's .custom-control ones, until Bootstrap 5.)
+const looseEqual = (a, b) => a === b
+  || (typeof a === 'object' && typeof b === 'object' && JSON.stringify(a) === JSON.stringify(b));
+
+// `props`: BootstrapVue defaults that bootstrap-vue-next doesn't share.
+const withCheckEvents = (name, component, props = {}) => ({
+  name,
+  props: { modelValue: { default: undefined }, ...props },
+  emits: ['update:modelValue', 'input', 'change'],
+  inheritAttrs: false, // passed on below, after normalizing `options`
+  setup(ownProps, { attrs, emit, slots }) {
+    watch(() => ownProps.modelValue, (value, oldValue) => {
+      if (!looseEqual(value, oldValue)) {
+        emit('input', value);
+      }
+    });
+    // Native change (on the input, or bubbled up to a group) comes after v-model;
+    // the tick lets the new value come back down as modelValue.
+    const onChange = () => nextTick(() => emit('change', ownProps.modelValue));
+    // Groups: `options` as BootstrapVue took them (see selectOptions).
+    const options = () => ('options' in attrs ? {
+      options: selectOptions(
+        attrs.options,
+        attrs.valueField ?? attrs['value-field'] ?? 'value',
+        attrs.textField ?? attrs['text-field'] ?? 'text',
+      ),
+    } : {});
+    const defaults = () => Object.fromEntries(Object.keys(props).map((key) => [key, ownProps[key]]));
+    return () => h(component, {
+      ...attrs,
+      ...defaults(),
+      ...options(),
+      modelValue: ownProps.modelValue,
+      'onUpdate:modelValue': (value) => emit('update:modelValue', value),
+      onChange,
+    }, slots);
+  },
+});
+
 // BFormInput and BFormTextarea emit only update:modelValue, so our @input/@change/
 // @blur/@focus listeners land on the native element: they run after v-model has
 // updated, as BootstrapVue's did, but get the DOM event instead of the value (none
@@ -88,7 +138,15 @@ const components = {
   BButton,
   BCol,
   BContainer,
+  // Unticked: BootstrapVue's default `false`; bootstrap-vue-next's `undefined` is
+  // dropped from the JSON we save (QuickClient's Billing Property never unset).
+  BFormCheckbox: withCheckEvents('BFormCheckbox', BvnFormCheckbox, {
+    uncheckedValue: { default: false },
+  }),
+  BFormCheckboxGroup: withCheckEvents('BFormCheckboxGroup', BvnFormCheckboxGroup),
   BFormInput,
+  BFormRadio: withCheckEvents('BFormRadio', BvnFormRadio),
+  BFormRadioGroup: withCheckEvents('BFormRadioGroup', BvnFormRadioGroup),
   BFormRow,
   BFormSelect,
   BFormSelectOption,
