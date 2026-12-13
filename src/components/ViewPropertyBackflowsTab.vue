@@ -6,12 +6,19 @@
                     small
                     striped
                     hover
-                    :items="backflow_assemblies"
+                    :items="filtered_backflow_assemblies"
                     :fields="fields"
                     selectable
                     style="text-align:left;"
                     @row-clicked="rowClicked"
                 >
+                    <template v-slot:thead-top>
+                        <tr>
+                            <th v-for="field in fields" :key="field.key">
+                                <b-form-input type="text" size="sm" v-model="filters[field.key]" v-if="filters[field.key] !== undefined"></b-form-input>
+                            </th>
+                        </tr>
+                    </template>
                     <template v-slot:cell(placement)="data">
                         <span
                             v-b-popover.hover.top="
@@ -249,8 +256,22 @@
 <script>
 import ViewBackflowsReportsTab from './ViewBackflowsReportsTab'
 import EditBackflowAssemblyForm from './EditBackflowAssemblyForm'
+import filtersMixin from '../mixins/Filters.js'
+
+// A function, not a method name: the table is inside a b-tab, and BootstrapVue
+// looks up string formatters on the table's parent.
+function formatRemovedReplaced(value, key, item) {
+    let date = item.r_or_r_date || ''
+    if (!value) {
+        return date
+    }
+    let label = value.charAt(0).toUpperCase() + value.slice(1)
+    return date ? label + ' ' + date : label
+}
+
 export default {
     name: 'ViewPropertyBackflowsTab',
+    mixins: [filtersMixin],
     components: {
         ViewBackflowsReportsTab,
         EditBackflowAssemblyForm,
@@ -315,6 +336,13 @@ export default {
                     sortable: true,
                 },
                 {
+                    key: 'r_or_r',
+                    label: 'Removed/Replaced',
+                    sortable: true,
+                    sortByFormatted: true,
+                    formatter: formatRemovedReplaced,
+                },
+                {
                     key: 'month',
                     label: 'Month',
                     sortable: true,
@@ -364,7 +392,20 @@ export default {
             ],
         }
     },
+    computed: {
+        filtered_backflow_assemblies() {
+            return this.filterColumns(this.backflow_assemblies)
+        },
+    },
     created() {
+        // Not filtersInit: these filters are per property, so they are not
+        // saved, and Active starts at "yes" each time (#9).
+        this.fields.forEach(f => {
+            if (f.key !== 'include') {
+                this.filters[f.key] = ''
+            }
+        })
+        this.filters.active = 'yes'
         this.$http.get('/backflow_water_systems').then(response => {
             this.systems = response.data.data;
         });
@@ -448,6 +489,7 @@ export default {
         editBackflow(id) {
             window.open(`/backflow_assembly/${id}`, '_blank', 'popup=yes')
         },
+        filtersSave() {},
         tabChanged(newTab){
            this.$emit('change-tab', newTab)
         }

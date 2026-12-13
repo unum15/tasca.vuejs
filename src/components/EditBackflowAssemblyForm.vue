@@ -163,13 +163,26 @@
                             </el-select>
                         </b-form-group>
                     </b-col>
-                    <b-col>
+                    <b-col cols="auto">
                         <img src="@/assets/add.png" v-b-tooltip.hover title="Add Size" @click.stop="showSizeModal" alt="x"
                             style="width:20px;float:left;" />
                     </b-col>
                     <b-col>
                         <b-form-group label="Serial Number">
                             <b-form-input v-model="backflow_assembly.serial_number" @focus="serial_before = backflow_assembly.serial_number" @change="serialChanged" type="text">
+                            </b-form-input>
+                        </b-form-group>
+                    </b-col>
+                    <b-col>
+                        <!-- Removed or replaced, and when (#9) -->
+                        <b-form-radio-group v-model="backflow_assembly.r_or_r" @change="save" :options="r_or_r_options">
+                        </b-form-radio-group>
+                        <b-form-group>
+                            <template #label>
+                                {{ backflow_assembly.r_or_r === 'replaced' ? 'Replaced' : 'Removed' }} Date
+                                <a v-if="backflow_assembly.r_or_r || backflow_assembly.r_or_r_date" href="" @click.prevent="clearRemovedReplaced" style="font-size:smaller;margin-left:5px;">Clear</a>
+                            </template>
+                            <b-form-input v-model="backflow_assembly.r_or_r_date" @change="save" type="date">
                             </b-form-input>
                         </b-form-group>
                     </b-col>
@@ -392,8 +405,20 @@ export default {
                 'notes': {
                     name: 'Notes',
                     clear: true
+                },
+                'r_or_r': {
+                    name: 'Removed/Replaced',
+                    clear: true
+                },
+                'r_or_r_date': {
+                    name: 'Removed/Replaced Date',
+                    clear: true
                 }
-            }
+            },
+            r_or_r_options: [
+                { value: 'removed', text: 'Removed' },
+                { value: 'replaced', text: 'Replaced' },
+            ]
         };
     },
     created() {
@@ -575,7 +600,7 @@ export default {
         },
         newAssembly() {
             this.creating = null;
-            this.backflow_assembly = { id: null, property_id: null, use: null, placement: null, gps: null, backflow_type_id: null, backflow_manufacturer_id: null, backflow_model_id: null, backflow_size_id: null, serial_number: null, notes: null, active: true, need_access: false };
+            this.backflow_assembly = { id: null, property_id: null, use: null, placement: null, gps: null, backflow_type_id: null, backflow_manufacturer_id: null, backflow_model_id: null, backflow_size_id: null, serial_number: null, notes: null, active: true, need_access: false, r_or_r: null, r_or_r_date: null };
             this.client_id = null;
             this.properties = [];
             this.units = [];
@@ -671,6 +696,11 @@ export default {
                     this.$refs['review-serial-number'].show();
                 }
             });
+        },
+        clearRemovedReplaced() {
+            this.backflow_assembly.r_or_r = null;
+            this.backflow_assembly.r_or_r_date = null;
+            this.save();
         },
         undoSerial() {
             this.backflow_assembly.serial_number = this.serial_before;

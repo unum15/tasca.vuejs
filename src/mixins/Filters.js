@@ -39,7 +39,9 @@ export default {
                             return true;
                         }
                         if (formatter) {
-                            value = this[formatter](value,key,item);
+                            value = typeof formatter === 'function'
+                                ? formatter(value,key,item)
+                                : this[formatter](value,key,item);
                         }
                         if(!value){
                             value = "";
