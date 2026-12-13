@@ -209,6 +209,8 @@ export default {
   },
   props: {
     allow_delete: { default: true },
+    // false: don't save on open or on each change; the parent calls store() (e.g. on OK)
+    autosave: { default: true },
     crews: { required: true },
     labor_assignments: { required: true },
     labor_types: { required: true },
@@ -226,7 +228,9 @@ export default {
   },
   created() {
     this.my_task = this.task;
-    this.task_contacts = this.task.contacts.map((c) => c.id);
+    // Contacts come as objects from the API, but as ids once store() has run on this
+    // task object (it sets my_task.contacts, and my_task is the parent's task).
+    this.task_contacts = this.task.contacts.map((c) => (c && typeof c === "object" ? c.id : c));
     this.save();
   },
   methods: {
@@ -236,20 +240,25 @@ export default {
       this.$emit("remove-task", this.my_task);
     },
     save() {
+      if (this.autosave) {
+        this.store();
+      }
+    },
+    // Create or update the task now. Returns a promise.
+    store() {
       if (this.my_task.billable === null) {
-        return;
+        return Promise.resolve();
       }
       if (this.my_task.name === null) {
-        return;
+        return Promise.resolve();
       }
       this.my_task.contacts = this.task_contacts;
       if (this.my_task.id === null) {
-        this.$http.post("/task", this.my_task).then((response) => {
+        return this.$http.post("/task", this.my_task).then((response) => {
           this.my_task.id = response.data.data.id;
         });
-      } else {
-        this.$http.patch("/task/" + this.my_task.id, this.my_task);
       }
+      return this.$http.patch("/task/" + this.my_task.id, this.my_task);
     },
     change_defaults() {
       this.my_task.labor_assignment_id = this.$store.state.settings[

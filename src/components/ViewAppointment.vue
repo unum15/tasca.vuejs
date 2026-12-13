@@ -165,8 +165,10 @@
                 </b-col>
             </b-row>
         </b-container>
-        <b-modal size="xl" scrollable ref="modalEditTask" title="Copy Task" @ok="modalEditTask" ok-only>
+        <b-modal size="xl" scrollable ref="modalEditTask" :title="copying ? 'Copy Task' : 'Edit Task'" @ok="modalEditTask" ok-only>
             <EditTask
+                ref="taskForm"
+                :autosave="!copying"
                 :allow_delete="false"
                 :crews="crews"
                 :labor_assignments="labor_assignments"
@@ -219,6 +221,7 @@ export default {
             completed: false,
             tasks: [],
             edit_task: {},
+            copying: false,
             crews: [],
                 labor_assignments: [],
                 task_statuses: [],
@@ -292,6 +295,7 @@ export default {
         },
         copy(){
             this.clearTaskMenu();
+            this.copying = true;
             this.edit_task.id = null;
             this.edit_task.group = null;
             this.edit_task.completion_date = null;
@@ -302,11 +306,22 @@ export default {
         },
         edit(){
             this.clearTaskMenu();
+            this.copying = false;
             this.$refs['modalEditTask'].show();
         },
-        modalEditTask(){
-            this.getTasks();
-            this.edit_task = {};
+        modalEditTask(event){
+            if(!this.copying){
+                this.getTasks();
+                this.edit_task = {};
+                return;
+            }
+            // A copy is only created on OK; keep the dialog open until it is saved.
+            event.preventDefault();
+            this.$refs['taskForm'].store().then(() => {
+                this.$refs['modalEditTask'].hide();
+                this.getTasks();
+                this.edit_task = {};
+            }).catch(() => {}); // the error was already shown (backend/vue-axios)
         },
         clearTaskMenu(){
             if(this.edit_task && this.edit_task.id && this.$refs['context-'+this.edit_task.id]){
