@@ -226,7 +226,7 @@
             </template>
             <template v-slot:cell(appointment_status)="data">
                 <b-form-select
-                    style="width: 7rem"
+                    class="schedule-select-status"
 
                     :options="appointment_statuses"
                     @input="save(data.item)"
@@ -248,7 +248,7 @@
             <template v-slot:cell(task_status)="data">
                 <b-form-select
                     :options="my_statuses(data.item)"
-                    style="width: 7rem"
+                    class="schedule-select-status"
                     @input="save(data.item)"
                     value-field="id"
                     text-field="name" 
@@ -441,6 +441,7 @@ export default {
                 },
                 {
                     key: 'start_date',
+                    tdClass: 'text-nowrap',
                     label: 'Start Date',
                     sortable: true,
                     formatter: 'startDateFormatter',
@@ -453,16 +454,19 @@ export default {
                 },
                 {
                     key: 'client',
+                    tdClass: 'schedule-col-text', // see the style below
                     label: 'Client',
                     sortable: true,
                 },
                 {
                     key: 'property',
+                    tdClass: 'schedule-col-text', // see the style below
                     label: 'Property',
                     sortable: true,
                 },
                 {
                     key: 'order_name',
+                    tdClass: 'schedule-col-text', // see the style below
                     label: 'Work Order',
                     sortable: true,
                     filter: null,
@@ -540,6 +544,7 @@ export default {
                     },
                     {
                         key: 'start_date',
+                        tdClass: 'text-nowrap',
                         label: 'Start Date',
                         sortable: true,
                     },
@@ -550,22 +555,26 @@ export default {
                     },
                     {
                         key: 'hold_date',
+                        tdClass: 'text-nowrap',
                         label: 'Hold Date',
                         sortable: true,
                     },
                     {
                         key: 'order_name',
+                        tdClass: 'schedule-col-text', // see the style below
                         label: 'Work Order Name',
                         sortable: true,
                         filter: null,
                     },
                     {
                         key: 'client',
+                        tdClass: 'schedule-col-text', // see the style below
                         label: 'Client',
                         sortable: true,
                     },
                     {
                         key: 'property',
+                        tdClass: 'schedule-col-text', // see the style below
                         label: 'Property',
                         sortable: true,
                     },
@@ -863,7 +872,14 @@ export default {
                     return '3em'
                 case 'start_date':
                     return '6em'
+                case 'service_window':
+                    return 'calc(5ch + 0.6rem)' // 5 characters plus the cell padding
+                case 'name':
+                    return '100%' // the task column takes the space left over
                 // These columns shrink to their input (sized in the style below).
+                case 'task_status':
+                case 'appointment_status':
+                case 'day':
                 case 'date':
                 case 'sort_order':
                 case 'crew_hours':
@@ -880,6 +896,17 @@ export default {
 /* Scheduler inputs sized to their content, not stretched with the table (#120):
    date and time at the browser's natural width for them; Order fits 4 digits,
    Crew Hours fits 123.45. */
+/* The Task column takes the space left over (#120); on wide screens the other text
+   columns keep a sensible minimum instead of shrinking to their longest word. */
+@media (min-width: 1600px) {
+    td.schedule-col-text {
+        /* 8rem up to ~1920px wide, then growing with the screen */
+        min-width: max(8rem, calc(10vw - 4rem));
+    }
+}
+.custom-select.schedule-select-status {
+    width: calc(7rem + 5ch);
+}
 .form-control.schedule-input-fit {
     width: auto;
 }
