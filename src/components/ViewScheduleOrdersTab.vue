@@ -63,8 +63,8 @@
                 :labor_activities="labor_activities">
             </ViewAppointment>
         </b-modal>
-        <b-modal content-class="modal-date" ref="modalDate" title="Mark All Dates" @ok="markDates()">
-            <b-calendar v-model='date_mark'></b-calendar>
+        <b-modal content-class="modal-date" ref="modalDate" title="Mark All Dates" :ok-disabled="!date_mark" @ok="markDates()">
+            <b-form-input type="date" v-model="date_mark" />
         </b-modal>
     </div>
 </template>
