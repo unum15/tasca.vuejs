@@ -2,24 +2,32 @@
 // Components registered here on the app take precedence over BootstrapVue's global
 // ones (compat's app registries inherit from the global Vue's), so a template's
 // `<b-col>` gets bootstrap-vue-next's once BCol is listed below.
-import { Fragment, h, nextTick, ref, watch } from 'vue';
+import { Fragment, h, nextTick, onBeforeUnmount, ref, watch } from 'vue';
 import {
+  BAlert as BvnAlert,
+  BBadge as BvnBadge,
   BButton,
+  BCard,
   BCol,
   BCollapse,
   BContainer,
   BDropdownDivider,
   BDropdownGroup,
   BDropdownItem,
+  BForm,
   BFormCheckbox as BvnFormCheckbox,
   BFormCheckboxGroup as BvnFormCheckboxGroup,
+  BFormGroup as BvnFormGroup,
   BFormInput,
+  BFormInvalidFeedback,
   BFormRadio as BvnFormRadio,
   BFormRadioGroup as BvnFormRadioGroup,
   BFormSelect as BvnFormSelect,
   BFormSelectOption,
   BFormTextarea,
   BInputGroup,
+  BListGroup,
+  BListGroupItem,
   BModal as BvnModal,
   BNavItem,
   BNavItemDropdown as BvnNavItemDropdown,
@@ -27,6 +35,7 @@ import {
   BNavbarBrand,
   BNavbarNav,
   BNavbarToggle,
+  BPagination,
   BRow,
   BTab,
   BTabs as BvnTabs,
@@ -236,27 +245,125 @@ const BModal = {
   },
 };
 
+// Form groups. bootstrap-vue-next labels a group holding a single input of its own
+// with <label for> instead of <legend>; an empty labelFor keeps BootstrapVue's
+// fieldset > legend (the e2e helpers find fields by their legend). `form-group`
+// gives back Bootstrap 4's spacing (its root class is b-form-group). Horizontal
+// groups (label-cols) get Bootstrap 4's form-row gutters in bootstrap4-shim.css.
+const BFormGroup = {
+  name: 'BFormGroup',
+  inheritAttrs: false,
+  setup(props, { attrs, slots }) {
+    return () => h(BvnFormGroup, { labelFor: '', ...attrs, class: ['form-group', attrs.class] }, slots);
+  },
+};
+
+// Alerts with BootstrapVue's API: `show` is a Boolean, or a number of seconds to
+// count down (emitting dismiss-count-down each second); `dismissed` is emitted when
+// the alert closes, by its close button or at the end of the countdown.
+// bootstrap-vue-next's alert takes v-model (true, or milliseconds) and emits close.
+const BAlert = {
+  name: 'BAlert',
+  props: { show: { type: [Boolean, Number, String], default: false } },
+  emits: ['dismissed', 'dismiss-count-down'],
+  inheritAttrs: false,
+  setup(props, { attrs, emit, slots }) {
+    const visible = ref(false);
+    let timer = null;
+    let count = null;
+    const countDown = (seconds) => {
+      if (seconds !== count) {
+        count = seconds;
+        emit('dismiss-count-down', seconds);
+      }
+    };
+    const stopTimer = () => {
+      clearInterval(timer);
+      timer = null;
+    };
+    const dismiss = () => {
+      stopTimer();
+      if (visible.value) {
+        visible.value = false;
+        emit('dismissed');
+      }
+    };
+    watch(() => props.show, (show) => {
+      stopTimer();
+      if (typeof show === 'boolean') {
+        visible.value = show;
+        return;
+      }
+      let seconds = parseInt(show, 10) || 0;
+      visible.value = seconds > 0;
+      countDown(seconds);
+      if (seconds > 0) {
+        timer = setInterval(() => {
+          seconds -= 1;
+          countDown(seconds);
+          if (seconds <= 0) dismiss();
+        }, 1000);
+      }
+    }, { immediate: true });
+    onBeforeUnmount(stopTimer);
+    // lazy/unmountLazy: like BootstrapVue, nothing is rendered while hidden.
+    return () => h(BvnAlert, {
+      ...attrs,
+      lazy: true,
+      unmountLazy: true,
+      modelValue: visible.value,
+      'onUpdate:modelValue': (value) => {
+        if (!value) dismiss();
+      },
+    }, slots);
+  },
+};
+
+// bootstrap-vue-next colours badges with Bootstrap 5's text-bg-*; add Bootstrap 4's.
+const BBadge = {
+  name: 'BBadge',
+  props: { variant: { type: String, default: 'secondary' } },
+  setup(props, { slots }) {
+    return () => h(BvnBadge, { variant: props.variant, class: `badge-${props.variant}` }, slots);
+  },
+};
+
+// Bootstrap 5 dropped .input-group-append (buttons go straight in the input group),
+// so bootstrap-vue-next has no such component; Bootstrap 4 still needs the wrapper.
+const BInputGroupAppend = {
+  name: 'BInputGroupAppend',
+  setup(props, { slots }) {
+    return () => h('div', { class: 'input-group-append' }, slots.default && slots.default());
+  },
+};
+
 // BFormInput and BFormTextarea emit only update:modelValue, so our @input/@change/
 // @blur/@focus listeners land on the native element: they run after v-model has
 // updated, as BootstrapVue's did, but get the DOM event instead of the value (none
-// of ours use it). <b-input-group-append> stays BootstrapVue's: bootstrap-vue-next
-// has none (Bootstrap 5 puts the button straight in the group).
+// of ours use it). <b-form-file> stays BootstrapVue's for now: bootstrap-vue-next's
+// needs its own CSS, which comes with b-table.
 const components = {
+  BAlert,
+  BBadge,
   BBtn: BButton,
   BButton,
+  BCard,
   BCol,
   BCollapse,
   BContainer,
   BDropdownDivider,
   BDropdownGroup,
   BDropdownItem,
+  BForm,
   // Unticked: BootstrapVue's default `false`; bootstrap-vue-next's `undefined` is
   // dropped from the JSON we save (QuickClient's Billing Property never unset).
   BFormCheckbox: withCheckEvents('BFormCheckbox', BvnFormCheckbox, {
     uncheckedValue: { default: false },
   }),
   BFormCheckboxGroup: withCheckEvents('BFormCheckboxGroup', BvnFormCheckboxGroup),
+  BFormGroup,
   BFormInput,
+  BFormInvalidFeedback,
   BFormRadio: withCheckEvents('BFormRadio', BvnFormRadio),
   BFormRadioGroup: withCheckEvents('BFormRadioGroup', BvnFormRadioGroup),
   BFormRow,
@@ -265,6 +372,9 @@ const components = {
   BFormTextarea,
   BInput: BFormInput,
   BInputGroup,
+  BInputGroupAppend,
+  BListGroup,
+  BListGroupItem,
   BModal,
   BNavItem,
   BNavItemDropdown,
@@ -272,6 +382,7 @@ const components = {
   BNavbarBrand,
   BNavbarNav,
   BNavbarToggle,
+  BPagination,
   BRow,
   BSelect: BFormSelect,
   BTab,

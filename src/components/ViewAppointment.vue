@@ -290,7 +290,7 @@ export default {
             let tasks = this.tasks.filter(t => (id == t.id));
             this.edit_task = Object.assign({}, tasks[0]);
             if(this.$refs['context-'+id].length){
-                this.$refs['context-'+id][0].style.visibility = 'visible';
+                this.$refs['context-'+id][0].$el.style.visibility = 'visible';
             }
         },
         copy(){
@@ -325,7 +325,7 @@ export default {
         },
         clearTaskMenu(){
             if(this.edit_task && this.edit_task.id && this.$refs['context-'+this.edit_task.id]){
-                this.$refs['context-'+this.edit_task.id][0].style.visibility = 'hidden';
+                this.$refs['context-'+this.edit_task.id][0].$el.style.visibility = 'hidden';
             }
         },
         showIrrigation(){

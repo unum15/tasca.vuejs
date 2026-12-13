@@ -25,7 +25,7 @@ E2E (`tests/e2e/run.sh`) needs the tasca.lumen docker-compose stack running (`do
 A change is considered verified when lint, unit, and full e2e all pass.
 
 - E2E builds in production mode by default. Add `-- --mode development` for a dev build (Vue warnings, `el.__vueParentComponent` on DOM nodes); it is much slower, and under heavy disk I/O its login/IndexedDB waits can time out, so rerun a lone timeout before treating it as a failure.
-- The unit tests print known, harmless noise: a `CONFIG_WHITESPACE` deprecation (Filters spec) and unresolved `b-*` components (LoginForm spec, which doesn't install BootstrapVue).
+- The unit tests print known, harmless noise: a `CONFIG_WHITESPACE` deprecation (specs with runtime templates) and unresolved `b-*` components (LoginForm spec, which doesn't install BootstrapVue).
 
 ## Vue 3 migration state (read before touching components)
 
@@ -33,7 +33,7 @@ The app is mid-migration from Vue 2 to Vue 3; `UPGRADE_PLAN.md` has the full pla
 
 - **`vue` is aliased to `@vue/compat`** (in `vue.config.js` and `jest.config.js`). Our components and templates run in **Vue 3 mode** (`compatConfig: { MODE: 3 }`). Write Vue 3 code; lint rules forbid the old Vue 2 patterns (`slot`/`slot-scope`, `.native`, `$on`/`$off`, filters, `$listeners`, `$scopedSlots`).
 - **BootstrapVue 2 still runs in Vue 2 mode**: `vue.config.js` aliases `vue` for `node_modules/bootstrap-vue|portal-vue` to `build/bootstrap-vue-mode.js`. `src/compat/config.js` lists every remaining global Vue 2 exception and why each is there — all exist only for BootstrapVue. `src/compat` must be imported first (main.js, `tests/unit/setup.js`).
-- **bootstrap-vue-next replaces BootstrapVue one component type at a time** via `src/bootstrapVueNext.js`. Components registered there on the app shadow BootstrapVue's global ones, so templates keep using the same `<b-*>` tags. Migrated so far: layout (`b-container`, `b-row`, `b-col`, `b-form-row`), buttons, `b-form-input`, `b-form-textarea`, `b-input-group`. Still BootstrapVue: `b-form-select`, `b-modal`, `b-table`, `b-calendar`, `b-input-group-append`, `$bvModal`/`$bvToast`, etc.
+- **bootstrap-vue-next replaces BootstrapVue one component type at a time** via `src/bootstrapVueNext.js`. Components registered there on the app shadow BootstrapVue's global ones, so templates keep using the same `<b-*>` tags. Migrated so far: layout, buttons, inputs, selects, checkboxes/radios, tabs, navbar, dropdowns, modals, form groups, alerts, cards, list groups, badges, pagination and input-group-append; many through local wrappers there that keep BootstrapVue's props and events. Still BootstrapVue: `b-table`, `b-calendar`, `b-form-file`, `b-popover` and the `v-b-tooltip`/`v-b-popover` directives.
 - When migrating a component type to bootstrap-vue-next, check every prop/event/ref our templates use against it, not just the tag:
   - Its form inputs emit only `update:modelValue`. Our `@input`/`@change`/`@blur` listeners fall through to the native element: they still run after `v-model` updates, but get the DOM event instead of the value.
   - It exposes fewer methods on refs (e.g. no `select()` on inputs; use `$refs.x.$el`). Grep dynamic `$refs[...]` calls too.

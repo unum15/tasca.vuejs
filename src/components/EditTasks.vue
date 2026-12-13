@@ -178,11 +178,11 @@ export default {
 		showTabContextMenu(event,id){
 			event.preventDefault();
 			if(this.$refs['context-'+id].length){
-				this.$refs['context-'+id][0].style.visibility = 'visible';
+				this.$refs['context-'+id][0].$el.style.visibility = 'visible';
 			}
 		},
 		copy(id){
-			this.$refs['context-'+id][0].style.visibility = 'hidden';
+			this.$refs['context-'+id][0].$el.style.visibility = 'hidden';
 			// Work on a copy: changing the listed task would turn its own tab into a new task.
 			let task = Object.assign({}, this.tasks.find(t => (id == t.id)));
 			task.id = null;
