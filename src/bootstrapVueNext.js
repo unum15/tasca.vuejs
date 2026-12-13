@@ -20,6 +20,7 @@ import {
   BFormSelectOption,
   BFormTextarea,
   BInputGroup,
+  BModal as BvnModal,
   BNavItem,
   BNavItemDropdown as BvnNavItemDropdown,
   BNavbar as BvnNavbar,
@@ -30,6 +31,7 @@ import {
   BTab,
   BTabs as BvnTabs,
   createBootstrap,
+  vBModal,
 } from 'bootstrap-vue-next';
 
 // bootstrap-vue-next's BFormRow is a plain .row: Bootstrap 5 dropped .form-row,
@@ -207,6 +209,33 @@ const BNavItemDropdown = {
   },
 };
 
+// Modals. BootstrapVue rendered a modal's content only while it was open, so the
+// components inside mount on each show (and read their props then); bootstrap-vue-
+// next keeps it mounted unless lazy/unmountLazy. Also BootstrapVue's names:
+// `hide-footer` (now no-footer) and the `modal-title` slot (now `title`).
+// `$refs.modal.show()/hide()/toggle()` go to the inner modal.
+const BModal = {
+  name: 'BModal',
+  props: { hideFooter: { type: Boolean, default: false } },
+  setup(props, { expose, slots }) {
+    const modal = ref(null);
+    expose({
+      show: (...args) => modal.value.show(...args),
+      hide: (...args) => modal.value.hide(...args),
+      toggle: (...args) => modal.value.toggle(...args),
+    });
+    return () => {
+      const { 'modal-title': title, ...rest } = slots;
+      return h(BvnModal, {
+        ref: modal,
+        lazy: true,
+        unmountLazy: true,
+        noFooter: props.hideFooter,
+      }, title ? { ...rest, title } : rest);
+    };
+  },
+};
+
 // BFormInput and BFormTextarea emit only update:modelValue, so our @input/@change/
 // @blur/@focus listeners land on the native element: they run after v-model has
 // updated, as BootstrapVue's did, but get the DOM event instead of the value (none
@@ -236,6 +265,7 @@ const components = {
   BFormTextarea,
   BInput: BFormInput,
   BInputGroup,
+  BModal,
   BNavItem,
   BNavItemDropdown,
   BNavbar,
@@ -252,5 +282,7 @@ export default {
   install(app) {
     app.use(createBootstrap());
     Object.entries(components).forEach(([name, component]) => app.component(name, component));
+    // v-b-modal: BootstrapVue's opens only its own modals.
+    app.directive('b-modal', vBModal);
   },
 };

@@ -627,6 +627,22 @@
             <b-button @click="save();resetForm();">New</b-button>
             <b-button @click="save();$router.push('/assets');">Done</b-button>
         </main>
+        <b-modal
+            ref="matchOrClear"
+            title="Please Confirm"
+            size="sm"
+            button-size="sm"
+            ok-variant="danger"
+            ok-title="Clear"
+            cancel-title="Match"
+            footer-class="p-2"
+            centered
+            @ok="resolveMatchOrClear(true)"
+            @cancel="resolveMatchOrClear(false)"
+            @hidden="resolveMatchOrClear(null)"
+        >
+            Attempt to match or clear?
+        </b-modal>
     </div>
 </template>
 <script>
@@ -662,7 +678,8 @@ export default {
             new_home: {},
             locations: [],
             accessories: [],
-            focused_accessory: null
+            focused_accessory: null,
+            match_or_clear: null
         };
     },
     created () {
@@ -710,6 +727,19 @@ export default {
         }
     },
     methods: {
+        // Like BootstrapVue's msgBoxConfirm: true (Clear), false (Match) or null (closed).
+        askMatchOrClear() {
+            return new Promise((resolve) => {
+                this.match_or_clear = resolve;
+                this.$refs.matchOrClear.show();
+            });
+        },
+        resolveMatchOrClear(value) {
+            if (this.match_or_clear) {
+                this.match_or_clear(value);
+                this.match_or_clear = null;
+            }
+        },
         // Declare the asset-number fields up front so assigning them is reactive
         // (they used to be added later and poked with this.$set).
         blankAsset() {
@@ -879,20 +909,7 @@ export default {
                 }
                 if(this.asset[number_fields[x-1].key] != selected[0][number_fields[x-1].key]){
                     if(!asked){
-                        await this.$bvModal.msgBoxConfirm('Attempt to match or clear?', {
-                            title: 'Please Confirm',
-                            size: 'sm',
-                            buttonSize: 'sm',
-                            okVariant: 'danger',
-                            okTitle: 'Clear',
-                            cancelTitle: 'Match',
-                            footerClass: 'p-2',
-                            hideHeaderClose: false,
-                            centered: true
-                        })
-                            .then(value => {
-                              clear = value;
-                            });
+                        clear = await this.askMatchOrClear();
                         asked = true;
                     }
                     if(clear){
