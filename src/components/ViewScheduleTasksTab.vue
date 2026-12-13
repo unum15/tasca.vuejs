@@ -289,6 +289,7 @@
                 <b-form-input
                     v-b-popover.hover="data.item.notes"
                     type="date"
+                    class="schedule-input-fit"
                     @change="copyDateTmp(data.item); save(data.item)"
                     v-model="data.item.date_tmp"
                 >
@@ -296,6 +297,7 @@
             </template>
             <template v-slot:cell(sort_order)="data">
                 <b-form-input
+                    class="schedule-input-4ch"
                     @change="copyOrderTmp(data.item); save(data.item)"
                     v-model="data.item.sort_order_tmp"
                 >
@@ -303,6 +305,7 @@
             </template>
             <template v-slot:cell(crew_hours)="data">
                 <b-form-input
+                    class="schedule-input-6ch"
                     @change="save(data.item)"
                     v-model="data.item.crew_hours"
                 >
@@ -311,6 +314,7 @@
             <template v-slot:cell(time)="data">
                 <b-form-input
                     type="time"
+                    class="schedule-input-fit"
                     @change="save(data.item)"
                     v-model="data.item.time"
                 >
@@ -859,12 +863,12 @@ export default {
                     return '3em'
                 case 'start_date':
                     return '6em'
+                // These columns shrink to their input (sized in the style below).
+                case 'date':
                 case 'sort_order':
-                    return '5em'
                 case 'crew_hours':
-                    return '6em'
                 case 'time':
-                    return '6em'
+                    return '1%'
                 default:
                     return ''
             }
@@ -873,6 +877,18 @@ export default {
 }
 </script>
 <style>
+/* Scheduler inputs sized to their content, not stretched with the table (#120):
+   date and time at the browser's natural width for them; Order fits 4 digits,
+   Crew Hours fits 123.45. */
+.form-control.schedule-input-fit {
+    width: auto;
+}
+.form-control.schedule-input-4ch {
+    width: calc(4ch + 1.5rem + 4px);
+}
+.form-control.schedule-input-6ch {
+    width: calc(6ch + 1.5rem + 4px);
+}
 .select-message {
     padding: 10px;
     border: 1px solid black;
