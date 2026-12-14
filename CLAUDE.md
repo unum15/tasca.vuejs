@@ -36,8 +36,8 @@ The app has moved from Vue 2 to Vue 3; `UPGRADE_PLAN.md` has the plan and what i
 - bootstrap-vue-next differs from BootstrapVue in ways the wrappers don't cover:
   - Its form inputs emit only `update:modelValue`. Our `@input`/`@change`/`@blur` listeners fall through to the native element: they still run after `v-model` updates, but get the DOM event instead of the value.
   - It exposes fewer methods on refs (e.g. no `select()` on inputs; use `$refs.x.$el`).
-- CSS is **Bootstrap 4** (`bootstrap4` = npm alias of bootstrap@4.6.2), plus bootstrap-vue-next's own CSS; the `bootstrap` package (5.x) is only bootstrap-vue-next's peer. `src/assets/bootstrap4-shim.css` styles the Bootstrap 5-only classes bootstrap-vue-next emits and keeps BootstrapVue's table sort icons.
-- Element Plus (only `el-select`/`el-option`) and `@zanmato/vue3-treeselect` are also used. `.npmrc` sets `legacy-peer-deps` because bootstrap4 declares jquery/popper.js peers we don't use.
+- CSS is **Bootstrap 5** plus bootstrap-vue-next's CSS. Use Bootstrap 5 class names (`ms-*`/`me-*`, `text-start`/`text-end`, `form-select`, …), not Bootstrap 4's (`ml-*`, `mr-*`, `text-left`, `custom-select`, …). `src/assets/main.css` keeps Bootstrap 4's look where the pages depend on it: form-group spacing, `.form-row`/horizontal-group gutters, 30px grid gutters, rows' non-col children at their own width, checkboxes next to centred labels, link underline on hover only, card and table cell padding, and BootstrapVue's small table sort icons.
+- Element Plus (only `el-select`/`el-option`) and `@zanmato/vue3-treeselect` are also used.
 
 ## Architecture
 

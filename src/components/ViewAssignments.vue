@@ -129,7 +129,7 @@
                 :filter="filter"
                 :filter-function="filterTasks"
                 :sort-by="sort_by"
-                class="text-left"
+                class="text-start"
                 :sort-compare="sortCompare"
                 >
                 <template v-slot:cell(order_name)="data">

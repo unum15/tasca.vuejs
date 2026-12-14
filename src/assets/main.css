@@ -2,6 +2,115 @@
   border: 1px solid red;
 }
 
-.table-striped tbody tr:nth-of-type(2n+1) {
-  background-color: rgba(0, 0, 0, 0.15);
+/* Darker table stripes than Bootstrap's. */
+.table.table-striped {
+  --bs-table-striped-bg: rgba(0, 0, 0, 0.15);
+}
+
+/* Bootstrap 4's layout, which our pages were designed with. */
+
+/* Links underlined only on hover. */
+a {
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+.btn:hover,
+.nav-link:hover,
+.navbar-brand:hover,
+.dropdown-item:hover,
+.page-link:hover {
+  text-decoration: none;
+}
+
+/* Grid: 30px gutters, containers at most 1140px wide, and a row's children
+   without a col class keep their own width (Bootstrap 5 makes them full width). */
+.container,
+.container-fluid,
+.row {
+  --bs-gutter-x: 30px;
+}
+
+@media (min-width: 1400px) {
+  .container {
+    max-width: 1140px;
+  }
+}
+
+.row > :not([class*="col"]) {
+  flex-shrink: 1;
+  width: auto;
+  max-width: none;
+  padding-right: 0;
+  padding-left: 0;
+}
+
+/* Space below each form group (Bootstrap 5 dropped .form-group); class="mb-0"
+   still wins. */
+.form-group {
+  margin-bottom: 1rem;
+}
+
+/* <b-form-row>, and horizontal form groups (label-cols): rows with 5px gutters
+   (Bootstrap 4's .form-row). */
+.form-row,
+.b-form-group > .row {
+  --bs-gutter-x: 10px;
+}
+
+/* Checkboxes and radios sit just before their label, also when it is centred
+   (Bootstrap 5 floats the input to the form-check's left edge). Like Bootstrap 4:
+   absolutely positioned at its place in the line, and not part of the width. */
+.form-check .form-check-input {
+  float: none;
+  position: absolute;
+}
+
+.form-check-inline {
+  padding-left: 0;
+  margin-right: 0.75rem;
+}
+
+.form-check-inline .form-check-input {
+  position: static;
+  margin: 0 0.3125rem 0 0;
+  vertical-align: -0.125em;
+}
+
+/* Cards: Bootstrap 4's padding. */
+.card {
+  --bs-card-spacer-y: 1.25rem;
+  --bs-card-spacer-x: 1.25rem;
+}
+
+/* Table cells: Bootstrap 4's padding. */
+.table > :not(caption) > * > * {
+  padding: 0.75rem;
+}
+
+.table.table-sm > :not(caption) > * > * {
+  padding: 0.3rem;
+}
+
+/* Table sort icons: BootstrapVue's small double triangles (bootstrap-vue-next's
+   are larger arrows with wider padding). */
+.table.b-table:not(.b-table-no-sort-icon) > thead > tr > [aria-sort],
+.table.b-table:not(.b-table-no-sort-icon) > tfoot > tr > [aria-sort] {
+  background-size: 0.65em 1em;
+  --bvn-sort-icon-none: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' width='101' height='101' view-box='0 0 101 101' preserveAspectRatio='none'%3e%3cpath fill='black' opacity='.3' d='M51 1l25 23 24 22H1l25-22zM51 101l25-23 24-22H1l25 22z'/%3e%3c/svg%3e");
+  --bvn-sort-icon-asc: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' width='101' height='101' view-box='0 0 101 101' preserveAspectRatio='none'%3e%3cpath fill='black' d='M51 1l25 23 24 22H1l25-22z'/%3e%3cpath fill='black' opacity='.3' d='M51 101l25-23 24-22H1l25 22z'/%3e%3c/svg%3e");
+  --bvn-sort-icon-desc: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' width='101' height='101' view-box='0 0 101 101' preserveAspectRatio='none'%3e%3cpath fill='black' opacity='.3' d='M51 1l25 23 24 22H1l25-22z'/%3e%3cpath fill='black' d='M51 101l25-23 24-22H1l25 22z'/%3e%3c/svg%3e");
+}
+.table.b-table:not(.b-table-no-sort-icon) > thead > tr > [aria-sort]:not(.b-table-sort-icon-left),
+.table.b-table:not(.b-table-no-sort-icon) > tfoot > tr > [aria-sort]:not(.b-table-sort-icon-left) {
+  background-position: right calc(0.75rem / 2) center;
+  padding-right: calc(0.75rem + 0.65em);
+}
+.table.b-table:not(.b-table-no-sort-icon).table-sm > thead > tr > [aria-sort]:not(.b-table-sort-icon-left),
+.table.b-table:not(.b-table-no-sort-icon).table-sm > tfoot > tr > [aria-sort]:not(.b-table-sort-icon-left) {
+  background-position: right calc(0.3rem / 2) center;
+  padding-right: calc(0.3rem + 0.65em);
 }

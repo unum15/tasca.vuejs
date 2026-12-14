@@ -6,7 +6,7 @@ import {
 } from 'vue';
 import {
   BAlert as BvnAlert,
-  BBadge as BvnBadge,
+  BBadge,
   BButton,
   BCard,
   BCol,
@@ -49,8 +49,7 @@ import {
 } from 'bootstrap-vue-next';
 
 // bootstrap-vue-next's BFormRow is a plain .row: Bootstrap 5 dropped .form-row,
-// Bootstrap 4's narrow-gutter row. Keep that class (styled by Bootstrap 4's CSS
-// for now; on Bootstrap 5 it will need a rule of our own).
+// Bootstrap 4's narrow-gutter row. Keep that class (its gutters are in main.css).
 const BFormRow = {
   name: 'BFormRow',
   props: { tag: { type: String, default: 'div' } },
@@ -65,7 +64,6 @@ const BFormRow = {
 // and a native `input` on <select> fires before v-model (which listens to
 // `change`) has updated. So keep BootstrapVue's event, timing (a watcher) included.
 // Our @change listeners land on the native <select> and run after v-model.
-// `custom-select` is Bootstrap 4's class for what Bootstrap 5 calls form-select.
 // BootstrapVue also took `options` as an object (one option per key) and anything
 // else as no options; bootstrap-vue-next needs an array.
 const selectOptions = (options, valueField, textField) => {
@@ -100,7 +98,6 @@ const BFormSelect = {
   setup(props, { emit, slots }) {
     watch(() => props.modelValue, (value) => emit('input', value));
     return () => h(BvnFormSelect, {
-      class: 'custom-select',
       modelValue: props.modelValue,
       'onUpdate:modelValue': (value) => emit('update:modelValue', value),
       options: selectOptions(props.options, props.valueField, props.textField),
@@ -116,8 +113,6 @@ const BFormSelect = {
 // emits only update:modelValue, and a native `input` fires before v-model (which
 // listens to `change`) has updated. EditBackflowTestReport passes the group's
 // `change` value to saveRepair/saveCleaning. Keep BootstrapVue's events.
-// (Bootstrap 4 styles bootstrap-vue-next's .form-check markup as native
-// checkboxes, not BootstrapVue's .custom-control ones, until Bootstrap 5.)
 const looseEqual = (a, b) => a === b
   || (typeof a === 'object' && typeof b === 'object' && JSON.stringify(a) === JSON.stringify(b));
 
@@ -204,8 +199,8 @@ const BTabs = {
   },
 };
 
-// Bootstrap 4 colours navbar text with .navbar-dark/.navbar-light (BootstrapVue's
-// `type`); bootstrap-vue-next has no `type` (Bootstrap 5.3 uses data-bs-theme).
+// BootstrapVue's `type` (dark or light navbar text) as .navbar-dark/.navbar-light;
+// bootstrap-vue-next has no `type` (Bootstrap 5.3 uses data-bs-theme).
 const BNavbar = {
   name: 'BNavbar',
   props: { type: { type: String, default: 'light' } },
@@ -253,13 +248,19 @@ const BModal = {
 // Form groups. bootstrap-vue-next labels a group holding a single input of its own
 // with <label for> instead of <legend>; an empty labelFor keeps BootstrapVue's
 // fieldset > legend (the e2e helpers find fields by their legend). `form-group`
-// gives back Bootstrap 4's spacing (its root class is b-form-group). Horizontal
-// groups (label-cols) get Bootstrap 4's form-row gutters in bootstrap4-shim.css.
+// gives back Bootstrap 4's spacing (main.css; its root class is b-form-group).
+// Horizontal groups (label-cols) get Bootstrap 4's form-row gutters there too.
+// label-align="right"/"left" (also -sm etc.) become Bootstrap 4's text-right/
+// text-left; Bootstrap 5 calls them end/start.
+const ALIGN = { right: 'end', left: 'start' };
+const alignAttrs = (attrs) => Object.fromEntries(Object.entries(attrs).map(([key, value]) => (
+  /^label-?align/i.test(key) && ALIGN[value] ? [key, ALIGN[value]] : [key, value]
+)));
 const BFormGroup = {
   name: 'BFormGroup',
   inheritAttrs: false,
   setup(props, { attrs, slots }) {
-    return () => h(BvnFormGroup, { labelFor: '', ...attrs, class: ['form-group', attrs.class] }, slots);
+    return () => h(BvnFormGroup, { labelFor: '', ...alignAttrs(attrs), class: ['form-group', attrs.class] }, slots);
   },
 };
 
@@ -324,21 +325,11 @@ const BAlert = {
   },
 };
 
-// bootstrap-vue-next colours badges with Bootstrap 5's text-bg-*; add Bootstrap 4's.
-const BBadge = {
-  name: 'BBadge',
-  props: { variant: { type: String, default: 'secondary' } },
-  setup(props, { slots }) {
-    return () => h(BvnBadge, { variant: props.variant, class: `badge-${props.variant}` }, slots);
-  },
-};
-
-// Bootstrap 5 dropped .input-group-append (buttons go straight in the input group),
-// so bootstrap-vue-next has no such component; Bootstrap 4 still needs the wrapper.
+// Bootstrap 5 dropped .input-group-append: buttons go straight in the input group.
 const BInputGroupAppend = {
   name: 'BInputGroupAppend',
   setup(props, { slots }) {
-    return () => h('div', { class: 'input-group-append' }, slots.default && slots.default());
+    return () => (slots.default ? slots.default() : null);
   },
 };
 
@@ -589,7 +580,7 @@ const BFormFile = {
       ref: input,
       type: 'file',
       multiple: props.multiple,
-      class: ['form-control-file', {
+      class: ['form-control', {
         'is-valid': props.state === true,
         'is-invalid': props.state === false,
       }, attrs.class],

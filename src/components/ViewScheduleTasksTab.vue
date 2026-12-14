@@ -104,7 +104,7 @@
             :filter="filter"
             :tbody-tr-class="rowClass"
             primary-key="row"
-            class="text-left"
+            class="text-start"
             :sort-compare="sortCompare"
             v-model:sort-by="sortBy"
         >

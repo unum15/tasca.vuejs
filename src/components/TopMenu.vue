@@ -79,7 +79,7 @@
                     <b-dropdown-item href="/backflow_water_systems">View Backflow Water Systems</b-dropdown-item>
                 </b-nav-item-dropdown>
             </b-navbar-nav>
-            <b-navbar-nav class="ml-auto">
+            <b-navbar-nav class="ms-auto">
                 <b-nav-item-dropdown right>
                     <template v-slot:button-content>
                       <em>Settings</em>

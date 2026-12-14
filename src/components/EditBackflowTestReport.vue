@@ -131,7 +131,7 @@
                                 {{ data.value.length }}
                             </template>
                              <template v-slot:cell(show_details)="row">
-                                <b-button size="sm" @click="row.toggleDetails" class="mr-2">
+                                <b-button size="sm" @click="row.toggleDetails" class="me-2">
                                   {{ row.detailsShowing ? 'Hide' : 'Show'}} Details
                                 </b-button>
                               </template>
