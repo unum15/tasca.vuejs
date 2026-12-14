@@ -19,21 +19,21 @@ const mountAlert = (show) => mount(host(show), {
 // Let the hide transition (frames, timeouts) finish.
 const settle = async () => {
   for (let i = 0; i < 5; i += 1) {
-    jest.advanceTimersByTime(500);
+    vi.advanceTimersByTime(500);
     await nextTick();
   }
 };
 
 describe('b-alert', () => {
-  beforeEach(() => jest.useFakeTimers());
-  afterEach(() => jest.useRealTimers());
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
 
   it('counts down and then dismisses itself', async () => {
     const wrapper = mountAlert(3);
     await nextTick();
     expect(wrapper.find('.alert.alert-dismissible').exists()).toBe(true);
     expect(wrapper.text()).toContain('Sent');
-    jest.advanceTimersByTime(3000);
+    vi.advanceTimersByTime(3000);
     await nextTick();
     expect(wrapper.vm.counts).toEqual([3, 2, 1, 0]);
     expect(wrapper.vm.dismissed).toBe(1);

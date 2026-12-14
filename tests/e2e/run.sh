@@ -54,8 +54,8 @@ for _ in $(seq 1 30); do
 done
 curl -sf "http://localhost:$E2E_PORT/settings" >/dev/null || { echo "e2e API did not start"; docker logs "$API_CONTAINER"; exit 1; }
 
-# The app: vue-cli-service's dev server, in production mode unless --mode is given
-# (e.g. --mode development for Vue warnings; much slower).
+# The app: a production build served by `vite preview`, or with --mode development
+# the Vite dev server (Vue warnings, el.__vueParentComponent).
 MODE=production
 CY_ARGS=()
 while [ $# -gt 0 ]; do
@@ -72,10 +72,17 @@ cd "$VUE_DIR"
 if curl -s -o /dev/null "http://localhost:$WEB_PORT/"; then
   echo "Port $WEB_PORT is in use (another e2e run?); set E2E_WEB_PORT to use another."; exit 1
 fi
+export TASCA_API_URL="http://localhost:$E2E_PORT/"
+if [ "$MODE" = development ]; then
+  SERVE=(npx vite --mode development --port "$WEB_PORT")
+else
+  echo "==> Building the app ($MODE)"
+  npx vite build --mode "$MODE" --logLevel warn
+  SERVE=(npx vite preview --mode "$MODE" --port "$WEB_PORT")
+fi
 echo "==> Starting the app on :$WEB_PORT ($MODE)"
 # Its own process group (setsid), so cleanup can stop npx and the server under it.
-TASCA_API_URL="http://localhost:$E2E_PORT/" setsid npx vue-cli-service serve --mode "$MODE" --port "$WEB_PORT" \
-  > "$SERVE_LOG" 2>&1 &
+setsid "${SERVE[@]}" > "$SERVE_LOG" 2>&1 &
 SERVE_PID=$!
 for _ in $(seq 1 300); do
   curl -sf "http://localhost:$WEB_PORT/" >/dev/null && break

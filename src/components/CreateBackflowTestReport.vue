@@ -11,7 +11,7 @@
             style="text-align:left;"
         >
             <template v-slot:cell(notes)="data">
-                <img :src="require('@/assets/' + ( data.value ? 'details.png' : 'details-gray.png'))" v-b-tooltip.hover.bottomleft :title="data.value" fluid alt="details" style="margin-left:5px;width:25px;" @click="editNotes(data.item)" />
+                <img :src="data.value ? detailsIcon : detailsGrayIcon" v-b-tooltip.hover.bottomleft :title="data.value" fluid alt="details" style="margin-left:5px;width:25px;" @click="editNotes(data.item)" />
             </template>
             <template v-slot:cell(serial_number)="data">
                 <a :href="'/backflow_assembly/'+data.item.id">
@@ -78,6 +78,8 @@
 import moment from 'moment';
 import backflows from '../common/Backflows.js';
 import ApiDocuments from '../mixins/ApiDocuments.js';
+import detailsIcon from '@/assets/details.png';
+import detailsGrayIcon from '@/assets/details-gray.png';
 export default {
     name: 'CreateBackflowTestReport',
     mixins: [ApiDocuments],
@@ -88,6 +90,8 @@ export default {
     },
     data () {
         return {
+            detailsIcon,
+            detailsGrayIcon,
             my_backflow_assemblies: [],
             tests: [],
             fields: [

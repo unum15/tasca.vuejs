@@ -1,15 +1,15 @@
-jest.mock('@/store/idb', () => ({
+vi.mock('@/store/idb', () => ({
   __esModule: true,
   default: {
-    saveSettings: jest.fn().mockResolvedValue(undefined),
-    saveUser:     jest.fn().mockResolvedValue(undefined),
-    getSettings:  jest.fn().mockResolvedValue({ company: 'Tasca' }),
-    getUser:      jest.fn().mockResolvedValue({ name: 'Kyle' }),
-    deleteSettings: jest.fn().mockResolvedValue(undefined),
-    deleteUser:     jest.fn().mockResolvedValue(undefined),
-    deleteFilters:  jest.fn().mockResolvedValue(undefined),
-    saveFilters:  jest.fn().mockResolvedValue(undefined),
-    getFilters:   jest.fn().mockResolvedValue({ search: 'test' }),
+    saveSettings: vi.fn().mockResolvedValue(undefined),
+    saveUser:     vi.fn().mockResolvedValue(undefined),
+    getSettings:  vi.fn().mockResolvedValue({ company: 'Tasca' }),
+    getUser:      vi.fn().mockResolvedValue({ name: 'Kyle' }),
+    deleteSettings: vi.fn().mockResolvedValue(undefined),
+    deleteUser:     vi.fn().mockResolvedValue(undefined),
+    deleteFilters:  vi.fn().mockResolvedValue(undefined),
+    saveFilters:  vi.fn().mockResolvedValue(undefined),
+    getFilters:   vi.fn().mockResolvedValue({ search: 'test' }),
   }
 }));
 
@@ -20,7 +20,7 @@ const BLANK = { settings: {}, user: {}, filters: {} };
 
 beforeEach(() => {
   store.replaceState({ ...BLANK });
-  jest.clearAllMocks();
+  vi.clearAllMocks();
 });
 
 describe('mutations', () => {

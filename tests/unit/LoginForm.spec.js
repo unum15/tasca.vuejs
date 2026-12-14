@@ -1,6 +1,6 @@
 import { shallowMount } from '@vue/test-utils';
 import LoginForm from '@/components/LoginForm.vue';
-jest.mock('vue-axios');
+vi.mock('vue-axios');
 
 describe('LoginForm.vue', () => {
   it('renders', () => {
@@ -14,8 +14,8 @@ describe('LoginForm.vue', () => {
                         });
                     }
                 },
-                $store: { dispatch: jest.fn() },
-                $router: { push: jest.fn() },
+                $store: { dispatch: vi.fn() },
+                $router: { push: vi.fn() },
             }
         }
         });

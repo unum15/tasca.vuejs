@@ -4,16 +4,16 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-Tasca VueJS is the frontend (Vue CLI 5 SPA) for Tasca, a client/scheduling app for small contractors: clients, properties, orders, tasks, scheduling, clock-ins, assets, and backflow testing. The backend is a separate repo, **tasca.lumen** (expected at `../tasca.lumen`). Node 24 (`.nvmrc`).
+Tasca VueJS is the frontend (Vue 3 SPA built with Vite) for Tasca, a client/scheduling app for small contractors: clients, properties, orders, tasks, scheduling, clock-ins, assets, and backflow testing. The backend is a separate repo, **tasca.lumen** (expected at `../tasca.lumen`). Node 24 (`.nvmrc`).
 
 ## Commands
 
 ```
-npm run serve            # dev server; proxies /api -> TASCA_API_URL (default http://localhost/), stripping /api
+npm run serve            # Vite dev server on :8080; proxies /api -> TASCA_API_URL (default http://localhost/), stripping /api
 npm run build
 npm run lint
-npm run test:unit        # Jest; also runs as the pre-commit hook (.githooks, set by `npm install`)
-npx vue-cli-service test:unit tests/unit/TreeFilter.spec.js   # one unit test file
+npm run test:unit        # Vitest (config in vite.config.mjs); also runs as the pre-commit hook (.githooks, set by `npm install`)
+npx vitest run tests/unit/TreeFilter.spec.js                   # one unit test file
 npm run test:e2e:full    # Cypress against a fresh tasca_e2e DB (see below)
 npm run test:e2e:full -- --spec tests/e2e/specs/smoke.spec.js # one e2e spec
 npm run test:e2e:full -- --headed
@@ -24,7 +24,7 @@ E2E (`tests/e2e/run.sh`) needs the tasca.lumen docker-compose stack running (`do
 
 A change is considered verified when lint, unit, and full e2e all pass.
 
-- E2E builds in production mode by default. Add `-- --mode development` for a dev build (Vue warnings, `el.__vueParentComponent` on DOM nodes); it is much slower, and under heavy disk I/O its login/IndexedDB waits can time out, so rerun a lone timeout before treating it as a failure.
+- E2E runs a production build (`vite build`, served by `vite preview`, like the deployed app). Add `-- --mode development` to test the Vite dev server instead (Vue warnings, `el.__vueParentComponent` on DOM nodes); under heavy disk I/O its login/IndexedDB waits can time out, so rerun a lone timeout before treating it as a failure.
 - The unit tests print known, harmless noise: unresolved `b-*` components (LoginForm spec, which doesn't install bootstrap-vue-next).
 
 ## Vue 3 migration state (read before touching components)
@@ -59,7 +59,7 @@ The app has moved from Vue 2 to Vue 3; `UPGRADE_PLAN.md` has the plan and what i
 - `UPGRADE_PLAN.md` is intentionally untracked: keep it updated, never commit it.
 - Deploys: `~/bin/tasca-deploy staging` (or `prod`). It deploys the branch currently checked out in **both** tasca.vuejs and `../tasca.lumen`, so put both on `staging` first. Then verify:
   - the server checkouts (`ssh tasca.app`, under `/var/www/paul/waterscontracting/tasca/staging/`);
-  - the bundle served by `https://staging.tasca.waterscontracting.com/` (`js/app.<hash>.js`);
+  - the bundle served by `https://staging.tasca.waterscontracting.com/` (`assets/index-<hash>.js`);
   - that `/api/backflow_assemblies` answers 401 without a login.
 - Remotes: `origin` (the deploy server pulls from it) and `github` (a mirror of `main`).
 - Trac (`https://trac.tasca.app/tasca`): once a fix is on staging, move its ticket to `testing` with a comment for Paul saying what changed and how to test it: `~/bin/trac-ticket update N comment.txt --send` (a dry run without `--send`; `trac-ticket show N` lists a ticket's fields and allowed actions). It logs in with `~/.netrc`.
@@ -77,10 +77,10 @@ The app has moved from Vue 2 to Vue 3; `UPGRADE_PLAN.md` has the plan and what i
 
 ## Browser testing against the local stack
 
-- Run `npx vue-cli-service serve --port <port>` and drive it with playwright-core using the system `/usr/bin/chromium`.
+- Run `TASCA_API_URL=http://localhost/ npx vite --port <port>` and drive it with playwright-core using the system `/usr/bin/chromium`.
 - To log in without the form, insert a temporary token. Make one with `openssl rand -hex 32`, then: `insert into log_ins (contact_id, bearer_token, user_agent, host) values (<contact>, '<token>'::bytea, '<label>', 'local')`.
 - Set `localStorage.bearer_token`, load `/`, and wait for `/clients`. Delete the `log_ins` row afterwards.
-- Hide `#webpack-dev-server-client-overlay` before clicking.
+- Vite shows build errors in a `vite-error-overlay` element; hide it before clicking.
 - `el-select` options need a click (Enter only works with `default-first-option`).
 - In a `b-modal`, click the title first so an open dropdown doesn't swallow the OK click.
 - Playwright's `fill()` on a date input already fires `change`; don't dispatch another.

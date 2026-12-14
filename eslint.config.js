@@ -29,7 +29,7 @@ module.exports = [
   },
   {
     files: ['tests/unit/**/*.js'],
-    languageOptions: { globals: globals.jest },
+    languageOptions: { globals: globals.vitest },
   },
   {
     files: ['tests/e2e/**/*.js'],

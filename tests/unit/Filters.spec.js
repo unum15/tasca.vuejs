@@ -9,7 +9,7 @@ const TestComponent = {
   },
 };
 
-const storeMock = { dispatch: jest.fn().mockResolvedValue(undefined) };
+const storeMock = { dispatch: vi.fn().mockResolvedValue(undefined) };
 
 function mount(filtersObj) {
   const wrapper = shallowMount(TestComponent, {
