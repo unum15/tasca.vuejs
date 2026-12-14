@@ -374,8 +374,13 @@ export default {
         deleteAsset(asset){
             if(confirm("Delete " + asset.name + "?")){
                 this.$http.delete('/asset/' + asset.id).then(() => {
-                    let index = this.assets.findIndex(a => (a.id = asset.id));
-                    this.assets.splice(index,1);
+                    // Was 'a.id = asset.id': it removed the first asset from the list
+                    // (and gave it the deleted one's id), and the table kept the row.
+                    let index = this.assets.findIndex(a => a.id === asset.id);
+                    if(index >= 0){
+                        this.assets.splice(index,1);
+                    }
+                    this.filtersUpdated();
                 });
             }
         },
