@@ -138,6 +138,7 @@
                             @input="filtersUpdated"
                             v-model="filters[field.key]"
                             v-if="filters[field.key] !== undefined"
+                            :class="'schedule-filter-' + field.key"
                         ></b-form-input>
                     </th>
                 </tr>
@@ -493,6 +494,7 @@ export default {
                 },
                 {
                     key: 'zip',
+                    tdClass: 'text-nowrap',
                     label: 'Zip',
                     sortable: true,
                 },
@@ -1016,6 +1018,14 @@ export default {
 }
 .form-control.schedule-input-6ch {
     width: calc(6ch + 1.5rem + 4px);
+}
+/* City and Zip shrink to their widest visible value, so filtering them down to a few
+   short rows used to squeeze their filter box to 3 letters (#120). */
+.form-control.schedule-filter-city {
+    min-width: 8rem;
+}
+.form-control.schedule-filter-zip {
+    min-width: calc(5ch + 1.5rem + 4px); /* 5 digits plus the padding and border */
 }
 .select-message {
     padding: 10px;
