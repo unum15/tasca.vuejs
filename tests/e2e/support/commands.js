@@ -123,10 +123,10 @@ Cypress.Commands.add('visitForm', (path) => {
   cy.visit(path);
   cy.wait('@formSettings');
   cy.window().should((win) => {
-    // Vue 3 keeps the app on its mount element; Vuex puts the store on globalProperties.
+    // Vue 3 keeps the app on its mount element; Pinia puts itself on globalProperties.
     const app = win.document.getElementById('app').__vue_app__;
     expect(app, 'app mounted').to.exist;
-    expect(app.config.globalProperties.$store.state.user.id, 'logged-in user restored').to.exist;
+    expect(app.config.globalProperties.$pinia.state.value.main?.user?.id, 'logged-in user restored').to.exist;
   });
 });
 
