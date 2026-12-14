@@ -183,7 +183,7 @@
     </div>
 </template>
 <script>
-import moment from 'moment';
+import dayjs from 'dayjs';
 import TopMenu from './TopMenu';
 import FileSaver from 'file-saver';
 import { mapState } from 'vuex';
@@ -283,7 +283,7 @@ export default {
         }
     },
     created() {
-        let last_sunday = moment().startOf('week');
+        let last_sunday = dayjs().startOf('week');
         this.start_date = last_sunday.format('YYYY-MM-DD');
         this.stop_date = last_sunday.add(6, 'day').format('YYYY-MM-DD');
         this.getLaborTypes();
@@ -314,10 +314,10 @@ export default {
             });
         },
         getDiff(clock_in,clock_out){
-            var start = moment(clock_in);
-            var stop = moment();
+            var start = dayjs(clock_in);
+            var stop = dayjs();
             if(clock_out){
-                stop = moment(clock_out);
+                stop = dayjs(clock_out);
             }
             var diff = Math.round(stop.diff(start)/36000)/100;
             return diff;
@@ -339,7 +339,7 @@ export default {
             return Math.round(time*100)/100;
         },
         formatTime(time){
-            return moment(time).format('MM/DD hh:mm A');
+            return dayjs(time).format('MM/DD hh:mm A');
         },
         total_time(groups){
             let time = 0;
@@ -423,8 +423,8 @@ export default {
             if(!clock_in.clock_out){
                 classes += 'open ';
             }
-            let clock_in_time = new moment(clock_in.clock_in);
-            let clock_out_time = new moment(clock_in.clock_out);
+            let clock_in_time = dayjs(clock_in.clock_in);
+            let clock_out_time = dayjs(clock_in.clock_out);
             if(clock_out_time.diff(clock_in_time, 'hours') > 4){
                 classes += 'over ';
             }
@@ -468,7 +468,7 @@ export default {
                 let clock_in_time;
                 switch(this.group_by){
                     case 'date' :
-                        clock_in_time = new moment(clock_in.clock_in);
+                        clock_in_time = dayjs(clock_in.clock_in);
                         key = clock_in_time.format('YYYY-MM-DD');
                         break;
                     case 'client' :

@@ -69,7 +69,7 @@
     </div>
 </template>
 <script>
-import moment from 'moment';
+import dayjs from 'dayjs';
 import ViewScheduleOrdersTabTasks from './ViewScheduleOrdersTabTasks';
 import ViewAppointment from './ViewAppointment';
 import filtersMixin from '../mixins/Filters.js';
@@ -170,7 +170,7 @@ export default {
                 return;
             }
             let all = true;
-            let new_date = moment(this.date_mark);
+            let new_date = dayjs(this.date_mark);
             this.date_order.tasks.map(t => {
                 if (t.completion_date) {
                     t.invoiced_date = t.invoiced_date ? t.invoiced_date : new_date.format("YYYY-MM-DD");
@@ -194,8 +194,8 @@ export default {
             order.tasks.map(t => {
                 t.appointments.map(d => {
                     d.clock_ins.map(si => {
-                        var clock_in = moment(si.clock_in);
-                        var clock_out = moment(si.clock_out);
+                        var clock_in = dayjs(si.clock_in);
+                        var clock_out = dayjs(si.clock_out);
                         time += clock_out.diff(clock_in);
                     });
                 });

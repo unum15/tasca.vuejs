@@ -1,4 +1,4 @@
-import moment from 'moment';
+import dayjs from 'dayjs';
 export default {
     methods: {
         sortCompare(a, b, key, sortDesc, formatter) {
@@ -9,8 +9,8 @@ export default {
                 case 'date':
                     var value = 0;
                     if(a.date && b.date){
-                        var first_date = moment(a.date);
-                        var second_date = moment(b.date);
+                        var first_date = dayjs(a.date);
+                        var second_date = dayjs(b.date);
                         value = first_date.diff(second_date, 'days');
                     }
                     else{

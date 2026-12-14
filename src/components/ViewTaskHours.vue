@@ -201,7 +201,7 @@
     </div>
 </template>
 <script>
-import moment from 'moment'
+import dayjs from 'dayjs'
 import ViewHours from './ViewHours'
 import TextForm from './TextForm'
 import { mapState } from 'vuex'
@@ -291,10 +291,10 @@ export default {
                 })
         },
         timeDiff(start_time, stop_time) {
-            var start = moment(start_time)
-            var stop = moment()
+            var start = dayjs(start_time)
+            var stop = dayjs()
             if (stop_time) {
-                stop = moment(stop_time)
+                stop = dayjs(stop_time)
             }
             var diff = Math.round(stop.diff(start) / 36000) / 100
 
@@ -309,13 +309,13 @@ export default {
             if (time == null) {
                 return ''
             }
-            return moment(time).format('ddd MM-DD hh:mm a')
+            return dayjs(time).format('ddd MM-DD hh:mm a')
         },
         formatTime(time) {
             if (time == null) {
                 return ''
             }
-            return moment(time).format('MM-DD hh:mm a')
+            return dayjs(time).format('MM-DD hh:mm a')
         },
         markCompleted() {
             if (this.completed && this.task.completion_date) {
@@ -323,7 +323,7 @@ export default {
             }
             let task = {
                 completion_date: this.completed
-                    ? moment().format('YYYY-MM-DD')
+                    ? dayjs().format('YYYY-MM-DD')
                     : null,
             }
             this.$http.patch('/task/' + this.task_id, task)
@@ -334,7 +334,7 @@ export default {
             }
             let task = {
                 invoiced_date: this.invoiced
-                    ? moment().format('YYYY-MM-DD')
+                    ? dayjs().format('YYYY-MM-DD')
                     : null,
             }
             this.$http.patch('/task/' + this.task_id, task)
@@ -344,7 +344,7 @@ export default {
                 return
             }
             let task = {
-                billed_date: this.billed ? moment().format('YYYY-MM-DD') : null,
+                billed_date: this.billed ? dayjs().format('YYYY-MM-DD') : null,
             }
             this.$http.patch('/task/' + this.task_id, task)
             if (this.billed && !this.invoiced) {
@@ -367,16 +367,16 @@ export default {
         showClockIn() {
             this.modal_clock_in.current.date = null
             this.modal_clock_in.current.time = null
-            this.modal_clock_in.new.date = moment().format('YYYY-MM-DD')
-            this.modal_clock_in.new.time = moment().format('HH:mm')
+            this.modal_clock_in.new.date = dayjs().format('YYYY-MM-DD')
+            this.modal_clock_in.new.time = dayjs().format('HH:mm')
             //this.modal_clock_in.new.labor_activity_id = this.default_activity_id;
             this.modal_clock_in.title = 'Clock In'
             this.modal_clock_in.clock_in = true
             this.$refs['modal-clock-in'].show()
         },
         showClockOut() {
-            this.modal_clock_in.current.date = moment().format('YYYY-MM-DD')
-            this.modal_clock_in.current.time = moment().format('HH:mm')
+            this.modal_clock_in.current.date = dayjs().format('YYYY-MM-DD')
+            this.modal_clock_in.current.time = dayjs().format('HH:mm')
             this.modal_clock_in.current.labor_activity_id = this.clock_in.labor_activity_id
             this.modal_clock_in.current.notes = this.clock_in.notes
             this.modal_clock_in.title = 'Clock Out'
@@ -384,12 +384,12 @@ export default {
             this.$refs['modal-clock-in'].show()
         },
         showChange() {
-            this.modal_clock_in.current.date = moment().format('YYYY-MM-DD')
-            this.modal_clock_in.current.time = moment().format('HH:mm')
+            this.modal_clock_in.current.date = dayjs().format('YYYY-MM-DD')
+            this.modal_clock_in.current.time = dayjs().format('HH:mm')
             this.modal_clock_in.current.labor_activity_id = this.clock_in.labor_activity_id
             this.modal_clock_in.current.notes = null
-            this.modal_clock_in.new.date = moment().format('YYYY-MM-DD')
-            this.modal_clock_in.new.time = moment().format('HH:mm')
+            this.modal_clock_in.new.date = dayjs().format('YYYY-MM-DD')
+            this.modal_clock_in.new.time = dayjs().format('HH:mm')
             this.modal_clock_in.title = 'Change Clock In'
             this.modal_clock_in.clock_in = true
             this.$refs['modal-clock-in'].show()
@@ -511,7 +511,7 @@ export default {
             return this.appointments //.filter(appointment => (appointment.date>=this.today));
         },
         today() {
-            return moment().format('YYYY-MM-DD')
+            return dayjs().format('YYYY-MM-DD')
         },
     },
 }

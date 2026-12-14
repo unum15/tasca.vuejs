@@ -646,7 +646,7 @@
     </div>
 </template>
 <script>
-import moment from 'moment'
+import dayjs from 'dayjs'
 import TopMenu from './TopMenu'
 import AssetAddNumber from './AssetAddNumber'
 export default {
@@ -799,7 +799,7 @@ export default {
             this.appraisals.push({
                 id: null,
                 asset_id: this.asset_id,
-                date: moment().format('YYYY-MM-DD'),
+                date: dayjs().format('YYYY-MM-DD'),
                 appraisal: null
             });
         },

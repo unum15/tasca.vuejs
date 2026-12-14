@@ -113,7 +113,7 @@
     </div>
 </template>
 <script>
-import moment from 'moment';
+import dayjs from 'dayjs';
 import TopMenu from './TopMenu';
 import { mapState } from 'vuex';
 export default {
@@ -187,7 +187,7 @@ export default {
     },
     created() {
         this.contact_id = this.user_id;
-        let last_sunday = moment().startOf('week');
+        let last_sunday = dayjs().startOf('week');
         this.start_date = last_sunday.format('YYYY-MM-DD');
         this.stop_date = last_sunday.add(6, 'day').format('YYYY-MM-DD');
         this.getContacts();
@@ -199,7 +199,7 @@ export default {
                 return;
             }
             this.dates={};
-            for(let date=moment(this.stop_date);date.format('YYYY-MM-DD')>=this.start_date;date.subtract(1, 'day') ){
+            for(let date=dayjs(this.stop_date);date.format('YYYY-MM-DD')>=this.start_date;date = date.subtract(1, 'day') ){
                 this.dates[date.format('YYYY-MM-DD')] = [];
             }
             Object.keys(this.dates).map(d => {
@@ -217,10 +217,10 @@ export default {
             }
         },
         getDiff(clock_in,clock_out){
-            var start = moment(clock_in);
-            var stop = moment();
+            var start = dayjs(clock_in);
+            var stop = dayjs();
             if(clock_out){
-                stop = moment(clock_out);
+                stop = dayjs(clock_out);
             }
             var diff = Math.round(stop.diff(start)/36000)/100;
             return diff;
@@ -251,7 +251,7 @@ export default {
             return Math.round(time*100)/100;
         },
         formatTime(time){
-            return moment(time).format('hh:mm A');
+            return dayjs(time).format('hh:mm A');
         },
         total_time(dates){
             let time = 0;

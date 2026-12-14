@@ -388,7 +388,7 @@
     </div>
 </template>
 <script>
-import moment from 'moment'
+import dayjs from 'dayjs'
 import ViewAppointment from './ViewAppointment'
 import TextForm from './TextForm'
 import sortingMixin from '../mixins/Sorting.js'
@@ -424,7 +424,7 @@ export default {
                 task_id: null,
                 order_id: null,
             },
-            date: moment().format('YYYY-MM-DD'),
+            date: dayjs().format('YYYY-MM-DD'),
             crews: [],
             sortBy: 'date',
             view_days: 14,
@@ -641,13 +641,13 @@ export default {
                 })
         },
         previousDate() {
-            this.date = moment(this.date)
+            this.date = dayjs(this.date)
                 .subtract(1, 'day')
                 .format('YYYY-MM-DD')
             this.getTasks()
         },
         nextDate() {
-            this.date = moment(this.date)
+            this.date = dayjs(this.date)
                 .add(1, 'day')
                 .format('YYYY-MM-DD')
             this.getTasks()
@@ -755,8 +755,8 @@ export default {
             this.$http.patch('/order/' + item.order_id, order)
         },
         rowClass(item) {
-            var today = moment()
-            var window_date = moment(item.start_date).add(
+            var today = dayjs()
+            var window_date = dayjs(item.start_date).add(
                 item.service_window,
                 'days'
             )

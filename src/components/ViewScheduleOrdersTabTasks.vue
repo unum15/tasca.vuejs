@@ -51,7 +51,7 @@ f<template>
     </b-table>
 </template>
 <script>
-import moment from 'moment';
+import dayjs from 'dayjs';
 export default {
     name: 'ViewScheduleOrdersTabTasks',
     props: {
@@ -124,8 +124,8 @@ export default {
             var time = 0;
             dates.map(d =>{
                 d.clock_ins.map(si =>{
-                    var clock_in = moment(si.clock_in);
-                    var clock_out = moment(si.clock_out);
+                    var clock_in = dayjs(si.clock_in);
+                    var clock_out = dayjs(si.clock_out);
                     time += Math.round(clock_out.diff(clock_in));
                 });
             });
@@ -137,8 +137,8 @@ export default {
                 case 'date':
                     var value = 0;
                     if(a.date && b.date){
-                        var first_date = moment(a.date);
-                        var second_date = moment(b.date);
+                        var first_date = dayjs(a.date);
+                        var second_date = dayjs(b.date);
                         value = first_date.diff(second_date, 'days');
                     }
                     else{

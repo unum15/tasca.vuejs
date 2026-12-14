@@ -346,7 +346,7 @@
     </div>
 </template>
 <script>
-import moment from 'moment'
+import dayjs from 'dayjs'
 import TopMenu from './TopMenu'
 import { mapState } from 'vuex'
 import Treeselect from '@zanmato/vue3-treeselect'
@@ -830,7 +830,7 @@ export default {
     },
     computed: {
         today() {
-            return moment().format('YYYY-MM-DD')
+            return dayjs().format('YYYY-MM-DD')
         },
         ...mapState({
             user: state => state.user,

@@ -63,7 +63,7 @@
 </template>
 <script>
 import EditTask from './EditTask';
-import moment from 'moment';
+import dayjs from 'dayjs';
 export default {
     name: 'EditTasks',
     components: {
@@ -208,7 +208,7 @@ export default {
 		filtered_tasks(){
 			return this.tasks.filter(task => {
 				var show = true;
-				if((!this.filter.completed)&&((task.closed_date != null)&&((task.closed_date != '')))&&(task.closed_date < moment().subtract(400, 'days').format('YYYY-MM-DD'))){
+				if((!this.filter.completed)&&((task.closed_date != null)&&((task.closed_date != '')))&&(task.closed_date < dayjs().subtract(400, 'days').format('YYYY-MM-DD'))){
 					show = false;
 				}
 				return show;

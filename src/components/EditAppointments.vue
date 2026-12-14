@@ -12,7 +12,7 @@
 </template>
 <script>
 import EditAppointment from './EditAppointment';
-import moment from 'moment';
+import dayjs from 'dayjs';
 export default {
   name: 'EditAppointments',
   components: {
@@ -54,7 +54,7 @@ export default {
   },
   computed:{
     today() {
-			return moment().format('YYYY-MM-DD');
+			return dayjs().format('YYYY-MM-DD');
 		},
   },
   watch:{

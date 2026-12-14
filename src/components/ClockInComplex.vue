@@ -170,7 +170,7 @@
 </div>
 </template>
 <script>
-import moment from 'moment';
+import dayjs from 'dayjs';
 import Treeselect from '@zanmato/vue3-treeselect'
 import '@zanmato/vue3-treeselect/dist/vue3-treeselect.min.css'
 import treeNormalizer from '../common/TreeNormalizer.js';
@@ -220,10 +220,10 @@ export default {
     if(this.clock_in.id){
       this.$http.get('/clock_in/' + this.clock_in.id ).then(response => {
         this.my_clock_in = response.data
-        this.clock_in_date = moment(this.my_clock_in.clock_in).format('YYYY-MM-DD');
-        this.clock_in_time = moment(this.my_clock_in.clock_in).format('HH:mm:ss');
-        this.clock_out_date = moment(this.my_clock_in.clock_out).format('YYYY-MM-DD');
-        this.clock_out_time = moment(this.my_clock_in.clock_out).format('HH:mm:ss');
+        this.clock_in_date = dayjs(this.my_clock_in.clock_in).format('YYYY-MM-DD');
+        this.clock_in_time = dayjs(this.my_clock_in.clock_in).format('HH:mm:ss');
+        this.clock_out_date = dayjs(this.my_clock_in.clock_out).format('YYYY-MM-DD');
+        this.clock_out_time = dayjs(this.my_clock_in.clock_out).format('HH:mm:ss');
         this.getProjects();
         this.getOrders();
         this.getTasks();

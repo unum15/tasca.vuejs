@@ -350,7 +350,7 @@
 </template>
 <script>
 import TopMenu from './TopMenu'
-import moment from 'moment';
+import dayjs from 'dayjs';
 import backflows from '../common/Backflows.js';
 import { mapState } from 'vuex';
 import ApiDocuments from '../mixins/ApiDocuments.js';
@@ -824,7 +824,7 @@ export default {
     },
     computed:{
         today() {
-            return moment().format('YYYY-MM-DD');
+            return dayjs().format('YYYY-MM-DD');
         },
         includedBackflowAssemblies(){
             return this.backflow_assemblies.filter(a => a.include);

@@ -75,7 +75,7 @@
     </div>
 </template>
 <script>
-import moment from 'moment';
+import dayjs from 'dayjs';
 import backflows from '../common/Backflows.js';
 import ApiDocuments from '../mixins/ApiDocuments.js';
 import detailsIcon from '@/assets/details.png';
@@ -355,7 +355,7 @@ export default {
     },
     computed:{
         today() {
-            return moment().format('YYYY-MM-DD');
+            return dayjs().format('YYYY-MM-DD');
         },
     },
     watch: {

@@ -179,7 +179,7 @@ import TopMenu from './TopMenu';
 import ViewAppointment from './ViewAppointment';
 import treeNormalizer from '../common/TreeNormalizer.js';
 import treeFilter from '../common/TreeFilter.js';
-import moment from 'moment';
+import dayjs from 'dayjs';
 import { mapState } from 'vuex';
 export default {
     name: 'ViewAssignments',
@@ -279,7 +279,7 @@ export default {
         }
     },
     created() {
-        this.date = moment().format('YYYY-MM-DD');
+        this.date = dayjs().format('YYYY-MM-DD');
         this.$http.get('/order_status_types').then(response => {
 			this.order_status_types = response.data;
 		});
@@ -311,11 +311,11 @@ export default {
             });
         },
         previousDate(){
-            this.date = moment(this.date).subtract(1, 'day').format('YYYY-MM-DD');
+            this.date = dayjs(this.date).subtract(1, 'day').format('YYYY-MM-DD');
             this.getTasks();
         },
         nextDate(){
-            this.date = moment(this.date).add(1, 'day').format('YYYY-MM-DD');
+            this.date = dayjs(this.date).add(1, 'day').format('YYYY-MM-DD');
             this.getTasks();
         },
         filterByCrew(){
@@ -395,30 +395,30 @@ export default {
             if(!value){
                 return '';
             }
-            return moment(value).format('MM-DD');
+            return dayjs(value).format('MM-DD');
         },
         formatTime(value){
             if(value){
-                return moment('2019-01-01 ' + value).format('hh:mm A');
+                return dayjs('2019-01-01 ' + value).format('hh:mm A');
             }
             return null;
         },
         formatDateTime(value){
             if(value){
-                return moment(value).format('MM/DD hh:mm A');
+                return dayjs(value).format('MM/DD hh:mm A');
             }
             return null;
         },
         formatDateTimeToTime(value){
             if(value){
-                return moment(value).format('hh:mm A');
+                return dayjs(value).format('hh:mm A');
             }
             return null;
         },
         showClockInOverhead(){
             this.modal_overhead.clock_in = true;
-            this.modal_overhead.new.date = moment().format('YYYY-MM-DD');
-            this.modal_overhead.new.time = moment().format('HH:mm');
+            this.modal_overhead.new.date = dayjs().format('YYYY-MM-DD');
+            this.modal_overhead.new.time = dayjs().format('HH:mm');
             this.modal_overhead.new.labor_assignment_id = this.$store.state.settings['default_labor_assignment_id-labor_type_id-'+this.overhead_labor_type_id];
             this.modal_overhead.new.labor_activity_id = this.default_activity_id;
             this.modal_overhead.current.notes = null;
@@ -433,8 +433,8 @@ export default {
         showClockOutOverhead(){
             this.modal_overhead.clock_in = false;
             this.modal_overhead.title = "Clock Out";
-            this.modal_overhead.new.date = moment().format('YYYY-MM-DD');
-            this.modal_overhead.new.time = moment().format('HH:mm');
+            this.modal_overhead.new.date = dayjs().format('YYYY-MM-DD');
+            this.modal_overhead.new.time = dayjs().format('HH:mm');
             this.modal_overhead.new.labor_assignment_id = null;
             this.modal_overhead.new.labor_activity_id = null;
             this.modal_overhead.current.notes = null;
@@ -512,8 +512,8 @@ export default {
              });
         },
         clockInToCurrent(){
-            this.modal_overhead.current.date = moment(this.clock_in.clock_in).format('YYYY-MM-DD');
-            this.modal_overhead.current.time = moment(this.clock_in.clock_in).format('HH:mm');
+            this.modal_overhead.current.date = dayjs(this.clock_in.clock_in).format('YYYY-MM-DD');
+            this.modal_overhead.current.time = dayjs(this.clock_in.clock_in).format('HH:mm');
             if(this.clock_in.appointment){
                 this.modal_overhead.current.labor_assignment_id = this.clock_in.appointment.task.labor_assignment_id;
             }

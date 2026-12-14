@@ -60,7 +60,7 @@
   </div>
 </template>
 <script>
-import moment from "moment";
+import dayjs from "dayjs";
 import EditOrder from "./EditOrder";
 import { mapState } from "vuex";
 export default {
@@ -186,7 +186,7 @@ export default {
   },
   computed: {
     today() {
-      return moment().format("YYYY-MM-DD");
+      return dayjs().format("YYYY-MM-DD");
     },
     project_id() {
       return this.project.id;

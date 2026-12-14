@@ -1,4 +1,4 @@
-import moment from 'moment';
+import dayjs from 'dayjs';
 
 export default {
     passed(item) {
@@ -36,7 +36,7 @@ export default {
         ba.reading_notes = last_test.notes;
         ba.include_pdf = true;
         // A test from an earlier day stays as it was; editing today makes a new one.
-        if (moment(last_test.tested_on).isSame(moment(), 'day')) {
+        if (dayjs(last_test.tested_on).isSame(dayjs(), 'day')) {
             ba.test_id = last_test.id;
         }
     },

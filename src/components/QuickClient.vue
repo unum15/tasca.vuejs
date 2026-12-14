@@ -720,7 +720,7 @@
     </div>
 </template>
 <script>
-import moment from 'moment'
+import dayjs from 'dayjs'
 import TopMenu from './TopMenu'
 import EditEmails from './EditEmails'
 import EditPhoneNumbers from './EditPhoneNumbers'
@@ -1271,7 +1271,7 @@ export default {
     },
     computed: {
         today() {
-            return moment().format('YYYY-MM-DD')
+            return dayjs().format('YYYY-MM-DD')
         },
         ...mapState({
             user: state => state.user,

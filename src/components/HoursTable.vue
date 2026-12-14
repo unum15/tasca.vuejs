@@ -55,7 +55,7 @@
     </div>
 </template>
 <script>
-import moment from 'moment';
+import dayjs from 'dayjs';
 export default {
   name: 'HoursTable',
   props: {
@@ -131,11 +131,11 @@ export default {
       this.$refs.editTimeInput.focus();
     },
 		formatTimeStampToTime(value){
-			return moment(value).format('hh:mm A')
+			return dayjs(value).format('hh:mm A')
 		},
 		timeStampDiff(clock_in, clock_out){
-			var mclock_in = moment(clock_in);
-			var mclock_out = moment(clock_out);
+			var mclock_in = dayjs(clock_in);
+			var mclock_out = dayjs(clock_out);
 			var hours = mclock_out.diff(mclock_in)/3600000;
 			return hours.toFixed(1);
 		},

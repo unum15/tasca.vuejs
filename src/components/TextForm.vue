@@ -129,7 +129,7 @@
     </div>
 </template>
 <script>
-import moment from 'moment'
+import dayjs from 'dayjs'
 export default {
     name: 'TextForm',
     props: {
@@ -223,12 +223,12 @@ export default {
                 if (replace) {
                     switch (key) {
                         case 'time':
-                            replace = moment(
+                            replace = dayjs(
                                 this.sms_task.date + ' ' + value
-                            ).format('LT')
+                            ).format('h:mm A') // moment's 'LT' in US English
                             break
                         case 'date':
-                            replace = moment(value).format('ddd MM-DD')
+                            replace = dayjs(value).format('ddd MM-DD')
                             break
                         case 'start_date':
                         case 'order_date':
@@ -239,7 +239,7 @@ export default {
                         case 'closed_date':
                         case 'billed_date':
                         case 'hold_date':
-                            replace = moment(value).format('MM-DD')
+                            replace = dayjs(value).format('MM-DD')
                             break
                         case 'address':
                             replace = value.split(',')[0]

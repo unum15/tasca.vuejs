@@ -40,7 +40,7 @@
 </template>
 <script>
 import TopMenu from './TopMenu';
-import moment from 'moment';
+import dayjs from 'dayjs';
 import CreateBackflowTestReport from './CreateBackflowTestReport';
 import backflows from '../common/Backflows.js';
 import { mapState } from 'vuex';
@@ -139,7 +139,7 @@ export default {
     },
     computed:{
         today() {
-            return moment().format('YYYY-MM-DD');
+            return dayjs().format('YYYY-MM-DD');
         },
         ...mapState({
             user_id: state => state.user.id,
