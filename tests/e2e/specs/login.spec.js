@@ -2,10 +2,10 @@ describe('Login', () => {
   it('shows the operating company and signs in', () => {
     cy.visit('/');
     cy.contains('h1', 'E2E Operating Company');
-    cy.get('input[placeholder="Login"]').type(Cypress.env('login')).should('have.value', Cypress.env('login'));
+    cy.get('input[placeholder="Login"]').type(Cypress.expose('login')).should('have.value', Cypress.expose('login'));
     cy.get('#inputPassword')
-      .type(Cypress.env('password'), { log: false })
-      .should('have.value', Cypress.env('password'));
+      .type(Cypress.expose('password'), { log: false })
+      .should('have.value', Cypress.expose('password'));
     cy.contains('button', 'Sign in').click();
     cy.location('pathname').should('eq', '/clients');
     cy.contains('.navbar', 'Tasca');
@@ -20,7 +20,7 @@ describe('Login', () => {
     cy.on('uncaught:exception', () => false);
     const alerted = cy.stub().as('alert');
     cy.on('window:alert', alerted);
-    cy.get('input[placeholder="Login"]').type(Cypress.env('login'));
+    cy.get('input[placeholder="Login"]').type(Cypress.expose('login'));
     cy.get('#inputPassword').type('wrong-password');
     cy.contains('button', 'Sign in').click();
     cy.get('@alert').should('have.been.calledWith', 'invalid_credentials');

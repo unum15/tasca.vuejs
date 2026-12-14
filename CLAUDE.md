@@ -20,7 +20,7 @@ npm run test:e2e:full -- --headed
 E2E_KEEP_DB=1 npm run test:e2e:full                           # skip DB reset (~30s faster)
 ```
 
-E2E (`tests/e2e/run.sh`) needs the tasca.lumen docker-compose stack running (`docker compose -f ../tasca.lumen/docker-compose.yml start`; `../tasca.lumen` or `TASCA_LUMEN_DIR`). It recreates a separate `tasca_e2e` database (the `tasca` dev DB is untouched), seeds it with tasca.lumen's `E2eSeeder` (login `admin@example.com` / `adminpass`), serves the API on port 8001 and runs Cypress against the dev server. Tests fail on API 5xx, any `alert()` (the app alerts on failed API calls), uncaught exceptions, and browser console errors.
+E2E (`tests/e2e/run.sh`) needs the tasca.lumen docker-compose stack running (`docker compose -f ../tasca.lumen/docker-compose.yml start`; `../tasca.lumen` or `TASCA_LUMEN_DIR`). It recreates a separate `tasca_e2e` database (the `tasca` dev DB is untouched), seeds it with tasca.lumen's `E2eSeeder` (login `admin@example.com` / `adminpass`), serves the API on port 8001, starts the dev server on 8080 (`E2E_API_PORT`/`E2E_WEB_PORT`; it refuses a port already in use) and runs Cypress 16 (`cypress.config.js`; values go through `Cypress.expose()`, `Cypress.env()` is gone). Other args go to `cypress run`. Tests fail on API 5xx, any `alert()` (the app alerts on failed API calls), uncaught exceptions, and browser console errors.
 
 A change is considered verified when lint, unit, and full e2e all pass.
 

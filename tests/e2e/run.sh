@@ -3,6 +3,7 @@
 #
 #   npm run test:e2e:full                # headless
 #   npm run test:e2e:full -- --headed    # watch it run (extra args go to Cypress)
+#   npm run test:e2e:full -- --mode development   # dev build (Vue warnings)
 #   E2E_KEEP_DB=1 npm run test:e2e:full  # reuse the existing tasca_e2e (skip reset)
 #
 # Requires the tasca.lumen docker-compose stack (db + php) to be running.
@@ -14,11 +15,20 @@ LUMEN_DIR="${TASCA_LUMEN_DIR:-$VUE_DIR/../tasca.lumen}"
 E2E_DB=tasca_e2e
 E2E_PORT="${E2E_API_PORT:-8001}"
 API_CONTAINER=tasca-e2e-api
+WEB_PORT="${E2E_WEB_PORT:-8080}"
+SERVE_LOG="$(mktemp)"
+SERVE_PID=
 
 # (filters docker compose's noisy "version is obsolete" warning, keeps exit codes)
 compose() { docker compose -f "$LUMEN_DIR/docker-compose.yml" "$@" 2> >(grep -v 'is obsolete' >&2); }
 
-cleanup() { docker rm -f "$API_CONTAINER" >/dev/null 2>&1 || true; }
+cleanup() {
+  docker rm -f "$API_CONTAINER" >/dev/null 2>&1 || true
+  if [ -n "$SERVE_PID" ]; then
+    kill -- "-$SERVE_PID" 2>/dev/null || true
+  fi
+  rm -f "$SERVE_LOG"
+}
 trap cleanup EXIT
 
 if [ -z "${E2E_KEEP_DB:-}" ]; then
@@ -44,9 +54,38 @@ for _ in $(seq 1 30); do
 done
 curl -sf "http://localhost:$E2E_PORT/settings" >/dev/null || { echo "e2e API did not start"; docker logs "$API_CONTAINER"; exit 1; }
 
-echo "==> Running Cypress"
+# The app: vue-cli-service's dev server, in production mode unless --mode is given
+# (e.g. --mode development for Vue warnings; much slower).
+MODE=production
+CY_ARGS=()
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --mode) MODE="$2"; shift 2 ;;
+    --mode=*) MODE="${1#--mode=}"; shift ;;
+    --headless) shift ;;  # cypress run is headless by default
+    *) CY_ARGS+=("$1"); shift ;;
+  esac
+done
+
 cd "$VUE_DIR"
+# The dev server would quietly take the next free port; don't test someone else's.
+if curl -s -o /dev/null "http://localhost:$WEB_PORT/"; then
+  echo "Port $WEB_PORT is in use (another e2e run?); set E2E_WEB_PORT to use another."; exit 1
+fi
+echo "==> Starting the app on :$WEB_PORT ($MODE)"
+# Its own process group (setsid), so cleanup can stop npx and the server under it.
+TASCA_API_URL="http://localhost:$E2E_PORT/" setsid npx vue-cli-service serve --mode "$MODE" --port "$WEB_PORT" \
+  > "$SERVE_LOG" 2>&1 &
+SERVE_PID=$!
+for _ in $(seq 1 300); do
+  curl -sf "http://localhost:$WEB_PORT/" >/dev/null && break
+  kill -0 "$SERVE_PID" 2>/dev/null || { cat "$SERVE_LOG"; echo "dev server exited"; exit 1; }
+  sleep 1
+done
+curl -sf "http://localhost:$WEB_PORT/" >/dev/null || { cat "$SERVE_LOG"; echo "dev server did not start"; exit 1; }
+
+echo "==> Running Cypress"
 # VS Code terminals set this, which makes Cypress's Electron run as plain Node.
 unset ELECTRON_RUN_AS_NODE
-# --headless = `cypress run`; extra args (e.g. --headed, --spec ...) are passed through
-TASCA_API_URL="http://localhost:$E2E_PORT/" npx vue-cli-service test:e2e --headless "$@"
+# Extra args (e.g. --headed, --spec ...) are passed to `cypress run`.
+npx cypress run --config "baseUrl=http://localhost:$WEB_PORT/" ${CY_ARGS[@]+"${CY_ARGS[@]}"}
