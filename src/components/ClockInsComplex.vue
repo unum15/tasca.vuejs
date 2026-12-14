@@ -465,7 +465,7 @@ export default {
                     return;
                 }
                 let key = clock_in.contact.name;
-                let clock_in_time = null;
+                let clock_in_time;
                 switch(this.group_by){
                     case 'date' :
                         clock_in_time = new moment(clock_in.clock_in);

@@ -495,7 +495,7 @@ const BTable = {
     // by a computed), so a toggle also bumps `toggled` to recompute.
     const toggled = ref(0);
     const expandedItems = computed(() => {
-      toggled.value; // eslint-disable-line no-unused-expressions
+      toggled.value; // a dependency: recompute when details are toggled
       return Array.isArray(props.items)
         ? props.items.filter((item) => item && item._showDetails).map(trackOf)
         : [];

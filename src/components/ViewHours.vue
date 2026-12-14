@@ -137,9 +137,8 @@ export default {
             return moment(date+' '+time).format('dddd MM-DD hh:mm A')
         },
         editClockIn(clock_in,field){
-            var new_value = null;
             var old_value = !clock_in[field] ? '' : clock_in[field];
-            new_value = prompt('Change ' + field, old_value);
+            var new_value = prompt('Change ' + field, old_value);
             if(new_value != null){
                 clock_in[field] = new_value;
                 this.$http.patch('/clock_in/' + clock_in.id, clock_in);

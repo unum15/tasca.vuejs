@@ -31,7 +31,7 @@ A change is considered verified when lint, unit, and full e2e all pass.
 
 The app has moved from Vue 2 to Vue 3; `UPGRADE_PLAN.md` has the plan and what is left. Current setup:
 
-- Plain **Vue 3** (no `@vue/compat`). Lint rules forbid the old Vue 2 patterns (`slot`/`slot-scope`, `.native`, `$on`/`$off`, filters, `$listeners`, `$scopedSlots`).
+- Plain **Vue 3** (no `@vue/compat`). Lint (ESLint 10, flat config in `eslint.config.js`; `npm run lint` is plain `eslint .`, nothing lints on save) forbids the old Vue 2 patterns (`slot`/`slot-scope`, `.native`, `$on`/`$off`, filters, `$listeners`, `$scopedSlots`).
 - **bootstrap-vue-next** provides every `<b-*>` component and the `v-b-tooltip`/`v-b-popover` directives, registered in `src/bootstrapVueNext.js` under BootstrapVue 2's tag names (our templates were written for BootstrapVue 2, which is gone). Many go through local wrappers there that keep BootstrapVue's props, events and defaults (e.g. `b-table`, `b-alert`, `b-popover`, `b-form-file` as a native file input). `b-calendar` became a date input.
 - bootstrap-vue-next differs from BootstrapVue in ways the wrappers don't cover:
   - Its form inputs emit only `update:modelValue`. Our `@input`/`@change`/`@blur` listeners fall through to the native element: they still run after `v-model` updates, but get the DOM event instead of the value.

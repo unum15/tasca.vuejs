@@ -28,7 +28,7 @@ export default {
             try {
                 win.document.title = 'Loading...'
                 win.document.body.textContent = 'Loading...'
-            } catch (e) {
+            } catch {
                 // The window is still showing an earlier document; it gets replaced below.
             }
             return this.$http

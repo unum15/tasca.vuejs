@@ -7,8 +7,8 @@ import BootstrapVueNext from '@/bootstrapVueNext';
 
 const flush = async () => {
   for (let i = 0; i < 4; i += 1) {
-    await nextTick(); // eslint-disable-line no-await-in-loop
-    await new Promise((resolve) => setTimeout(resolve, 0)); // eslint-disable-line no-await-in-loop
+    await nextTick();
+    await new Promise((resolve) => setTimeout(resolve, 0));
   }
 };
 const mountTable = (template, data, methods = {}) => mount({
