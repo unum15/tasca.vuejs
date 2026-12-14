@@ -80,7 +80,8 @@
 </template>
 <script>
 import TopMenu from './TopMenu'
-import { mapState } from 'vuex'
+import { mapState } from 'pinia';
+import { useMainStore } from '@/store';
 export default {
     name: 'ViewClients',
     components: {
@@ -137,7 +138,7 @@ export default {
     created() {
         this.$http.get('/activity_levels').then(results => {
             this.activity_levels = results.data
-            this.activity_level_id = this.$store.state.user.show_maximium_activity_level_id
+            this.activity_level_id = useMainStore().user.show_maximium_activity_level_id
         })
     },
     methods: {
@@ -167,14 +168,14 @@ export default {
         },
     },
     computed: {
-        ...mapState({
-            vuex_show_maximium_activity_level_id: state =>
+        ...mapState(useMainStore, {
+            user_show_maximium_activity_level_id: state =>
                 state.user.show_maximium_activity_level_id,
         }),
     },
     watch: {
-        vuex_show_maximium_activity_level_id() {
-            this.activity_level_id = this.vuex_show_maximium_activity_level_id
+        user_show_maximium_activity_level_id() {
+            this.activity_level_id = this.user_show_maximium_activity_level_id
             this.refreshClients()
         },
     },

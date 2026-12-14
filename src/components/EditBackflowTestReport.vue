@@ -352,7 +352,8 @@
 import TopMenu from './TopMenu'
 import dayjs from 'dayjs';
 import backflows from '../common/Backflows.js';
-import { mapState } from 'vuex';
+import { mapState } from 'pinia';
+import { useMainStore } from '@/store';
 import ApiDocuments from '../mixins/ApiDocuments.js';
 export default {
     name: 'EditBackflowTestReport',
@@ -843,7 +844,7 @@ export default {
             });
             return reports;
         },
-        ...mapState({
+        ...mapState(useMainStore, {
           user_id: state => state.user.id,
           operator_id: state => state.settings.operating_company_client_id
         })

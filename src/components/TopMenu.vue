@@ -142,7 +142,8 @@
     </div>
 </template>
 <script>
-    import { mapState } from 'vuex';
+    import { mapState } from 'pinia';
+import { useMainStore } from '@/store';
     export default {
         name: 'TopMenu',
         methods: {
@@ -155,7 +156,7 @@
 			},
         },
         computed: {
-            ...mapState({
+            ...mapState(useMainStore, {
                 backflows: state => state.settings.backflows,
                 phreebooks: state => state.settings.phreebooks,
             }),

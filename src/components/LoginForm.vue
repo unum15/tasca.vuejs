@@ -47,6 +47,7 @@
 </template>
 
 <script>
+import { useMainStore } from '@/store';
 export default {
   name: 'LoginForm',
   data() {
@@ -60,7 +61,7 @@ export default {
     this.$http.get('/settings')
       .then(response => {
         this.company_name = response.data.operating_company.name;
-        this.$store.dispatch('saveSettings',response.data);
+        useMainStore().saveSettings(response.data);
         this.$http.get('/status')
           .then(response => {
             if(response.data.status == 'active'){
@@ -81,7 +82,7 @@ export default {
       if(response.data.bearer_token){
         localStorage.setItem('bearer_token', response.data.bearer_token);
       }
-      this.$store.dispatch('saveUser',response.data);
+      useMainStore().saveUser(response.data);
       this.$router.push('/clients');
     },
     resetPassword(){

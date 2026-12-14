@@ -209,7 +209,8 @@ import EditAppointments from "./EditAppointments";
 import Treeselect from "@zanmato/vue3-treeselect";
 import "@zanmato/vue3-treeselect/dist/vue3-treeselect.min.css";
 import treeNormalizer from "../common/TreeNormalizer.js";
-import { mapState } from "vuex";
+import { mapState } from 'pinia';
+import { useMainStore } from '@/store';
 import { toRaw } from "vue";
 
 // Task object -> its pending POST. The tabs in EditTasks remount when a task is added,
@@ -325,14 +326,14 @@ export default {
       return this.patching;
     },
     change_defaults() {
-      this.my_task.labor_assignment_id = this.$store.state.settings[
+      this.my_task.labor_assignment_id = useMainStore().settings[
         "default_labor_assignment_id-labor_type_id-" +
           this.my_task.labor_type_id
       ];
-      this.my_task.task_status_id = this.$store.state.settings[
+      this.my_task.task_status_id = useMainStore().settings[
         "default_task_status_id-labor_type_id-" + this.my_task.labor_type_id
       ];
-      this.my_task.task_action_id = this.$store.state.settings[
+      this.my_task.task_action_id = useMainStore().settings[
         "default_task_action_id-labor_type_id-" + this.my_task.labor_type_id
       ];
     },
@@ -387,7 +388,7 @@ export default {
                 return a.sort_order > b.sort_order
             })
     },
-    ...mapState({
+    ...mapState(useMainStore, {
       settings: (state) => state.settings.backflows,
     }),
   },

@@ -14,72 +14,61 @@ vi.mock('@/store/idb', () => ({
 }));
 
 import idb from '@/store/idb';
-import store from '@/store/index';
+import { createPinia, setActivePinia } from 'pinia';
+import { useMainStore } from '@/store/index';
 
-const BLANK = { settings: {}, user: {}, filters: {} };
+let store;
 
 beforeEach(() => {
-  store.replaceState({ ...BLANK });
+  setActivePinia(createPinia());
+  store = useMainStore();
   vi.clearAllMocks();
 });
 
-describe('mutations', () => {
-  it('setSettings updates state', () => {
-    store.commit('setSettings', { theme: 'dark' });
-    expect(store.state.settings).toEqual({ theme: 'dark' });
-  });
-
-  it('setUser updates state', () => {
-    store.commit('setUser', { name: 'Kyle' });
-    expect(store.state.user).toEqual({ name: 'Kyle' });
-  });
-
-  it('clearState resets settings and user', () => {
-    store.commit('setSettings', { company: 'Tasca' });
-    store.commit('setUser', { name: 'Kyle' });
-    store.commit('clearState');
-    expect(store.state.settings).toEqual({});
-    expect(store.state.user).toEqual({});
+describe('state', () => {
+  it('starts empty', () => {
+    expect(store.settings).toEqual({});
+    expect(store.user).toEqual({});
   });
 });
 
 describe('actions', () => {
-  it('saveSettings commits to state and persists', async () => {
-    await store.dispatch('saveSettings', { company: 'Tasca' });
-    expect(store.state.settings).toEqual({ company: 'Tasca' });
+  it('saveSettings updates state and persists', async () => {
+    await store.saveSettings({ company: 'Tasca' });
+    expect(store.settings).toEqual({ company: 'Tasca' });
     expect(idb.saveSettings).toHaveBeenCalledWith({ company: 'Tasca' });
   });
 
-  it('saveUser commits to state and persists', async () => {
-    await store.dispatch('saveUser', { name: 'Kyle' });
-    expect(store.state.user).toEqual({ name: 'Kyle' });
+  it('saveUser updates state and persists', async () => {
+    await store.saveUser({ name: 'Kyle' });
+    expect(store.user).toEqual({ name: 'Kyle' });
     expect(idb.saveUser).toHaveBeenCalledWith({ name: 'Kyle' });
   });
 
   it('restoreData loads settings and user from idb', async () => {
-    await store.dispatch('restoreData');
-    expect(store.state.settings).toEqual({ company: 'Tasca' });
-    expect(store.state.user).toEqual({ name: 'Kyle' });
+    await store.restoreData();
+    expect(store.settings).toEqual({ company: 'Tasca' });
+    expect(store.user).toEqual({ name: 'Kyle' });
   });
 
   it('clearData resets state and removes all idb records', async () => {
-    store.commit('setSettings', { company: 'Tasca' });
-    store.commit('setUser', { name: 'Kyle' });
-    await store.dispatch('clearData');
-    expect(store.state.settings).toEqual({});
-    expect(store.state.user).toEqual({});
+    store.settings = { company: 'Tasca' };
+    store.user = { name: 'Kyle' };
+    await store.clearData();
+    expect(store.settings).toEqual({});
+    expect(store.user).toEqual({});
     expect(idb.deleteSettings).toHaveBeenCalled();
     expect(idb.deleteUser).toHaveBeenCalled();
     expect(idb.deleteFilters).toHaveBeenCalled();
   });
 
   it('saveFilters delegates to idb', async () => {
-    await store.dispatch('saveFilters', { filters: { name: 'test' }, name: 'clients' });
+    await store.saveFilters({ name: 'test' }, 'clients');
     expect(idb.saveFilters).toHaveBeenCalledWith({ name: 'test' }, 'clients');
   });
 
   it('getFilters returns value from idb', async () => {
-    const result = await store.dispatch('getFilters', { name: 'clients' });
+    const result = await store.getFilters('clients');
     expect(result).toEqual({ search: 'test' });
   });
 });

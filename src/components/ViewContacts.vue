@@ -42,7 +42,8 @@
 </template>
 <script>
 import TopMenu from './TopMenu';
-import { mapState } from 'vuex';
+import { mapState } from 'pinia';
+import { useMainStore } from '@/store';
 export default {
     name: 'ViewContacts',
     components: {
@@ -87,7 +88,7 @@ export default {
         this.$http.get('/activity_levels').then((results) => {
             this.activity_levels = results.data;
         });
-        this.activity_level_id = this.vuex_show_maximium_activity_level_id;
+        this.activity_level_id = this.user_show_maximium_activity_level_id;
         this.getContacts();
     },
     methods: {
@@ -100,13 +101,13 @@ export default {
         }
     },
     computed: {
-        ...mapState({
-          vuex_show_maximium_activity_level_id: state => state.user.show_maximium_activity_level_id
+        ...mapState(useMainStore, {
+          user_show_maximium_activity_level_id: state => state.user.show_maximium_activity_level_id
         })
     },
     watch: {
-        vuex_show_maximium_activity_level_id (){
-            this.activity_level_id = this.vuex_show_maximium_activity_level_id;
+        user_show_maximium_activity_level_id (){
+            this.activity_level_id = this.user_show_maximium_activity_level_id;
             this.getContacts();
         }
     }

@@ -55,7 +55,8 @@
 import TopMenu from './TopMenu';
 import CreateBackflowTestReport from './CreateBackflowTestReport';
 import backflows from '../common/Backflows.js';
-import { mapState } from 'vuex';
+import { mapState } from 'pinia';
+import { useMainStore } from '@/store';
 export default {
     name: 'CreateBackflowTestReportProperty',
     components: {
@@ -185,7 +186,7 @@ export default {
         },
     },
     computed:{
-        ...mapState({
+        ...mapState(useMainStore, {
             user_id: state => state.user.id,
             operator_id: state => state.settings.operating_company_client_id
         }),

@@ -180,7 +180,8 @@ import ViewAppointment from './ViewAppointment';
 import treeNormalizer from '../common/TreeNormalizer.js';
 import treeFilter from '../common/TreeFilter.js';
 import dayjs from 'dayjs';
-import { mapState } from 'vuex';
+import { mapState } from 'pinia';
+import { useMainStore } from '@/store';
 export default {
     name: 'ViewAssignments',
     components: {
@@ -419,7 +420,7 @@ export default {
             this.modal_overhead.clock_in = true;
             this.modal_overhead.new.date = dayjs().format('YYYY-MM-DD');
             this.modal_overhead.new.time = dayjs().format('HH:mm');
-            this.modal_overhead.new.labor_assignment_id = this.$store.state.settings['default_labor_assignment_id-labor_type_id-'+this.overhead_labor_type_id];
+            this.modal_overhead.new.labor_assignment_id = useMainStore().settings['default_labor_assignment_id-labor_type_id-'+this.overhead_labor_type_id];
             this.modal_overhead.new.labor_activity_id = this.default_activity_id;
             this.modal_overhead.current.notes = null;
             if(this.clock_in){
@@ -456,7 +457,7 @@ export default {
                    alert('This labor assignment has no associated order_id please update in labor mappings');
                    return;
                 }
-                if(this.modal_overhead.current.labor_assignment_id == this.$store.state.settings['default_labor_assignment_id-labor_type_id-'+this.overhead_labor_type_id]){
+                if(this.modal_overhead.current.labor_assignment_id == useMainStore().settings['default_labor_assignment_id-labor_type_id-'+this.overhead_labor_type_id]){
                    alert('Please select assignment for clock out.');
                    return;
                 }                
@@ -503,7 +504,7 @@ export default {
                  clock_in : this.modal_overhead.new.date + ' ' + this.modal_overhead.new.time,
                  labor_assignment_id: this.modal_overhead.new.labor_assignment_id,
                  labor_activity_id: this.modal_overhead.new.labor_activity_id,
-                 contact_id: this.$store.state.user.id
+                 contact_id: useMainStore().user.id
              };
              this.$http.post('/clock_in/assigned', clock_in).then(response => {
                  this.clock_in = response.data.data;
@@ -558,7 +559,7 @@ export default {
             }
             return [];
         },
-        ...mapState({
+        ...mapState(useMainStore, {
           contact_name: state => state.user.name,
           overhead_labor_type_id: state => state.settings.overhead_labor_type_id,
           default_activity_id: state => state.settings.default_labor_activity_id

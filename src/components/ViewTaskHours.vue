@@ -204,7 +204,8 @@
 import dayjs from 'dayjs'
 import ViewHours from './ViewHours'
 import TextForm from './TextForm'
-import { mapState } from 'vuex'
+import { mapState } from 'pinia';
+import { useMainStore } from '@/store';
 import Treeselect from '@zanmato/vue3-treeselect'
 import treeFilter from '../common/TreeFilter.js'
 import treeNormalizer from '../common/TreeNormalizer.js'
@@ -493,7 +494,7 @@ export default {
             }
             return clock_ins[0]
         },
-        ...mapState({
+        ...mapState(useMainStore, {
             user_id: state => state.user.id,
             default_activity_id: state =>
                 state.settings.default_labor_activity_id,

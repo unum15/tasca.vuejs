@@ -186,7 +186,8 @@
 import dayjs from 'dayjs';
 import TopMenu from './TopMenu';
 import FileSaver from 'file-saver';
-import { mapState } from 'vuex';
+import { mapState } from 'pinia';
+import { useMainStore } from '@/store';
 import ClockInComplex from './ClockInComplex';
 export default {
     name: 'ViewClockIns',
@@ -488,7 +489,7 @@ export default {
             });
             return groups;
         },
-        ...mapState({
+        ...mapState(useMainStore, {
           user_id: state => state.user.id,
           operator_id: state => state.settings.operating_company_client_id,
           clock_in_reminder_minutes: state => state.settings.clock_in_reminder_minutes,

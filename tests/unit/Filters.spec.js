@@ -1,5 +1,13 @@
 import { shallowMount } from '@vue/test-utils';
+import { createPinia } from 'pinia';
 import Filters from '@/mixins/Filters';
+
+vi.mock('@/store/idb', () => ({
+  default: {
+    saveFilters: vi.fn().mockResolvedValue(undefined),
+    getFilters: vi.fn().mockResolvedValue(undefined),
+  },
+}));
 
 const TestComponent = {
   mixins: [Filters],
@@ -9,11 +17,9 @@ const TestComponent = {
   },
 };
 
-const storeMock = { dispatch: vi.fn().mockResolvedValue(undefined) };
-
 function mount(filtersObj) {
   const wrapper = shallowMount(TestComponent, {
-    global: { mocks: { $store: storeMock } },
+    global: { plugins: [createPinia()] },
   });
   wrapper.vm.filters = filtersObj;
   return wrapper;

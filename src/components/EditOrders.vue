@@ -62,7 +62,8 @@
 <script>
 import dayjs from "dayjs";
 import EditOrder from "./EditOrder";
-import { mapState } from "vuex";
+import { mapState } from 'pinia';
+import { useMainStore } from '@/store';
 export default {
   name: "EditOrders",
   components: {
@@ -125,7 +126,7 @@ export default {
         properties: [{ id: this.default_property_id }],
         recurrences: 1,
         renewable: false,
-        service_window: this.$store.state.user.default_service_window,
+        service_window: useMainStore().user.default_service_window,
         notes: null,
         tasks: [],
       };
@@ -197,7 +198,7 @@ export default {
       }
       return null;
     },
-    ...mapState({
+    ...mapState(useMainStore, {
       default_closed_orders_days: (state) =>
         state.settings.default_closed_orders_days,
     }),

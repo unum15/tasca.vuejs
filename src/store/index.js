@@ -1,64 +1,51 @@
-import { createStore } from 'vuex';
+import { defineStore } from 'pinia';
 import idb from '@/store/idb';
 
-const store = createStore({
-  state: {
+// The settings and the logged-in user, persisted to IndexedDB (see idb.js), plus
+// IndexedDB access for saved table filters and queued API calls.
+// In components: `useMainStore().user`, or `mapState(useMainStore, {...})`.
+export const useMainStore = defineStore('main', {
+  state: () => ({
     settings: {},
     user: {},
-    filters: {}
-  },
-  mutations: {
-    setSettings(state, settings) {
-      state.settings = settings;
-    },
-    setUser(state, user) {
-      state.user = user;
-    },
-    clearState(state) {
-      state.settings = {};
-      state.user = {};
-    },
-  },
+  }),
   actions: {
-    async saveSettings(context, settings) {
-      context.commit('setSettings', settings);
+    async saveSettings(settings) {
+      this.settings = settings;
       await idb.saveSettings(settings);
     },
-    async saveUser(context, user) {
-      context.commit('setUser', user);
+    async saveUser(user) {
+      this.user = user;
       await idb.saveUser(user);
     },
-    async saveFilters(_context, {filters, name}) {
+    async saveFilters(filters, name) {
       await idb.saveFilters(filters, name);
     },
-    async getFilters(_context, {name}) {
+    async getFilters(name) {
       return await idb.getFilters(name);
     },
-    async restoreData(context) {
-      let settings = await idb.getSettings();
-      context.commit('setSettings', settings);
-      let user = await idb.getUser();
-      context.commit('setUser', user);
+    async restoreData() {
+      this.settings = await idb.getSettings();
+      this.user = await idb.getUser();
     },
-    async clearData(context) {
-      context.commit('clearState');
+    async clearData() {
+      this.settings = {};
+      this.user = {};
       await idb.deleteSettings();
       await idb.deleteUser();
       await idb.deleteFilters();
     },
-    async saveCall(_context, payload) {
+    async saveCall(payload) {
       return await idb.saveCall(payload);
     },
-    async updateCall(_context, payload) {
+    async updateCall(payload) {
       return await idb.updateCall(payload);
     },
     async getCalls() {
       return await idb.getCalls();
     },
-    async deleteCall(_context, id) {
+    async deleteCall(id) {
       return await idb.deleteCall(id);
     },
-  }
+  },
 });
-
-export default store;

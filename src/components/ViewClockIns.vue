@@ -165,7 +165,8 @@
 <script>
 import dayjs from 'dayjs';
 import TopMenu from './TopMenu';
-import { mapState } from 'vuex';
+import { mapState } from 'pinia';
+import { useMainStore } from '@/store';
 import Treeselect from '@zanmato/vue3-treeselect';
 import '@zanmato/vue3-treeselect/dist/vue3-treeselect.min.css';
 import treeNormalizer from '../common/TreeNormalizer.js';
@@ -336,7 +337,7 @@ export default {
             });
             return Math.round(time*100)/100;
         },
-        ...mapState({
+        ...mapState(useMainStore, {
           user_id: state => state.user.id,
           operator_id: state => state.settings.operating_company_client_id
         }),

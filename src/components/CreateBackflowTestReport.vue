@@ -75,6 +75,7 @@
     </div>
 </template>
 <script>
+import { useMainStore } from '@/store';
 import dayjs from 'dayjs';
 import backflows from '../common/Backflows.js';
 import ApiDocuments from '../mixins/ApiDocuments.js';
@@ -245,7 +246,7 @@ export default {
         async saveDBI (index) {
             let item = this.my_backflow_assemblies[index];
             if(!item.backflow_test_report_id && !item.backflow_test_report_id_local){
-                item.backflow_test_report_id_local = await this.$store.dispatch('saveCall',{method: 'post', url: '/backflow_test_report', payload: {backflow_assembly_id: item.id, backflow_installed_to_code: true, 'report_date': this.today}, index})
+                item.backflow_test_report_id_local = await useMainStore().saveCall({method: 'post', url: '/backflow_test_report', payload: {backflow_assembly_id: item.id, backflow_installed_to_code: true, 'report_date': this.today}, index})
             }
             let passed = this.passed(item);
             let test = {
@@ -259,14 +260,14 @@ export default {
             };
             if(!item.test_id){
                 if(!item.id_local) {
-                    item.id_local = await this.$store.dispatch('saveCall',{method: 'post', url: '/backflow_test', payload: test, index})
+                    item.id_local = await useMainStore().saveCall({method: 'post', url: '/backflow_test', payload: test, index})
                 }
                 else {
-                    await this.$store.dispatch('updateCall',{id: item.id_local, method: 'post', url: '/backflow_test', payload: test, index})
+                    await useMainStore().updateCall({id: item.id_local, method: 'post', url: '/backflow_test', payload: test, index})
                 }
             }
             else{
-                await this.$store.dispatch('saveCall',{method: 'patch', url: '/backflow_test/' + item.test_id, payload: test, index})
+                await useMainStore().saveCall({method: 'patch', url: '/backflow_test/' + item.test_id, payload: test, index})
             }
         },
         async saveFromDBI (){
@@ -274,7 +275,7 @@ export default {
                 return
             }
             this.saving = true;
-            const calls = await this.$store.dispatch('getCalls');
+            const calls = await useMainStore().getCalls();
             let response
             for(let x = 0; x < calls.length; x++){
                 let call = calls[x]
@@ -284,7 +285,7 @@ export default {
                             this.$http.patch(call.url, call.payload)
                         }
                         finally{
-                            await this.$store.dispatch('deleteCall', call.id)                                    
+                            await useMainStore().deleteCall(call.id)                                    
                         }
                         break;
                     case 'post' :
@@ -295,7 +296,7 @@ export default {
                                     this.my_backflow_assemblies[call.index].backflow_test_report_id = response.data.data.id;
                                 }
                                 finally{
-                                    await this.$store.dispatch('deleteCall', call.id)                                    
+                                    await useMainStore().deleteCall(call.id)                                    
                                 }
                                 break
                             case '/backflow_test':
@@ -304,7 +305,7 @@ export default {
                                     response = await this.$http.post(call.url, call.payload)                 
                                 }
                                 finally{
-                                    await this.$store.dispatch('deleteCall', call.id)                                    
+                                    await useMainStore().deleteCall(call.id)                                    
                                 }
                                 break
                         }
