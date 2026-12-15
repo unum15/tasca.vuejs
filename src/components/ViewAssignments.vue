@@ -129,7 +129,7 @@
                 :filter="filter"
                 :filter-function="filterTasks"
                 :sort-by="sort_by"
-                class="text-left"
+                class="text-start"
                 :sort-compare="sortCompare"
                 >
                 <template v-slot:cell(order_name)="data">
@@ -179,8 +179,9 @@ import TopMenu from './TopMenu';
 import ViewAppointment from './ViewAppointment';
 import treeNormalizer from '../common/TreeNormalizer.js';
 import treeFilter from '../common/TreeFilter.js';
-import moment from 'moment';
-import { mapState } from 'vuex';
+import dayjs from 'dayjs';
+import { mapState } from 'pinia';
+import { useMainStore } from '@/store';
 export default {
     name: 'ViewAssignments',
     components: {
@@ -279,7 +280,7 @@ export default {
         }
     },
     created() {
-        this.date = moment().format('YYYY-MM-DD');
+        this.date = dayjs().format('YYYY-MM-DD');
         this.$http.get('/order_status_types').then(response => {
 			this.order_status_types = response.data;
 		});
@@ -311,11 +312,11 @@ export default {
             });
         },
         previousDate(){
-            this.date = moment(this.date).subtract(1, 'day').format('YYYY-MM-DD');
+            this.date = dayjs(this.date).subtract(1, 'day').format('YYYY-MM-DD');
             this.getTasks();
         },
         nextDate(){
-            this.date = moment(this.date).add(1, 'day').format('YYYY-MM-DD');
+            this.date = dayjs(this.date).add(1, 'day').format('YYYY-MM-DD');
             this.getTasks();
         },
         filterByCrew(){
@@ -395,31 +396,31 @@ export default {
             if(!value){
                 return '';
             }
-            return moment(value).format('MM-DD');
+            return dayjs(value).format('MM-DD');
         },
         formatTime(value){
             if(value){
-                return moment('2019-01-01 ' + value).format('hh:mm A');
+                return dayjs('2019-01-01 ' + value).format('hh:mm A');
             }
             return null;
         },
         formatDateTime(value){
             if(value){
-                return moment(value).format('MM/DD hh:mm A');
+                return dayjs(value).format('MM/DD hh:mm A');
             }
             return null;
         },
         formatDateTimeToTime(value){
             if(value){
-                return moment(value).format('hh:mm A');
+                return dayjs(value).format('hh:mm A');
             }
             return null;
         },
         showClockInOverhead(){
             this.modal_overhead.clock_in = true;
-            this.modal_overhead.new.date = moment().format('YYYY-MM-DD');
-            this.modal_overhead.new.time = moment().format('HH:mm');
-            this.modal_overhead.new.labor_assignment_id = this.$store.state.settings['default_labor_assignment_id-labor_type_id-'+this.overhead_labor_type_id];
+            this.modal_overhead.new.date = dayjs().format('YYYY-MM-DD');
+            this.modal_overhead.new.time = dayjs().format('HH:mm');
+            this.modal_overhead.new.labor_assignment_id = useMainStore().settings['default_labor_assignment_id-labor_type_id-'+this.overhead_labor_type_id];
             this.modal_overhead.new.labor_activity_id = this.default_activity_id;
             this.modal_overhead.current.notes = null;
             if(this.clock_in){
@@ -433,8 +434,8 @@ export default {
         showClockOutOverhead(){
             this.modal_overhead.clock_in = false;
             this.modal_overhead.title = "Clock Out";
-            this.modal_overhead.new.date = moment().format('YYYY-MM-DD');
-            this.modal_overhead.new.time = moment().format('HH:mm');
+            this.modal_overhead.new.date = dayjs().format('YYYY-MM-DD');
+            this.modal_overhead.new.time = dayjs().format('HH:mm');
             this.modal_overhead.new.labor_assignment_id = null;
             this.modal_overhead.new.labor_activity_id = null;
             this.modal_overhead.current.notes = null;
@@ -456,7 +457,7 @@ export default {
                    alert('This labor assignment has no associated order_id please update in labor mappings');
                    return;
                 }
-                if(this.modal_overhead.current.labor_assignment_id == this.$store.state.settings['default_labor_assignment_id-labor_type_id-'+this.overhead_labor_type_id]){
+                if(this.modal_overhead.current.labor_assignment_id == useMainStore().settings['default_labor_assignment_id-labor_type_id-'+this.overhead_labor_type_id]){
                    alert('Please select assignment for clock out.');
                    return;
                 }                
@@ -503,7 +504,7 @@ export default {
                  clock_in : this.modal_overhead.new.date + ' ' + this.modal_overhead.new.time,
                  labor_assignment_id: this.modal_overhead.new.labor_assignment_id,
                  labor_activity_id: this.modal_overhead.new.labor_activity_id,
-                 contact_id: this.$store.state.user.id
+                 contact_id: useMainStore().user.id
              };
              this.$http.post('/clock_in/assigned', clock_in).then(response => {
                  this.clock_in = response.data.data;
@@ -512,8 +513,8 @@ export default {
              });
         },
         clockInToCurrent(){
-            this.modal_overhead.current.date = moment(this.clock_in.clock_in).format('YYYY-MM-DD');
-            this.modal_overhead.current.time = moment(this.clock_in.clock_in).format('HH:mm');
+            this.modal_overhead.current.date = dayjs(this.clock_in.clock_in).format('YYYY-MM-DD');
+            this.modal_overhead.current.time = dayjs(this.clock_in.clock_in).format('HH:mm');
             if(this.clock_in.appointment){
                 this.modal_overhead.current.labor_assignment_id = this.clock_in.appointment.task.labor_assignment_id;
             }
@@ -558,7 +559,7 @@ export default {
             }
             return [];
         },
-        ...mapState({
+        ...mapState(useMainStore, {
           contact_name: state => state.user.name,
           overhead_labor_type_id: state => state.settings.overhead_labor_type_id,
           default_activity_id: state => state.settings.default_labor_activity_id

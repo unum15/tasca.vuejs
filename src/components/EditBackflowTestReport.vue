@@ -131,7 +131,7 @@
                                 {{ data.value.length }}
                             </template>
                              <template v-slot:cell(show_details)="row">
-                                <b-button size="sm" @click="row.toggleDetails" class="mr-2">
+                                <b-button size="sm" @click="row.toggleDetails" class="me-2">
                                   {{ row.detailsShowing ? 'Hide' : 'Show'}} Details
                                 </b-button>
                               </template>
@@ -350,9 +350,10 @@
 </template>
 <script>
 import TopMenu from './TopMenu'
-import moment from 'moment';
+import dayjs from 'dayjs';
 import backflows from '../common/Backflows.js';
-import { mapState } from 'vuex';
+import { mapState } from 'pinia';
+import { useMainStore } from '@/store';
 import ApiDocuments from '../mixins/ApiDocuments.js';
 export default {
     name: 'EditBackflowTestReport',
@@ -797,7 +798,6 @@ export default {
         checkPassed(item){
             item.backflow_type = this.backflow_assembly.backflow_type;
             item.passed = this.passed(item);
-            this.$root.$emit('bv::refresh::table', 'tests-table')
         },
         deleteTest(id) {
             if(confirm("Delete test?")){
@@ -825,7 +825,7 @@ export default {
     },
     computed:{
         today() {
-            return moment().format('YYYY-MM-DD');
+            return dayjs().format('YYYY-MM-DD');
         },
         includedBackflowAssemblies(){
             return this.backflow_assemblies.filter(a => a.include);
@@ -844,7 +844,7 @@ export default {
             });
             return reports;
         },
-        ...mapState({
+        ...mapState(useMainStore, {
           user_id: state => state.user.id,
           operator_id: state => state.settings.operating_company_client_id
         })

@@ -16,7 +16,7 @@
 </div>
 </template>
 <script>
-import moment from 'moment'
+import dayjs from 'dayjs'
 export default {
   name: 'EditClockInModule',
   components: {
@@ -46,10 +46,10 @@ export default {
   },
   computed: {
     total(){
-      var start = moment(this.my_clock_in.clock_in)
-      var stop = moment();
+      var start = dayjs(this.my_clock_in.clock_in)
+      var stop = dayjs();
       if(this.my_clock_in.clock_out){
-          stop = moment(this.my_clock_in.clock_out)
+          stop = dayjs(this.my_clock_in.clock_out)
       }
       var diff = Math.round(stop.diff(start)/36000)/100
       

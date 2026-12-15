@@ -163,9 +163,10 @@
     </div>
 </template>
 <script>
-import moment from 'moment';
+import dayjs from 'dayjs';
 import TopMenu from './TopMenu';
-import { mapState } from 'vuex';
+import { mapState } from 'pinia';
+import { useMainStore } from '@/store';
 import Treeselect from '@zanmato/vue3-treeselect';
 import '@zanmato/vue3-treeselect/dist/vue3-treeselect.min.css';
 import treeNormalizer from '../common/TreeNormalizer.js';
@@ -258,7 +259,7 @@ export default {
         this.$http.get('/labor_activities').then(response => {
             this.labor_activities = response.data.data;
         });
-        this.date = moment().format('YYYY-MM-DD');
+        this.date = dayjs().format('YYYY-MM-DD');
         this.getContacts();
         this.getClockIns();
     },
@@ -273,7 +274,7 @@ export default {
             }
         },
         getClockIns(){
-            let start_date = moment(this.date).subtract(this.days_back,'days').format('YYYY-MM-DD');
+            let start_date = dayjs(this.date).subtract(this.days_back,'days').format('YYYY-MM-DD');
             let params = '?start_date=' + start_date + '&stop_date=' + this.date + '&type=' + this.clock_in_type;
             if(this.contact_id){
                 params += '&contact_id=' + this.contact_id;
@@ -283,18 +284,18 @@ export default {
             });
         },
         nextDate(){
-            this.date = moment(this.date).add(1, 'day').format('YYYY-MM-DD');
+            this.date = dayjs(this.date).add(1, 'day').format('YYYY-MM-DD');
             this.getClockIns();
         },
         previousDate(){
-            this.date = moment(this.date).subtract(1, 'day').format('YYYY-MM-DD');
+            this.date = dayjs(this.date).subtract(1, 'day').format('YYYY-MM-DD');
             this.getClockIns();
         },
         getDiff(clock_in,clock_out){
-            var start = moment(clock_in);
-            var stop = moment();
+            var start = dayjs(clock_in);
+            var stop = dayjs();
             if(clock_out){
-                stop = moment(clock_out);
+                stop = dayjs(clock_out);
             }
             var diff = Math.round(stop.diff(start)/36000)/100;
             return diff;
@@ -336,7 +337,7 @@ export default {
             });
             return Math.round(time*100)/100;
         },
-        ...mapState({
+        ...mapState(useMainStore, {
           user_id: state => state.user.id,
           operator_id: state => state.settings.operating_company_client_id
         }),

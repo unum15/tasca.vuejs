@@ -1,3 +1,4 @@
+import { useMainStore } from '@/store';
 export default {
     data () {
         return {
@@ -12,7 +13,7 @@ export default {
             this.filters_name = name;
             this.filters_defaults = defaults;
             filters.forEach(f => (this.filters[f] = ''));
-            this.$store.dispatch('getFilters',{name:this.filters_name}).then((filters) => this.filtersLoad(filters));
+            useMainStore().getFilters(this.filters_name).then((filters) => this.filtersLoad(filters));
         },
         filterColumns(items){
             let filtered_items = items;
@@ -64,7 +65,7 @@ export default {
             this.filtersUpdated();
         },
         filtersSave(){
-            this.$store.dispatch('saveFilters',{filters: this.filters,name: this.filters_name});
+            useMainStore().saveFilters(this.filters, this.filters_name);
         },
         filtersLoad(filters){
             if(filters){

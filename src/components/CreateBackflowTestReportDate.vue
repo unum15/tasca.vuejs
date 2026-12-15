@@ -40,10 +40,11 @@
 </template>
 <script>
 import TopMenu from './TopMenu';
-import moment from 'moment';
+import dayjs from 'dayjs';
 import CreateBackflowTestReport from './CreateBackflowTestReport';
 import backflows from '../common/Backflows.js';
-import { mapState } from 'vuex';
+import { mapState } from 'pinia';
+import { useMainStore } from '@/store';
 export default {
     name: 'CreateBackflowTestReportDate',
     components: {
@@ -139,9 +140,9 @@ export default {
     },
     computed:{
         today() {
-            return moment().format('YYYY-MM-DD');
+            return dayjs().format('YYYY-MM-DD');
         },
-        ...mapState({
+        ...mapState(useMainStore, {
             user_id: state => state.user.id,
             operator_id: state => state.settings.operating_company_client_id
         }),

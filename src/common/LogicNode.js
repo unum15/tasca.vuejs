@@ -10,7 +10,7 @@ class LogicNode{
         try{
             this.parse(value);
         }
-        catch(e){
+        catch {
             //This is ok
         }
     }

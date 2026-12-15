@@ -92,7 +92,7 @@
     </div>
 </template>
 <script>
-import moment from 'moment';
+import dayjs from 'dayjs';
 import TopMenu from './TopMenu';
 export default {
     name: 'ViewTaskClockIns',
@@ -144,9 +144,9 @@ export default {
         }
     },
     created() {
-        let last_sunday = moment().startOf('week');
+        let last_sunday = dayjs().startOf('week');
         this.start_date = last_sunday.format('YYYY-MM-DD');
-        this.stop_date = last_sunday.add('day', 6).format('YYYY-MM-DD');
+        this.stop_date = last_sunday.add(6, 'day').format('YYYY-MM-DD');
         this.getClockIns();
     },
     methods: {
@@ -163,10 +163,10 @@ export default {
             });
         },
         getDiff(clock_in,clock_out){
-            var start = moment(clock_in);
-            var stop = moment();
+            var start = dayjs(clock_in);
+            var stop = dayjs();
             if(clock_out){
-                stop = moment(clock_out);
+                stop = dayjs(clock_out);
             }
             var diff = Math.round(stop.diff(start)/36000)/100;
             return diff;

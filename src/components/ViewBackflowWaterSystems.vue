@@ -47,7 +47,7 @@
 <script>
 import TopMenu from './TopMenu';
 import EditBackflowWaterSystemForm from './EditBackflowWaterSystemForm';
-import moment from 'moment';
+import dayjs from 'dayjs';
 export default {
     name: 'ViewBackflowWaterSystems',
     components: {
@@ -138,7 +138,7 @@ export default {
             });
         },
         formatDate(date) {
-            return moment(date).format('MM-DD-YYYY');
+            return dayjs(date).format('MM-DD-YYYY');
         },
         editWaterSystem(id){
             this.edit_backflow_water_system_id=id;

@@ -489,7 +489,8 @@
 	</div>
 </template>
 <script>
-import moment from 'moment';
+import { useMainStore } from '@/store';
+import dayjs from 'dayjs';
 import EditTasks from './EditTasks';
 import ViewAppointment from './ViewAppointment';
 export default {
@@ -635,9 +636,9 @@ export default {
             }
 
 
-            var pending_days_out = this.$store.state.user.pending_days_out;
-            var today = moment();
-            var start_date = moment(this.my_order.start_date);
+            var pending_days_out = useMainStore().user.pending_days_out;
+            var today = dayjs();
+            var start_date = dayjs(this.my_order.start_date);
             var days_out = start_date.diff(today, 'days')
             if((this.my_order.order_status_type_id < 3) && (days_out <= pending_days_out)){
                 this.my_order.order_status_type_id = 3
@@ -697,9 +698,9 @@ export default {
             if((this.my_order.order_status_type_id > 1) && (this.my_order.approval_date === null)){
                 return true;
             }
-            var pending_days_out = this.$store.state.user.pending_days_out;
-            var today = moment();
-            var start_date = moment(this.my_order.start_date);
+            var pending_days_out = useMainStore().user.pending_days_out;
+            var today = dayjs();
+            var start_date = dayjs(this.my_order.start_date);
             var days_out = start_date.diff(today, 'days')
             if((this.my_order.order_status_type_id < 3) && (days_out <= pending_days_out)){
                 return true;
@@ -731,9 +732,9 @@ export default {
             if(this.my_order.approval_date === null){
                 return "Convert To Service Order";
             }
-            var pending_days_out = this.$store.state.user.pending_days_out;
-            var today = moment();
-            var start_date = moment(this.my_order.start_date);
+            var pending_days_out = useMainStore().user.pending_days_out;
+            var today = dayjs();
+            var start_date = dayjs(this.my_order.start_date);
             var days_out = start_date.diff(today, 'days')
             if(days_out <= pending_days_out){
                 return "Convert To Work Order";

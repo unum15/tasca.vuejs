@@ -12,7 +12,7 @@
 </template>
 <script>
 import EditAppointment from './EditAppointment';
-import moment from 'moment';
+import dayjs from 'dayjs';
 import { toRaw } from 'vue';
 // A key for each appointment row: a new appointment has no id (and its id is set
 // only on EditAppointment's copy once it is saved).
@@ -67,7 +67,7 @@ export default {
   },
   computed:{
     today() {
-			return moment().format('YYYY-MM-DD');
+			return dayjs().format('YYYY-MM-DD');
 		},
   },
   watch:{

@@ -705,14 +705,12 @@ var router = createRouter({
 
 const PUBLIC_ROUTES = ['Login', 'PasswordReset', 'Privacy', 'Google'];
 
-router.beforeEach((to, from, next) => {
+router.beforeEach((to) => {
   const nearestWithTitle = to.matched.slice().reverse().find(r => r.meta && r.meta.title);
   if(nearestWithTitle) document.title = nearestWithTitle.meta.title;
 
   if (!PUBLIC_ROUTES.includes(to.name) && !localStorage.getItem('bearer_token')) {
-    next({ name: 'Login' });
-  } else {
-    next();
+    return { name: 'Login' };
   }
 });
 

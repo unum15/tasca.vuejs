@@ -90,7 +90,7 @@
 </template>
 <script>
 import TopMenu from './TopMenu';
-import moment from 'moment';
+import dayjs from 'dayjs';
 import FileSaver from 'file-saver';
 import filtersMixin from '../mixins/Filters.js';
 export default {
@@ -297,7 +297,7 @@ export default {
             if(!time){
                 return '';
             }
-            return moment(time).format('MM-YY');
+            return dayjs(time).format('MM-YY');
         },
         numberFormatter(value,key,item){
             return this.assetNumber(item);

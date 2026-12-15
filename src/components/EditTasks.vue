@@ -19,7 +19,7 @@
 					:active="isActive(index)"
 				>
 					<template v-slot:title>
-						<div class="text-left" @contextmenu="showTabContextMenu($event,task.id)">
+						<div class="text-start" @contextmenu="showTabContextMenu($event,task.id)">
 							<span v-bind:class="{'text-danger': task.closed_date, 'billed': task.billed_date || task.completion_date}">
 								{{ task.name !== null ? task.name : 'Task ' + (task.id !== null ? task.id : 'New') }}
 							</span>
@@ -63,7 +63,7 @@
 </template>
 <script>
 import EditTask from './EditTask';
-import moment from 'moment';
+import dayjs from 'dayjs';
 export default {
     name: 'EditTasks',
     components: {
@@ -178,11 +178,11 @@ export default {
 		showTabContextMenu(event,id){
 			event.preventDefault();
 			if(this.$refs['context-'+id].length){
-				this.$refs['context-'+id][0].style.visibility = 'visible';
+				this.$refs['context-'+id][0].$el.style.visibility = 'visible';
 			}
 		},
 		copy(id){
-			this.$refs['context-'+id][0].style.visibility = 'hidden';
+			this.$refs['context-'+id][0].$el.style.visibility = 'hidden';
 			// Work on a copy: changing the listed task would turn its own tab into a new task.
 			let task = Object.assign({}, this.tasks.find(t => (id == t.id)));
 			task.id = null;
@@ -208,7 +208,7 @@ export default {
 		filtered_tasks(){
 			return this.tasks.filter(task => {
 				var show = true;
-				if((!this.filter.completed)&&((task.closed_date != null)&&((task.closed_date != '')))&&(task.closed_date < moment().subtract(400, 'days').format('YYYY-MM-DD'))){
+				if((!this.filter.completed)&&((task.closed_date != null)&&((task.closed_date != '')))&&(task.closed_date < dayjs().subtract(400, 'days').format('YYYY-MM-DD'))){
 					show = false;
 				}
 				return show;

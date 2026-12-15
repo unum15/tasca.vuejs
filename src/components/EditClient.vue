@@ -195,7 +195,8 @@ import EditProjects from './EditProjects';
 import ViewClientBackflowsTab from './ViewClientBackflowsTab';
 import ViewClientIrrigationSystemsTab from './ViewClientIrrigationSystemsTab';
 import TopMenu from './TopMenu';
-import { mapState } from 'vuex';
+import { mapState } from 'pinia';
+import { useMainStore } from '@/store';
 export default {
   name: 'EditClient',
   components: {
@@ -298,7 +299,7 @@ export default {
     }
   },
   computed: {
-    ...mapState({
+    ...mapState(useMainStore, {
       backflows: state => state.settings.backflows,
       phreebooks: state => state.settings.phreebooks,
       irrigation_systems: state => state.settings.irrigation_systems,

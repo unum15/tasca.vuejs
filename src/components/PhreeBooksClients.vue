@@ -79,6 +79,7 @@
         </main>
         <b-modal
             id="find-tasca-modal"
+            ref="findTascaModal"
             @hidden="resetFindTascaModal"
             @ok="handleTascaModalOk"
             >
@@ -106,6 +107,7 @@
          </b-modal>
          <b-modal
             id="find-phree-modal"
+            ref="findPhreeModal"
             @hidden="resetFindPhreeModal"
             @ok="handlePhreeModalOk"
             >
@@ -212,7 +214,7 @@ export default {
         },
         findPhreebooksClient(id){
             this.tasca_client=id;
-            this.$bvModal.show('find-phree-modal');
+            this.$refs.findPhreeModal.show();
         },
         addPhreebooksClient(id){
             this.$http.post('/phree_books/client/'+id).then(() => {
@@ -230,7 +232,7 @@ export default {
         },
         findTascaClient(id){
             this.phree_client=id;
-            this.$bvModal.show('find-tasca-modal');
+            this.$refs.findTascaModal.show();
         },
         addTascaClient(id){
             alert("I told you this didn't work!!!" + id);

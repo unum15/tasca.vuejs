@@ -102,7 +102,8 @@
 </template>
 <script>
 import TopMenu from './TopMenu';
-import { mapState } from 'vuex';
+import { mapState } from 'pinia';
+import { useMainStore } from '@/store';
 export default {
   name: 'EditProfile',
   components: {
@@ -147,7 +148,7 @@ export default {
     }
   },
   computed:{
-    ...mapState({
+    ...mapState(useMainStore, {
       user_id: state => state.user.id,
     })
   },

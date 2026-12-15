@@ -65,7 +65,7 @@
   </div>
 </template>
 <script>
-import moment from 'moment'
+import dayjs from 'dayjs'
 import EditProject from './EditProject';
 import TopMenu from './TopMenu'
 export default {
@@ -155,7 +155,7 @@ export default {
         client_id: this.client_id,
         contact_id: this.contact_id,
         notes: null,
-        open_date: moment().format('YYYY-MM-DD'),
+        open_date: dayjs().format('YYYY-MM-DD'),
         client: {}
       };
       this.projects.push(project);

@@ -68,7 +68,7 @@
     </div>
 </template>
 <script>
-import moment from 'moment'
+import dayjs from 'dayjs'
 import ViewClockInsPopup from './ViewClockInsPopup'
 export default {
     name: 'ViewHours',
@@ -115,10 +115,10 @@ export default {
             });
         },
         timeDiff(start_time, stop_time){
-            var start = moment(start_time)
-            var stop = moment();
+            var start = dayjs(start_time)
+            var stop = dayjs();
             if(stop_time){
-                stop = moment(stop_time)
+                stop = dayjs(stop_time)
             }
             var diff = Math.round(stop.diff(start)/36000)/100
             
@@ -129,17 +129,16 @@ export default {
                 return "";
             }
             if((date)&&(!time)){
-                return moment(date).format('dddd MM-DD')
+                return dayjs(date).format('dddd MM-DD')
             }
             if((!date)&&(time)){
-                return moment('2020-01-01 ' + time).format('hh:mm A')
+                return dayjs('2020-01-01 ' + time).format('hh:mm A')
             }
-            return moment(date+' '+time).format('dddd MM-DD hh:mm A')
+            return dayjs(date+' '+time).format('dddd MM-DD hh:mm A')
         },
         editClockIn(clock_in,field){
-            var new_value = null;
             var old_value = !clock_in[field] ? '' : clock_in[field];
-            new_value = prompt('Change ' + field, old_value);
+            var new_value = prompt('Change ' + field, old_value);
             if(new_value != null){
                 clock_in[field] = new_value;
                 this.$http.patch('/clock_in/' + clock_in.id, clock_in);
@@ -155,7 +154,7 @@ export default {
             return time.toFixed(2);
         },
         today(){
-            return moment().format('YYYY-MM-DD');
+            return dayjs().format('YYYY-MM-DD');
         },
         filtered_appointments(){
             return this.appointments.filter(appointment => (appointment.date>=this.today));

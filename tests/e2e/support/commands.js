@@ -5,7 +5,7 @@
 // "already signed in" check (/status) loads settings + user into the app's store
 // and goes to /clients, just like after a form login.
 Cypress.Commands.add('login', () => {
-  cy.request('POST', '/api/auth', { login: Cypress.env('login'), password: Cypress.env('password') })
+  cy.request('POST', '/api/auth', { login: Cypress.expose('login'), password: Cypress.expose('password') })
     .its('body.bearer_token')
     .then((token) => {
       cy.visit('/', { onBeforeLoad: (win) => win.localStorage.setItem('bearer_token', token) });
@@ -123,10 +123,10 @@ Cypress.Commands.add('visitForm', (path) => {
   cy.visit(path);
   cy.wait('@formSettings');
   cy.window().should((win) => {
-    // Vue 3 keeps the app on its mount element; Vuex puts the store on globalProperties.
+    // Vue 3 keeps the app on its mount element; Pinia puts itself on globalProperties.
     const app = win.document.getElementById('app').__vue_app__;
     expect(app, 'app mounted').to.exist;
-    expect(app.config.globalProperties.$store.state.user.id, 'logged-in user restored').to.exist;
+    expect(app.config.globalProperties.$pinia.state.value.main?.user?.id, 'logged-in user restored').to.exist;
   });
 });
 

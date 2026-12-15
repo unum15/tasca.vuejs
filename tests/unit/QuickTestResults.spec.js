@@ -1,10 +1,10 @@
-import moment from 'moment';
+import dayjs from 'dayjs';
 import Backflow from '@/common/Backflows.js';
 import CreateBackflowTestReport from '@/components/CreateBackflowTestReport.vue';
 
 // Ticket #129: the Quick Test Results pages created duplicate backflow tests.
 
-const today = moment().format('YYYY-MM-DD');
+const today = dayjs().format('YYYY-MM-DD');
 
 function assembly(report) {
   return { id: 7, backflow_test_reports: report ? [report] : [] };
@@ -27,7 +27,7 @@ describe('Backflow.restoreLastTest', () => {
   });
 
   it('does not reuse a test from an earlier day', () => {
-    const yesterday = moment().subtract(1, 'day').format('YYYY-MM-DD');
+    const yesterday = dayjs().subtract(1, 'day').format('YYYY-MM-DD');
     const ba = assembly({
       id: 30, submitted_date: null,
       backflow_tests: [{ id: 41, reading_1: 3, reading_2: 4, tested_on: yesterday }],

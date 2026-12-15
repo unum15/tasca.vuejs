@@ -346,9 +346,10 @@
     </div>
 </template>
 <script>
-import moment from 'moment'
+import dayjs from 'dayjs'
 import TopMenu from './TopMenu'
-import { mapState } from 'vuex'
+import { mapState } from 'pinia';
+import { useMainStore } from '@/store';
 import Treeselect from '@zanmato/vue3-treeselect'
 import '@zanmato/vue3-treeselect/dist/vue3-treeselect.min.css'
 import treeNormalizer from '../common/TreeNormalizer.js'
@@ -830,9 +831,9 @@ export default {
     },
     computed: {
         today() {
-            return moment().format('YYYY-MM-DD')
+            return dayjs().format('YYYY-MM-DD')
         },
-        ...mapState({
+        ...mapState(useMainStore, {
             user: state => state.user,
         }),
         current_assignments() {

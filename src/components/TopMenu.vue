@@ -79,7 +79,7 @@
                     <b-dropdown-item href="/backflow_water_systems">View Backflow Water Systems</b-dropdown-item>
                 </b-nav-item-dropdown>
             </b-navbar-nav>
-            <b-navbar-nav class="ml-auto">
+            <b-navbar-nav class="ms-auto">
                 <b-nav-item-dropdown right>
                     <template v-slot:button-content>
                       <em>Settings</em>
@@ -142,7 +142,8 @@
     </div>
 </template>
 <script>
-    import { mapState } from 'vuex';
+    import { mapState } from 'pinia';
+import { useMainStore } from '@/store';
     export default {
         name: 'TopMenu',
         methods: {
@@ -155,7 +156,7 @@
 			},
         },
         computed: {
-            ...mapState({
+            ...mapState(useMainStore, {
                 backflows: state => state.settings.backflows,
                 phreebooks: state => state.settings.phreebooks,
             }),
