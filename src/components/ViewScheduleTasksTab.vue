@@ -762,7 +762,7 @@ export default {
             )
             var classes = []
             if (window_date < today) {
-                classes.push('font-weight-bold')
+                classes.push('fw-bold')
             }
             if (item.labor_type_id == 1) {
                 switch (item.order_status_type_id) {
