@@ -353,6 +353,7 @@ import { useMainStore } from '@/store';
 import Treeselect from '@zanmato/vue3-treeselect'
 import '@zanmato/vue3-treeselect/dist/vue3-treeselect.min.css'
 import treeNormalizer from '../common/TreeNormalizer.js'
+import { linkedIds } from '../common/LinkedIds.js'
 import TextForm from './TextForm'
 export default {
     name: 'QuickOrder',
@@ -584,7 +585,7 @@ export default {
         },
         async saveTask() {
             this.task.order_id = this.order.id
-            this.task.contacts = [this.project.contact_id]
+            this.task.contacts = linkedIds([this.project.contact_id])
             try {
                 if (!this.task.id) {
                     const results = await this.$http.post('/task', this.task)

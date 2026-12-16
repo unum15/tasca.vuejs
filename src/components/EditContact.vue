@@ -80,7 +80,7 @@
                       <b-form-checkbox-group
                           @input="save"
                           v-model="my_contact.properties"
-                          :options="properties"
+                          :options="saved_properties"
                           value-field="id"
                           text-field="name"
                       >
@@ -200,6 +200,7 @@
 </template>
 <script>
 import EditEmails from './EditEmails';
+import { linkedIds } from '../common/LinkedIds.js';
 import EditPhoneNumbers from './EditPhoneNumbers';
 export default {
   name: 'EditContact',
@@ -234,14 +235,14 @@ export default {
         }
     }
     this.my_contact = this.contact;
-    var properties = [];
-    this.my_contact.properties.forEach( p => {
-      properties.push(p.id);
-    });
-    this.my_contact.properties = properties;
-    this.my_contact.roles.forEach( r => {
-      this.selected_roles.push(r.id);
-    });
+    this.my_contact.properties = linkedIds(this.my_contact.properties);
+    this.selected_roles = linkedIds(this.my_contact.roles); // a new contact has no roles yet
+  },
+  computed: {
+    // A property that isn't saved yet has no id to link to.
+    saved_properties() {
+      return this.properties.filter(p => p.id !== null);
+    },
   },
   methods: {
     removeContact () {

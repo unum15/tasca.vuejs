@@ -730,6 +730,7 @@ import TextForm from './TextForm'
 import Treeselect from '@zanmato/vue3-treeselect'
 import '@zanmato/vue3-treeselect/dist/vue3-treeselect.min.css'
 import treeNormalizer from '../common/TreeNormalizer.js'
+import { linkedIds } from '../common/LinkedIds.js'
 export default {
     name: 'QuickClient',
     components: {
@@ -969,7 +970,7 @@ export default {
                 return
             }
             this.property.client_id = this.client.id
-            this.property.contacts = [this.contact.id]
+            this.property.contacts = linkedIds([this.contact.id])
             if (this.property.id === null) {
                 this.$http.post('/property', this.property).then(results => {
                     this.property.id = results.data.id
@@ -1025,7 +1026,7 @@ export default {
         },
         saveTask() {
             this.task.order_id = this.order.id
-            this.task.contacts = [this.project.contact_id]
+            this.task.contacts = linkedIds([this.project.contact_id])
             if (!this.task.id) {
                 this.$http.post('/task', this.task).then(results => {
                     this.task.id = results.data.data.id

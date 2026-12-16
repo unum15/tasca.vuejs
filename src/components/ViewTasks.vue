@@ -202,7 +202,10 @@ export default {
     },
     methods: {
         save(item){
-            this.$http.patch('/task/' + item.id, item);
+            // This page doesn't edit the contacts (objects here; the API takes ids): leave them out.
+            const task = { ...item };
+            delete task.contacts;
+            this.$http.patch('/task/' + item.id, task);
         },
         formatDates(dates){
             var dates_str = "";
