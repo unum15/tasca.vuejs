@@ -281,7 +281,7 @@ export default {
     },
     methods: {
         getAssets(){
-            this.$http.get('/assets?includes=asset_usage_type,asset_category,asset_brand,asset_type,asset_group,asset_sub,parent_asset,asset_home,asset_exports').then(response => {
+            this.$http.get('/assets?includes=asset_category,asset_brand,asset_type,asset_group,asset_sub,parent_asset,asset_home,asset_exports').then(response => {
                 let assets = response.data.data;
                 assets.map( a => {
                     a.export = false;

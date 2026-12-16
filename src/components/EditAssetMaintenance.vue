@@ -307,7 +307,7 @@ export default {
                 this.last_maintenance = { asset_usage_type: {}};
                 return;
             }
-            this.$http.get('/asset_maintenance/last?service_id=' + this.asset_maintenance.asset_service_id + '&includes=asset_usage_type').then(response => {
+            this.$http.get('/asset_maintenance/last?asset_service_id=' + this.asset_maintenance.asset_service_id + '&includes=asset_usage_type').then(response => {
                 if(response.data.data){
                     this.last_maintenance = response.data.data;
                 }
@@ -319,8 +319,8 @@ export default {
             this.filter.asset_type_id = this.selected_service.asset.asset_type_id;
             this.filter.asset_id = this.selected_service.asset_id;
             // Only for a new maintenance: an existing one keeps the type it was saved with.
-            if(this.asset_maintenance_id === null){
-                this.asset_maintenance.asset_usage_type_id = this.selected_service.asset.asset_usage_type_id;
+            if((this.asset_maintenance_id === null)&&(this.selected_service.asset_usage_type_id)){
+                this.asset_maintenance.asset_usage_type_id = this.selected_service.asset_usage_type_id;
             }
         },
         assetSelected(){
