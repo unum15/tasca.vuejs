@@ -29,7 +29,7 @@ A change is considered verified when lint, unit, and full e2e all pass.
 
 ## Vue 3 migration state (read before touching components)
 
-The app has moved from Vue 2 to Vue 3; `UPGRADE_PLAN.md` has the plan and what is left. Current setup:
+The app has moved from Vue 2 to Vue 3. `REMAINING_WORK.md` lists what is left: fixes that are only on staging, and the Vuetify branch. Current setup:
 
 - Plain **Vue 3** (no `@vue/compat`). Lint (ESLint 10, flat config in `eslint.config.js`; `npm run lint` is plain `eslint .`, nothing lints on save) forbids the old Vue 2 patterns (`slot`/`slot-scope`, `.native`, `$on`/`$off`, filters, `$listeners`, `$scopedSlots`).
 - **bootstrap-vue-next** provides every `<b-*>` component and the `v-b-tooltip`/`v-b-popover` directives, registered in `src/bootstrapVueNext.js` under BootstrapVue 2's tag names (our templates were written for BootstrapVue 2, which is gone). Many go through local wrappers there that keep BootstrapVue's props, events and defaults (e.g. `b-table`, `b-alert`, `b-popover`, `b-form-file` as a native file input). `b-calendar` became a date input.
@@ -56,7 +56,7 @@ The app has moved from Vue 2 to Vue 3; `UPGRADE_PLAN.md` has the plan and what i
 - Don't commit, merge, push or deploy unless asked; never bypass the pre-commit hook (`--no-verify`).
 - Work on a branch (migration steps use `upgrade/*`), then merge into `main` with `--no-ff`.
 - Bug fixes: a `fix/*` branch per fix (based on `main`, or on another unmerged fix branch that touches the same lines), merged with `--no-ff` into a `staging` branch, which exists in both repos. Paul tests on staging. Fixes reach `main`/production only when asked. Check that a branch merges cleanly with `git merge-tree --write-tree staging <branch>`.
-- `UPGRADE_PLAN.md` is intentionally untracked: keep it updated, never commit it.
+- `REMAINING_WORK.md` is intentionally untracked: keep it updated, never commit it. Delete it once everything in it is done.
 - Deploys: `~/bin/tasca-deploy staging` (or `prod`). It deploys the branch currently checked out in **both** tasca.vuejs and `../tasca.lumen`, so put both on `staging` first. Then verify:
   - the server checkouts (`ssh tasca.app`, under `/var/www/paul/waterscontracting/tasca/staging/`);
   - the bundle served by `https://staging.tasca.waterscontracting.com/` (`assets/index-<hash>.js`);
