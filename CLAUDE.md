@@ -85,7 +85,3 @@ The app has moved from Vue 2 to Vue 3; `UPGRADE_PLAN.md` has the plan and what i
 - In a `b-modal`, click the title first so an open dropdown doesn't swallow the OK click.
 - Playwright's `fill()` on a date input already fires `change`; don't dispatch another.
 - Tests that change local data must restore it.
-
-## Known issues (intentionally not fixed)
-
-- `PhreeBooksContacts.vue` / `PhreeBooksAddresses.vue`: the `b-table` slot `name` never renders (`b-table` expects `cell(name)`); enabling it would link to the wrong records.

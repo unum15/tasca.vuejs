@@ -57,6 +57,14 @@ describe('Contact and property links', () => {
           };
           editAfterAdding('Contacts', 'Add New Contact', contactName, `/api/contact/${contact.id}`, 'properties', [property.id]);
           editAfterAdding('Properties', 'Add New Property', propertyName, `/api/property/${property.id}`, 'contacts', [contact.id]);
+
+          // The PhreeBooks pages link to these.
+          const opensOn = (path, tab) => {
+            cy.visit(`/client/${client.id}/${path}`);
+            cy.contains('main .nav-link.active', exact(tab)).should('be.visible');
+          };
+          opensOn(`contact/${contact.id}`, 'Contacts');
+          opensOn(`property/${property.id}`, 'Properties');
         });
       });
     });
