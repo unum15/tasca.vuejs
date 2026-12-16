@@ -24,7 +24,7 @@
             @change="save"
           >
             <el-option
-              v-for="contact in contacts"
+              v-for="contact in (contacts || []).filter((c) => c.id !== null)"
               :key="contact.id"
               :label="contact.name"
               :value="contact.id"
@@ -209,6 +209,7 @@ import EditAppointments from "./EditAppointments";
 import Treeselect from "@zanmato/vue3-treeselect";
 import "@zanmato/vue3-treeselect/dist/vue3-treeselect.min.css";
 import treeNormalizer from "../common/TreeNormalizer.js";
+import { linkedIds } from "../common/LinkedIds.js";
 import { mapState } from 'pinia';
 import { useMainStore } from '@/store';
 import { toRaw } from "vue";
@@ -253,7 +254,7 @@ export default {
     // Contacts come as objects from the API, but as ids once store() has run on this
     // task object (it sets my_task.contacts, and my_task is the parent's task).
     // A new task from "Add New Task" has no contacts yet.
-    this.task_contacts = (this.task.contacts || []).map((c) => (c && typeof c === "object" ? c.id : c));
+    this.task_contacts = linkedIds(this.task.contacts);
     // Create a new task right away, but don't re-save an existing one just because it
     // was opened: that overwrote changes made elsewhere since the page loaded.
     if (this.my_task.id === null && !creating.has(toRaw(this.my_task))) {

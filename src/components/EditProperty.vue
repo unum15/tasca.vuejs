@@ -159,7 +159,7 @@
                                     <b-form-checkbox-group
                                         @input="save"
                                         v-model="my_property.contacts"
-                                        :options="contacts"
+                                        :options="saved_contacts"
                                         value-field="id"
                                         text-field="name"
                                         >
@@ -257,6 +257,7 @@
     </div>
 </template>
 <script>
+import { linkedIds } from '../common/LinkedIds.js';
 export default {
     name: 'EditProperty',
     props: {
@@ -274,13 +275,13 @@ export default {
     },
     created() {
         this.my_property = this.property;
-        var contacts = [];
-        this.my_property.contacts.map( c => {
-            if(c){
-                contacts.push(c.id);
-            }
-        });
-        this.my_property.contacts = contacts;
+        this.my_property.contacts = linkedIds(this.my_property.contacts);
+    },
+    computed: {
+        // A contact that isn't saved yet has no id to link to.
+        saved_contacts() {
+            return this.contacts.filter(c => c.id !== null);
+        },
     },
     methods: {
         deleteProperty() {
