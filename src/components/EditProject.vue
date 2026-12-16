@@ -137,6 +137,12 @@ export default {
       order_id: {default: null},
       task_id: {default: null},
    },
+   watch: {
+      // The settings can arrive after the projects.
+      settings() {
+         this.setHelp();
+      },
+   },
    data() {
       return {
          my_project: null,

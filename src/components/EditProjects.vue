@@ -43,7 +43,7 @@
             :contacts="contacts"
             :crews="crews"
             :properties="properties"
-            :settings="my_settings"
+            :settings="project_settings"
             :order_priorities="order_priorities"
 						:order_types="order_types"
 						:order_statuses="order_statuses"
@@ -76,7 +76,7 @@ export default {
   },
   props: {
     client_id: {default: null},
-    settings: {default: () => {}},
+    settings: {default: () => ({})},
     contacts: {default: () => []},
     properties: {default: () => []},
     contact_id: {default: null},
@@ -101,7 +101,7 @@ export default {
 			task_actions: [],
 			labor_types: [],
       order_status_types: [],
-      my_settings: null,
+      my_settings: {}, // loaded here on /projects/edit, which has no client page to pass them
       selected_project_id: null,
       filter: {
         completed : false,
@@ -164,7 +164,6 @@ export default {
     getProjects(){
       this.projects = [];
       if(this.client_id){
-        this.my_settings = this.settings
         this.$http.get('/projects?client_id=' + this.client_id+ '&completed=' + this.filter.completed).then(response => {
           this.projects = response.data
         })
@@ -193,6 +192,9 @@ export default {
     },
   },
   computed: {
+    project_settings(){
+      return (this.client_id ? this.settings : this.my_settings) || {};
+    },
     filtered_projects(){
       return this.projects.filter(p => {
         if((this.filter.name ==  null) || (this.filter.name == "")){
