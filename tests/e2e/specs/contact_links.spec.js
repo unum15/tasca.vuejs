@@ -61,4 +61,17 @@ describe('Contact and property links', () => {
       });
     });
   });
+
+  // The PhreeBooks pages link to these. One page per test: leaving a page that is
+  // still loading fails the test.
+  [['contact', 'Contacts'], ['property', 'Properties']].forEach(([record, tab]) => {
+    it(`/client/:id/${record}/:id opens the client's ${tab} tab`, () => {
+      cy.api('/properties').then((rows) => {
+        const property = rows.find((p) => p.contacts.length);
+        const id = record === 'contact' ? property.contacts[0].id : property.id;
+        cy.visit(`/client/${property.client_id}/${record}/${id}`);
+        cy.contains('main .nav-link.active', exact(tab)).should('be.visible');
+      });
+    });
+  });
 });

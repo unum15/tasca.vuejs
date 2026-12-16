@@ -20,8 +20,9 @@
                 </b-row>
             </b-container>
             <b-table small striped hover :filter="filter" :items="contacts" :fields="fields">
-                <template v-slot:name="data">
-                    <a :href="'/contact/' + data.item.id"> {{ data.value }} </a>
+                <template v-slot:[`cell(tasca.name)`]="data">
+                    <a v-if="tascaLink(data.item)" :href="tascaLink(data.item)">{{ data.value }}</a>
+                    <template v-else>{{ data.value }}</template>
                 </template>
             </b-table>
         </main>
@@ -176,6 +177,12 @@ export default {
                 }
             ]
         }
+    },
+    methods: {
+        // The property's tab on its client's page.
+        tascaLink(row) {
+            return row.tasca ? '/client/' + row.tasca.client_id + '/property/' + row.tasca.id : null;
+        },
     },
     created() {
         this.$http.get('/phree_books/addresses').then((results) => {
