@@ -277,10 +277,15 @@ export default {
         },
         async showSMSModal() {
             this.sms_numbers = []
-            this.sms = { to: null, message: null, stock_message: null }
-            this.message_type_id = this.filtered_message_types[0].id
-            this.sms_message_id = this.filtered_sms_messages[0].id
-            this.selectMessage(this.sms_message_id)
+            this.sms = { to: null, message: '', stock_message: null }
+            const type = this.filtered_message_types[0]
+            this.message_type_id = type ? type.id : null
+            // A type may have no stock messages yet: then start with an empty message.
+            const first = this.filtered_sms_messages[0]
+            this.sms_message_id = first ? first.id : null
+            if (first) {
+                this.selectMessage(first.id)
+            }
             if (!this.sms_task.client_id) {
                 return
             }
