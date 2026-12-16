@@ -261,9 +261,6 @@ export default {
                 return;
             }
             let asset = assets[0];
-            if(!this.asset_service.asset_usage_type_id){
-                this.asset_service.asset_usage_type_id = asset.asset_usage_type_id;
-            }
             if(!this.filter.asset_type_id){
                 this.filter.asset_type_id = asset.asset_type_id;
             }

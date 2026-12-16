@@ -2,10 +2,10 @@ import { flushPromises, mount } from '@vue/test-utils';
 import BootstrapVueNext from '@/bootstrapVueNext';
 import EditAssetMaintenance from '@/components/EditAssetMaintenance.vue';
 
-const asset = { id: 3, name: 'Truck', asset_type_id: 2, asset_usage_type_id: 5, asset_type: { id: 2, name: 'Vehicle' } };
+const asset = { id: 3, name: 'Truck', asset_type_id: 2, asset_type: { id: 2, name: 'Vehicle' } };
 const maintenance = { id: 1, asset_service_id: 4, asset_usage_type_id: 6, asset_service: { id: 4, description: 'Oil change', asset } };
 const service = {
-  id: 4, asset_id: 3, description: 'Oil change', asset, quantity: 6, part_number: 'PN-77', usage_interval: 5000,
+  id: 4, asset_id: 3, asset_usage_type_id: 5, description: 'Oil change', asset, quantity: 6, part_number: 'PN-77', usage_interval: 5000,
   time_usage_interval: 3, asset_unit: { name: 'quarts' }, asset_usage_type: { name: 'miles' }, asset_time_unit: { name: 'months' },
 };
 
@@ -32,8 +32,9 @@ const open = async (services, slow) => {
   release();
   await flushPromises();
   expect(errors).toEqual([]);
-  // Opening it keeps the saved usage type (the asset's own is 5).
+  // Opening it keeps the saved usage type (the service's own is 5).
   expect(wrapper.vm.asset_maintenance.asset_usage_type_id).toBe(6);
+  expect(get.mock.calls.map(([url]) => url)).toContain('/asset_maintenance/last?asset_service_id=4&includes=asset_usage_type');
   return wrapper.text();
 };
 

@@ -196,7 +196,7 @@ export default {
     },
     methods: {
         save () {
-            if((!this.asset_fueling.asset_id)){
+            if((!this.asset_fueling.asset_id)||(!this.asset_fueling.asset_usage_type_id)){
                 return;
             }
             if(this.asset_fueling.id === null){
@@ -224,7 +224,6 @@ export default {
                 }
             });
             let asset = assets[0];
-            this.asset_fueling.asset_usage_type_id = asset.asset_usage_type_id;
             this.filter.asset_type_id = asset.asset_type_id;
         }
     },
