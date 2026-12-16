@@ -170,21 +170,23 @@ export default {
                 return;
             }
             let all = true;
-            let new_date = dayjs(this.date_mark);
-            this.date_order.tasks.map(t => {
-                if (t.completion_date) {
-                    t.invoiced_date = t.invoiced_date ? t.invoiced_date : new_date.format("YYYY-MM-DD");
-                    t.billed_date = t.billed_date ? t.billed_date : new_date.format("YYYY-MM-DD");
-                    t.closed_date = t.closed_date ? t.closed_date : new_date.format("YYYY-MM-DD");
-                }
-                else {
+            const new_date = dayjs(this.date_mark).format('YYYY-MM-DD');
+            this.date_order.tasks.forEach(t => {
+                if (!t.completion_date) {
                     all = false;
+                    return;
+                }
+                const empty = ['invoiced_date', 'billed_date', 'closed_date'].filter(field => !t[field]);
+                if (empty.length) {
+                    const dates = Object.fromEntries(empty.map(field => [field, new_date]));
+                    Object.assign(t, dates);
+                    this.$http.patch('/task/' + t.id, dates);
                 }
             });
             if (all) {
-                this.date_order.close_date = new_date.format("YYYY-MM-DD");
+                this.date_order.close_date = new_date;
+                this.save(this.date_order);
             }
-            this.save(this.date_order);
         },
         getTotalHours(order) {
             var time = 0;
